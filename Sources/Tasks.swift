@@ -165,8 +165,8 @@ struct TasksPage: View {
     }
     private func row(_ t: TaskItem) -> some View {
         HStack(spacing: 10) {
-            Button { store.toggleDone(t) } label: { Image(systemName: t.done ? "checkmark.circle.fill" : "circle").foregroundStyle(t.done ? .green : (t.priority == 4 ? .red : t.priority == 3 ? .orange : .secondary)).font(.title3) }
-                .buttonStyle(.plain).hint("Complete", does: t.done ? "Mark not done" : "Mark task done").accessibilityLabel(t.done ? "Mark not done" : "Mark done")
+            CheckButton(done: t.done, tint: t.priority == 4 ? .red : t.priority == 3 ? .orange : .secondary, size: 20) { store.toggleDone(t) }
+                .hint("Complete", does: t.done ? "Mark not done" : "Mark task done").accessibilityLabel(t.done ? "Mark not done" : "Mark done")
             VStack(alignment: .leading, spacing: 1) {
                 Text(t.title).strikethrough(t.done).lineLimit(2)
                 TaskMeta(t: t)

@@ -197,7 +197,7 @@ async function answer(m, d, acct) {
   if (m.id === undefined) return null
   const ok = result => ({ jsonrpc: '2.0', id: m.id, result }), allowed = t => C.mode(d, t.scope) !== 'off'
   switch (m.method) {
-    case 'initialize': return ok({ protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'bearing', title: 'Bearing', version: '2.3.0' },
+    case 'initialize': return ok({ protocolVersion: VERSIONS.includes(m.params?.protocolVersion) ? m.params.protocolVersion : VERSIONS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'bearing', title: 'Bearing', version: '2.4.0' },
       instructions: 'Bearing is a planner: season goals, classes (with sub-projects) and projects, tasks, time blocks, focus sessions and a journal. Call get_overview first for names.' })
     case 'ping': return ok({})
     case 'tools/list': return ok({ tools: TOOLS.filter(allowed).map(({ scope, ...t }) => ({ ...t, annotations: { readOnlyHint: scope === 'read', destructiveHint: false } })) })

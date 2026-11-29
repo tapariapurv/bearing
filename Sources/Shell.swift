@@ -303,8 +303,8 @@ struct TasksPanel: View {
     private func taskRow(_ t: TaskItem) -> some View {
         let b = store.data.blocks.first { $0.taskID == t.id && $0.end > Date() }
         return HStack(spacing: 8) {
-            Button { store.toggleDone(t) } label: { Image(systemName: "circle").font(.system(size: 14)).foregroundStyle(.tertiary) }.hint("Complete", does: "Mark task done")
-                .buttonStyle(.plain).accessibilityLabel("Complete \(t.title)")
+            CheckButton(done: false, tint: Color.secondary.opacity(0.6), size: 14) { store.toggleDone(t) }.hint("Complete", does: "Mark task done")
+                .accessibilityLabel("Complete \(t.title)")
             Text(t.title).font(.system(size: 13)).lineLimit(2)
             Spacer(minLength: 4)
             if let b {

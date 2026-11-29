@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 // Bearing's own controls. Set once at the root, so screens don't restyle anything.
 
@@ -201,4 +202,56 @@ struct SidebarRow<Icon: View>: View {
         }
         .buttonStyle(.plain).onHover { hover = $0 }.accessibilityAddTraits(selected ? .isSelected : [])
     }
+}
+
+/// A task's check circle. Checking it pops, bursts and chimes, then marks the task done once the moment has played.
+struct CheckButton: View {
+    let done: Bool
+    var tint: Color = .secondary
+    var size: CGFloat = 18
+    let action: () -> Void
+    @State private var popping = false
+    @State private var burst = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        Button {
+            guard !done else { return action() }
+            Chime.play()
+            withAnimation(.spring(duration: 0.35, bounce: 0.5)) { popping = true }
+            if !still { burst = false; withAnimation(.easeOut(duration: 0.45)) { burst = true } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) { action(); popping = false; burst = false }
+        } label: {
+            let on = done || popping
+            ZStack {
+                Circle().stroke(Color.good, lineWidth: 2).scaleEffect(burst ? 2.1 : 0.8).opacity(burst ? 0 : (popping ? 0.8 : 0))
+                ForEach(0..<6, id: \.self) { i in
+                    Circle().fill(Color.good).frame(width: 3.5, height: 3.5)
+                        .offset(y: burst ? -size * 1.05 : -size * 0.4).rotationEffect(.degrees(Double(i) * 60 + 30)).opacity(burst ? 0 : (popping ? 1 : 0))
+                }
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: size))
+                    .foregroundStyle(on ? Color.good : tint).scaleEffect(popping ? 1.18 : 1).contentTransition(.symbolEffect(.replace))
+            }.frame(width: size + 4, height: size + 4).contentShape(.circle)
+        }.buttonStyle(.plain)
+    }
+}
+
+/// A short rising two-note chime, made once in memory.
+enum Chime {
+    private static let player: AVAudioPlayer? = {
+        let rate = 44100.0, n = Int(rate * 0.42)
+        var pcm = [Int16](repeating: 0, count: n)
+        for (f, start) in [(1318.5, 0.0), (1975.5, 0.07)] {   // E6 then B6
+            for i in Int(start * rate)..<n {
+                let t = Double(i) / rate - start, env = min(1, t * 400) * exp(-t * 9)
+                let v = (sin(2 * .pi * f * t) + 0.25 * sin(4 * .pi * f * t)) * env * 0.22
+                pcm[i] = Int16(clamping: Int(Double(pcm[i]) + v * 32767))
+            }
+        }
+        var d = Data("RIFF".utf8); func u32(_ x: Int) { withUnsafeBytes(of: UInt32(x).littleEndian) { d.append(contentsOf: $0) } }
+        func u16(_ x: Int) { withUnsafeBytes(of: UInt16(x).littleEndian) { d.append(contentsOf: $0) } }
+        u32(36 + n * 2); d.append(contentsOf: "WAVEfmt ".utf8); u32(16); u16(1); u16(1); u32(Int(rate)); u32(Int(rate) * 2); u16(2); u16(16)
+        d.append(contentsOf: "data".utf8); u32(n * 2); pcm.withUnsafeBytes { d.append(contentsOf: $0) }
+        let p = try? AVAudioPlayer(data: d); p?.prepareToPlay(); return p
+    }()
+    static func play() { guard !Store.isTesting, let p = player else { return }; p.currentTime = 0; p.play() }
 }

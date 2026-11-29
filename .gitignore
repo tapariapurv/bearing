@@ -8,3 +8,5 @@ graphify-out/
 .posthog-wizard-cache/
 posthog-ai-observability-report.md
 web/node_modules/
+.claude/
+SuperFocus Snaps/
