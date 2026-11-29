@@ -4,11 +4,21 @@ import AVFoundation
 // Bearing's own controls. Set once at the root, so screens don't restyle anything.
 
 extension Color { static let onBrand = dyn(0xFFFFFF, 0x06140E) }
+
+/// Type: New York (serif) for titles and big moments, SF Pro for everything you read and tap,
+/// tabular digits for numbers. Text styles, so it all follows Dynamic Type.
+extension Font {
+    static let display = Font.system(.largeTitle, design: .serif, weight: .bold)
+    static let heading = Font.system(.title2, design: .serif, weight: .semibold)
+    static let subheading = Font.system(.title3, design: .serif, weight: .semibold)
+    static let stat = Font.system(.largeTitle, weight: .semibold).monospacedDigit()
+    static let overline = Font.caption.weight(.semibold)
+}
 extension EnvironmentValues { @Entry var fillRow = false }
 
 extension View {
     func bearingStyle() -> some View {
-        tint(.brand).buttonStyle(QuietButton()).toggleStyle(SwitchToggle()).fontDesign(.rounded)
+        tint(.brand).buttonStyle(QuietButton()).toggleStyle(SwitchToggle())
     }
     func field() -> some View { modifier(FieldStyle()) }
 }
@@ -231,7 +241,7 @@ struct CheckButton: View {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: size))
                     .foregroundStyle(on ? Color.good : tint).scaleEffect(popping ? 1.18 : 1).contentTransition(.symbolEffect(.replace))
             }.frame(width: size + 4, height: size + 4).contentShape(.circle)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plain).sensoryFeedback(trigger: popping) { _, new in new ? .success : nil }
     }
 }
 

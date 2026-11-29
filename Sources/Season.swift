@@ -59,7 +59,7 @@ struct GoalIcon: View {
     var size: CGFloat = 22
     var body: some View {
         let c = goalColor(goal.color)
-        Text(goal.title.first.map { String($0).uppercased() } ?? "•").font(.system(size: size * 0.5, weight: .bold, design: .rounded))
+        Text(goal.title.first.map { String($0).uppercased() } ?? "•").font(.system(size: size * 0.5, weight: .bold))
             .foregroundStyle(c.ink).frame(width: size, height: size).background(c.wash, in: .rect(cornerRadius: size * 0.28))
             .accessibilityHidden(true)
     }
@@ -169,7 +169,7 @@ struct SeasonSetup: View {
     }
     private func header(_ title: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.title2.weight(.bold))
+            Text(title).font(.heading)
             Text(sub).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -218,7 +218,7 @@ struct SeasonSetup: View {
         let q = questions[qIndex]
         VStack(alignment: .leading, spacing: 16) {
             Text("Question \(qIndex + 1) of \(questions.count)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            Text(q.question).font(.title2.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+            Text(q.question).font(.heading).fixedSize(horizontal: false, vertical: true)
             ChoiceList(options: q.options, answer: $answers[qIndex]).id(qIndex)
         }
     }

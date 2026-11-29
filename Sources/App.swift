@@ -194,7 +194,7 @@ struct MenuBarView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(focus.phase == .rest ? "Break" : (focus.title.isEmpty ? "Focus" : focus.title)).font(.headline).lineLimit(1)
                 Spacer()
-                Text(focus.display).font(.system(size: 28, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(store.goal(focus.goalID).map { goalColor($0.color) } ?? Color.primary)
+                Text(focus.display).font(.system(size: 28, weight: .semibold)).monospacedDigit().foregroundStyle(store.goal(focus.goalID).map { goalColor($0.color) } ?? Color.primary)
             }
             TimerButtons()
         } else {
@@ -622,7 +622,7 @@ private struct FloatingTimerView: View {
             }.frame(width: 26, height: 26)
             Text(label).font(.callout.weight(.medium)).lineLimit(1).padding(.leading, 4)
             Spacer(minLength: 4)
-            Text(focus.display).font(.system(.callout, design: .rounded).weight(.semibold)).monospacedDigit()
+            Text(focus.display).font(.system(.callout).weight(.semibold)).monospacedDigit()
             Menu {
                 ForEach(music.categories, id: \.self) { c in
                     Button { store.data.prefs.musicSource = .library; store.data.prefs.musicCategory = c; music.reload(); music.play() } label: {

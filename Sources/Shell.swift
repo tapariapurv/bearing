@@ -154,7 +154,7 @@ struct ScoreRing: View {
         ZStack {
             Circle().stroke(Color.good.opacity(0.18), lineWidth: 3)
             Circle().trim(from: 0, to: CGFloat(value) / 100).stroke(Color.good, style: .init(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text("\(value)").font(.system(size: 10, weight: .bold, design: .rounded)).monospacedDigit()
+            Text("\(value)").font(.system(size: 10, weight: .bold)).monospacedDigit()
         }
         .frame(width: 26, height: 26).hint("Today's score", does: "\(value)% of plan focused", important: true).accessibilityLabel("Today's score \(value) percent")
     }
@@ -341,7 +341,7 @@ struct DayPanel: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(store.dayScore)%").font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                    Text("\(store.dayScore)%").font(.stat)
                     GoalBar(value: Double(store.dayScore) / 100, color: .good)
                     Text("\(hm(sessions.reduce(0) { $0 + $1.seconds })) focused / \(hm(planned)) planned · \(open) due today").font(.callout).foregroundStyle(.secondary)
                 }

@@ -72,7 +72,7 @@ struct Card<C: View>: View {
     @ViewBuilder var content: C
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let title { Text(title).font(.headline) }
+            if let title { Text(title).font(.subheading) }
             content
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
@@ -109,7 +109,7 @@ struct GoalStrip: View {
         let goals = store.goals.filter { $0.tier != .support }
         if store.goals.isEmpty {
             Card {
-                Text("Start with what matters.").font(.title3.weight(.semibold))
+                Text("Start with what matters.").font(.subheading)
                 Text("Bearing works best with one to three goals for this season.").foregroundStyle(.secondary)
                 HStack {
                     Button("Set Up Your Season") { Nav.shared.seasonSetup = true }.buttonStyle(PillButton())
@@ -199,7 +199,7 @@ struct GoalsPage: View {
                 }
             }
             HStack {
-                Text("Goals").font(.title3.weight(.semibold))
+                Text("Goals").font(.heading)
                 Spacer()
                 Button("Set Goals with the Coach") { Coach.startInterview() }
                 Button(reviewing ? "Reviewing…" : "Review with Coach") {
@@ -215,7 +215,7 @@ struct GoalsPage: View {
             ForEach(store.goals) { g in
                 Card(accent: goalColor(g.color)) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(g.title).font(.title3.weight(.semibold))
+                        Text(g.title).font(.subheading)
                         Pill(status: g.status)
                         Spacer()
                         Text("Plan strength \(store.planStrength(g))").font(.caption).foregroundStyle(.secondary)
@@ -695,7 +695,7 @@ struct PlanSheet: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Suggested Week").font(.title2.weight(.semibold))
+            Text("Suggested Week").font(.heading)
             if let s = draft.summary { Text(s).foregroundStyle(.secondary) }
             List($draft.changes) { $c in
                 Toggle(isOn: $c.keep) {
@@ -746,7 +746,7 @@ struct FocusPage: View {
             VStack(spacing: 22) {
                 VStack(spacing: 18) {
                     if focus.active {
-                        Text(focus.phase == .rest ? "Break" : (focus.title.isEmpty ? "Focus" : focus.title)).font(.title3.weight(.semibold))
+                        Text(focus.phase == .rest ? "Break" : (focus.title.isEmpty ? "Focus" : focus.title)).font(.subheading)
                     } else {
                         Segments(selection: Binding(get: { s.data.prefs.timerMode }, set: { s.data.prefs.timerMode = $0 }), options: TimerMode.allCases.map { Opt($0.rawValue, $0) }).frame(maxWidth: 340)
                         HStack {
@@ -764,7 +764,7 @@ struct FocusPage: View {
                         if focus.active && focus.mode != .stopwatch {
                             Circle().trim(from: 0, to: focus.progress).stroke(ring, style: .init(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
                         }
-                        Text(focus.active ? focus.display : idleDisplay).font(.system(size: 64, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(focus.active ? ring.ink : Color.primary)
+                        Text(focus.active ? focus.display : idleDisplay).font(.system(size: 64, weight: .bold)).monospacedDigit().foregroundStyle(focus.active ? ring.ink : Color.primary)
                     }.frame(width: 260, height: 260).animation(.easeOut(duration: 0.3), value: focus.progress)
                     if focus.active {
                         if focus.mode == .pomodoro { Text("Round \(focus.cycle) of \(store.data.prefs.cycles)").foregroundStyle(.secondary) }
@@ -1086,7 +1086,7 @@ struct CapturePage: View {
             @Bindable var s = store
             let c = s.data.captures[i]
             VStack(alignment: .leading, spacing: 10) {
-                TextField("Title", text: $s.data.captures[i].title).textFieldStyle(.plain).font(.title3.weight(.semibold))
+                TextField("Title", text: $s.data.captures[i].title).textFieldStyle(.plain).font(.subheading)
                 ErrorText(text: error)
                 HStack {
                     if let a = c.audioFile, c.text.isEmpty { Button("Transcribe") { transcribe(c.id, Store.dir.appendingPathComponent("audio/\(a)")) }.disabled(!busy.isEmpty) }
@@ -1151,7 +1151,7 @@ struct NotesSheet: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Add Notes").font(.title3.weight(.semibold))
+            Text("Add Notes").font(.subheading)
             Text("Paste from Wispr Flow or anywhere else, or import a text file. The coach reads your latest notes.").font(.callout).foregroundStyle(.secondary)
             TextField("Title", text: $title).field()
             TextEditor(text: $text).scrollContentBackground(.hidden).padding(6).surface(8)
@@ -1252,7 +1252,7 @@ struct InsightsPage: View {
     private func stat(_ t: String, _ v: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(t).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
-            Text(v).font(.system(size: 28, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(v).font(.system(size: 28, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).surface(16)
     }

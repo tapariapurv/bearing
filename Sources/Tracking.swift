@@ -79,7 +79,7 @@ struct FocusSummary: View {
         let b = Tracker.breakdown(a, intention: session.title, distracting: Tracker.distracting)
         Card(title: "Session Summary") {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(b.score)%").font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("\(b.score)%").font(.stat)
                 Text("focus quality").foregroundStyle(.secondary)
                 Spacer()
                 Text(hm(session.seconds)).foregroundStyle(.secondary).monospacedDigit()

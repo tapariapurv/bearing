@@ -4,7 +4,16 @@ import UserNotifications
 /// The phone app runs the same Store, Coach, sync and integrations as the Mac; only the layout differs.
 @main struct BearingApp: App {
     @Environment(\.scenePhase) private var phase
-    init() { if Store.isTesting { Snapshot.demo() } }
+    init() {
+        if Store.isTesting { Snapshot.demo() }
+        // Navigation titles in New York, matching the app's serif headings.
+        func serif(_ style: UIFont.TextStyle) -> UIFont {
+            let d = UIFont.preferredFont(forTextStyle: style).fontDescriptor
+            return UIFont(descriptor: (d.withDesign(.serif) ?? d).withSymbolicTraits(.traitBold) ?? d, size: 0)
+        }
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: serif(.largeTitle)]
+        UINavigationBar.appearance().titleTextAttributes = [.font: serif(.headline)]
+    }
     var body: some Scene {
         WindowGroup {
             PhoneRoot().onChange(of: phase, initial: true) {
@@ -25,8 +34,8 @@ import UserNotifications
 struct PhoneRoot: View {
     @State private var nav = Nav.shared
     @State private var store = Store.shared
-    private let more: [(Page, String, String)] = [(.goals, "Goals", "scope"), (.focus, "Focus", "timer"), (.journal, "Journal", "book"),
-                                                  (.capture, "Capture", "waveform"), (.insights, "Insights", "chart.bar")]
+    private let more: [(Page, String, String)] = [(.week, "Week", "calendar"), (.goals, "Goals", "scope"), (.journal, "Journal", "book"),
+                                                  (.capture, "Capture", "waveform"), (.insights, "Insights", "chart.bar"), (.projects, "Classes & Projects", "folder")]
     @State private var tab = CommandLine.arguments.contains("--tasks") ? "Tasks" : "Today"   // --tasks: open on Tasks (screenshots)
     var body: some View {
         Group {
@@ -35,22 +44,29 @@ struct PhoneRoot: View {
                 TabView(selection: $tab) {
                     Tab("Today", systemImage: "sun.max", value: "Today") {
                         NavigationStack {
-                            PageView(page: .today).toolbar { NavigationLink { ScrollView { DayPanel() }.navigationTitle("Today") } label: { Label("Summary", systemImage: "chart.pie") } }
-                                .toolbarTitleDisplayMode(.inline)
+                            PhoneToday().toolbar {
+                                NavigationLink { SettingsView().navigationTitle("Settings") } label: {
+                                    Text(store.data.prefs.profile?.initials ?? "").font(.caption.weight(.bold)).foregroundStyle(Color.onBrand)
+                                        .frame(width: 30, height: 30).background(Color.brand, in: .circle)
+                                }.accessibilityLabel("Settings")
+                            }.toolbarTitleDisplayMode(.inline)
                         }
                     }
-                    Tab("Week", systemImage: "calendar", value: "Week") { NavigationStack { PageView(page: .week) } }
-                    Tab("Tasks", systemImage: "checklist", value: "Tasks") { NavigationStack { PageView(page: .tasks) } }
-                    Tab("Coach", systemImage: "sparkles", value: "Coach") { NavigationStack { PageView(page: .coach) } }
-                    Tab("More", systemImage: "ellipsis", value: "More") {
+                    Tab("Tasks", systemImage: "checklist", value: "Tasks") { NavigationStack { PageView(page: .tasks).navigationTitle("Tasks").background(Color.chrome) } }
+                    Tab("Focus", systemImage: "timer", value: "Focus") { NavigationStack { PageView(page: .focus).navigationTitle("Focus").background(Color.chrome) } }
+                    Tab("Coach", systemImage: "sparkles", value: "Coach") { NavigationStack { PageView(page: .coach).navigationTitle("Coach").background(Color.chrome) } }
+                    Tab("More", systemImage: "square.grid.2x2", value: "More") {
                         NavigationStack {
                             List {
-                                ForEach(more, id: \.0) { p in NavigationLink { PageView(page: p.0).navigationTitle(p.1) } label: { Label(p.1, systemImage: p.2) } }
-                                NavigationLink { SettingsView() } label: { Label("Settings", systemImage: "gear") }
+                                Section {
+                                    ForEach(more, id: \.0) { p in NavigationLink { PageView(page: p.0).navigationTitle(p.1).background(Color.chrome) } label: { Label(p.1, systemImage: p.2) } }
+                                }
+                                Section { NavigationLink { SettingsView().navigationTitle("Settings") } label: { Label("Settings", systemImage: "gear") } }
                             }.navigationTitle("More")
                         }
                     }
                 }
+                .tabBarMinimizeBehavior(.onScrollDown)
             }
         }
         .sheet(isPresented: $nav.seasonSetup) { SeasonSetup().bearingStyle() }

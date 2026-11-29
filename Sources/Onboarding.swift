@@ -57,7 +57,7 @@ struct Onboarding: View {
         VStack(spacing: 0) {
             Spacer()
             Compass().frame(width: 120, height: 120)
-            Text("Welcome to Bearing").font(.system(size: 34, weight: .bold)).padding(.top, 26)
+            Text("Welcome to Bearing").font(.display).padding(.top, 26)
             Text("Plan your week around what matters, focus without distractions, and get an honest coach for where your time goes.")
                 .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 480).padding(.top, 10)
             Button("Get Started") { next() }.buttonStyle(BigButton()).keyboardShortcut(.defaultAction).padding(.top, 34)

@@ -78,7 +78,7 @@ struct DailySync: View {
     }
     private var askStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Good \(Date().greetingPart). Do you need help planning today?").font(.title2.weight(.bold))
+            Text("Good \(Date().greetingPart). Do you need help planning today?").font(.heading)
             Text("Your coach will draft today's calendar around your core goals. Nothing is added until you confirm.").foregroundStyle(.secondary)
             ChoiceRow(title: "Yes, help me plan", selected: false) { step = 1; draft() }
             ChoiceRow(title: "No, I've got a clear idea", selected: false) { done() }
@@ -86,14 +86,14 @@ struct DailySync: View {
     }
     private var thinking: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Drafting your day…").font(.title2.weight(.bold))
+            Text("Drafting your day…").font(.heading)
             Text("Looking at your goals, calendar and how recent days went.").foregroundStyle(.secondary)
             ProgressView().controlSize(.small)
         }
     }
     private var draftStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Here's a plan for today").font(.title2.weight(.bold))
+            Text("Here's a plan for today").font(.heading)
             if !summary.isEmpty { Text(summary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             ErrorText(text: error)
             Segments(selection: $tab, options: [Opt("Planned", 0), Opt("All tasks", 1)]).frame(width: 240)
@@ -190,7 +190,7 @@ struct ReflectView: View {
     private func goalStep(_ i: Int) -> some View {
         let g = goals[i]
         return VStack(alignment: .leading, spacing: 14) {
-            Text("How much closer did \(dayName) bring you to achieving your goals?").font(.title2.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+            Text("How much closer did \(dayName) bring you to achieving your goals?").font(.heading).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) { GoalIcon(goal: g); Text(g.title).font(.headline); Text(g.tier.rawValue).font(.caption).foregroundStyle(.secondary) }
             if ratings.indices.contains(i) {
                 VStack(spacing: 6) {
@@ -204,7 +204,7 @@ struct ReflectView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("One question from your coach").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             if let q = ask {
-                Text(q.question).font(.title2.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+                Text(q.question).font(.heading).fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 6) { ForEach(q.options, id: \.self) { o in ChoiceRow(title: o, selected: answer == o) { answer = o } } }
                 TextField("Or answer in your own words", text: $answer, axis: .vertical).field().lineLimit(1...3)
             } else { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }
@@ -213,7 +213,7 @@ struct ReflectView: View {
     }
     private var energyStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("How did \(dayName)'s blocks go?").font(.title2.weight(.bold))
+            Text("How did \(dayName)'s blocks go?").font(.heading)
             Text("Y done, N not done, E energizing, D draining. Arrows move. Anything not done goes to your AI to reschedule.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 6) {
                 ForEach(Array(blocks.enumerated()), id: \.element.id) { i, b in
