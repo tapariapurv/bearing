@@ -1,6 +1,8 @@
 import SwiftUI
 #if os(iOS)
 import AudioToolbox
+import FamilyControls
+import ManagedSettings
 #endif
 import AVFoundation
 import Speech
@@ -45,8 +47,8 @@ import Observation
         let total = phase == .rest ? restLength : workLength
         return total > 0 ? 1 - phaseLeft / total : 0
     }
-    private var workLength: Double { Double(mode == .pomodoro ? prefs.workMinutes : prefs.countdownMinutes) * 60 }
-    private var restLength: Double { Double(cycle >= prefs.cycles ? prefs.longBreakMinutes : prefs.breakMinutes) * 60 }
+    var workLength: Double { Double(mode == .pomodoro ? prefs.workMinutes : prefs.countdownMinutes) * 60 }
+    var restLength: Double { Double(cycle >= prefs.cycles ? prefs.longBreakMinutes : prefs.breakMinutes) * 60 }
 
     func begin(title: String = "", goal: UUID? = nil, task: UUID? = nil, mode: TimerMode? = nil) {
         guard !active else { return }
@@ -127,7 +129,9 @@ import Observation
     nonisolated static let helper = "/usr/local/libexec/bearing-hosts"
     var engaged = false
     var message = ""
+#if os(macOS)
     var helperInstalled: Bool { FileManager.default.isExecutableFile(atPath: Self.helper) }
+#endif
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
 
     /// Root helper. It can only rewrite Bearing's own marked section of /etc/hosts.
@@ -159,6 +163,7 @@ import Observation
     killall -HUP mDNSResponder 2>/dev/null || true
     """#
 
+#if os(macOS)
     func installHelper() {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -179,7 +184,6 @@ import Observation
     func uninstallHelper() {
         admin("'\(Self.helper)' clear; rm -f '\(Self.helper)' /etc/sudoers.d/bearing", done: "Website blocking removed.")
     }
-#if os(macOS)
     private func admin(_ cmd: String, done: String) {
         var e: NSDictionary?
         NSAppleScript(source: "do shell script \"\(cmd)\" with administrator privileges")?.executeAndReturnError(&e)
@@ -223,10 +227,38 @@ import Observation
         hosts(["clear"])
     }
 #else
-    private func admin(_ cmd: String, done: String) {}
-    private func hosts(_ args: [String]) {}
-    func engage() {}
-    func release() {}
+    // iOS: Screen Time. Shields the apps, categories and sites picked with FamilyActivityPicker, and filters blockSites.
+    @ObservationIgnored private let shield = ManagedSettingsStore()
+    var ready = AuthorizationCenter.shared.authorizationStatus == .approved
+    var helperInstalled: Bool { ready }
+    /// Picker tokens only work on this device, so they live in UserDefaults, not synced Prefs.
+    var picks = UserDefaults.standard.data(forKey: "block.picks").flatMap { try? JSONDecoder().decode(FamilyActivitySelection.self, from: $0) } ?? FamilyActivitySelection() {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(picks), forKey: "block.picks") }
+    }
+    func installHelper() {
+        Task {
+            do { try await AuthorizationCenter.shared.requestAuthorization(for: .individual); ready = true; message = "Blocking is ready." }
+            catch { message = "Screen Time access wasn't allowed. Turn it on in Settings › Screen Time." }
+        }
+    }
+    func uninstallHelper() {
+        AuthorizationCenter.shared.revokeAuthorization { _ in }
+        hosts(["clear"]); ready = false; message = "Blocking removed."
+    }
+    private func hosts(_ args: [String]) { if args.first == "clear" { shield.clearAllSettings() } }
+    func engage() {
+        let prefs = Store.shared.data.prefs
+        guard prefs.blockDuringFocus, ready else { return }
+        engaged = true
+        shield.shield.applications = picks.applicationTokens.isEmpty ? nil : picks.applicationTokens
+        shield.shield.applicationCategories = picks.categoryTokens.isEmpty ? nil : .specific(picks.categoryTokens)
+        shield.shield.webDomains = picks.webDomainTokens.isEmpty ? nil : picks.webDomainTokens
+        shield.webContent.blockedByFilter = prefs.blockSites.isEmpty ? nil : .specific(Set(prefs.blockSites.map { WebDomain(domain: $0) }))
+    }
+    func release() {
+        guard engaged else { return }
+        engaged = false; shield.clearAllSettings()
+    }
 #endif
     /// A crash mid-session must not leave sites blocked.
     func clearStale() { hosts(["clear"]) }

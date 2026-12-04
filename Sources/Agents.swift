@@ -1,7 +1,12 @@
-#if os(macOS)
 import SwiftUI
 import Network
+#if os(macOS)
 import AppKit
+@MainActor func copyText(_ s: String) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(s, forType: .string) }
+#else
+import UIKit
+@MainActor func copyText(_ s: String) { UIPasteboard.general.string = s }
+#endif
 
 /// MCP server for AI agents: JSON-RPC over HTTP on 127.0.0.1, bearer token, per-scope permissions.
 /// The local switch and token live in UserDefaults (this Mac only). Permissions and the remote key live in
@@ -150,6 +155,9 @@ import AppKit
         do { return reply(try run(name, a)) } catch { return reply("\(error)", error: true) }
     }
     private func confirm(_ t: Tool, _ a: [String: Any]) -> Bool {
+        #if os(iOS)
+        return false // the local server is Mac-only; iOS agents go through the remote server
+        #else
         NSApp.activate()
         let al = NSAlert()
         al.messageText = "\(agentName) wants to \(t.name.replacingOccurrences(of: "_", with: " "))"
@@ -159,6 +167,7 @@ import AppKit
         let ok = al.runModal() == .alertFirstButtonReturn
         if ok, al.suppressionButton?.state == .on { setMode(t.scope, .allow) }
         return ok
+        #endif
     }
 
     struct Fail: Error, CustomStringConvertible { let description: String }
@@ -323,44 +332,48 @@ struct AgentSettings: View {
     @State private var a = Agents.shared
     @State private var copied = false
     var body: some View {
+        #if os(macOS)
         Section {
             Toggle("Let AI agents use Bearing", isOn: Binding(get: { a.enabled }, set: { a.enabled = $0 }))
-        } footer: { Text("Runs an MCP server on this Mac only (127.0.0.1:\(Agents.port)). Agents need the token below.").font(.caption).foregroundStyle(.secondary) }
-        if a.enabled {
+        } footer: { Text("Runs an MCP server on this Mac only (127.0.0.1:\(Agents.port)). Agents need the token below.").font(.app(.caption)).foregroundStyle(.secondary) }
+        let local = true
+        #else
+        let local = false
+        #endif
+        if a.enabled || !local {
             Section("Permissions") {
                 ForEach(Agents.scopes, id: \.key) { s in
                     Picker(selection: Binding(get: { a.mode(s.key) }, set: { a.setMode(s.key, $0) })) { ForEach(Agents.Mode.allCases, id: \.self) { Text($0.title).tag($0) } }
-                    label: { VStack(alignment: .leading) { Text(s.title); Text(s.detail).font(.caption).foregroundStyle(.secondary) } }
+                    label: { VStack(alignment: .leading) { Text(s.title); Text(s.detail).font(.app(.caption)).foregroundStyle(.secondary) } }
                 }
             }
-            Section("Connect") {
+            if local { Section("Connect") {
                 Text(a.command).font(.system(.caption, design: .monospaced)).textSelection(.enabled).lineLimit(3)
                 HStack {
-                    Button(copied ? "Copied" : "Copy Claude Code Command") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(a.command, forType: .string); copied = true }
-                    Button("Copy Token") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(a.token, forType: .string) }
+                    Button(copied ? "Copied" : "Copy Claude Code Command") { copyText(a.command); copied = true }
+                    Button("Copy Token") { copyText(a.token) }
                     Spacer()
                     Button("New Token", role: .destructive) { a.rotate(); copied = false }.hint("New Token", does: "Disconnect old agents")
                 }
-            }
+            } }
             Section {
                 if let t = a.remoteToken {
                     Text(a.remoteCommand).font(.system(.caption, design: .monospaced)).textSelection(.enabled).lineLimit(3)
                     HStack {
-                        Button("Copy Link") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(a.remoteLink, forType: .string) }.hint("Copy Link", does: "URL with the key, for apps that only take a URL")
-                        Button("Copy Claude Code Command") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(a.remoteCommand, forType: .string) }
-                        Button("Copy URL and Token") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString("\(Agents.remoteURL)\nAuthorization: Bearer \(t)", forType: .string) }
+                        Button("Copy Link") { copyText(a.remoteLink) }.hint("Copy Link", does: "URL with the key, for apps that only take a URL")
+                        Button("Copy Claude Code Command") { copyText(a.remoteCommand) }
+                        Button("Copy URL and Token") { copyText("\(Agents.remoteURL)\nAuthorization: Bearer \(t)") }
                         Spacer()
                         Button("Turn Off", role: .destructive) { Store.shared.data.prefs.agentKey = nil; Task { await Sync.push() } }
                     }
                 } else { Button("Turn On Remote Access") { a.newRemoteKey() }.disabled(Store.shared.data.prefs.profile?.email == nil) }
-            } header: { Text("Remote") } footer: { Text("A hosted MCP server (Streamable HTTP) for any MCP client: Claude, ChatGPT, Codex, Gemini, Cursor, Grok and more. Use the URL and token, or the link when an app only takes a URL. Keep the link private: it works like the token. It follows the same permissions; \"Ask each time\" counts as Allow there, since nobody is around to ask.").font(.caption).foregroundStyle(.secondary) }
-            Section("Activity") {
+            } header: { Text("Remote") } footer: { Text("A hosted MCP server (Streamable HTTP) for any MCP client: Claude, ChatGPT, Codex, Gemini, Cursor, Grok and more. Use the URL and token, or the link when an app only takes a URL. Keep the link private: it works like the token. It follows the same permissions; \"Ask each time\" counts as Allow there, since nobody is around to ask.").font(.app(.caption)).foregroundStyle(.secondary) }
+            if local { Section("Activity") {
                 if a.log.isEmpty { Text("No agent requests yet.").foregroundStyle(.secondary) }
                 ForEach(a.log.prefix(20)) { e in
-                    HStack { Text(e.agent).foregroundStyle(.secondary); Text(e.tool); Spacer(); Text(e.result).foregroundStyle(e.result.hasPrefix("✕") ? .red : .secondary).lineLimit(1); Text(e.date.clock).foregroundStyle(.tertiary) }.font(.caption)
+                    HStack { Text(e.agent).foregroundStyle(.secondary); Text(e.tool); Spacer(); Text(e.result).foregroundStyle(e.result.hasPrefix("✕") ? .red : .secondary).lineLimit(1); Text(e.date.clock).foregroundStyle(.tertiary) }.font(.app(.caption))
                 }
-            }
+            } }
         }
     }
 }
-#endif

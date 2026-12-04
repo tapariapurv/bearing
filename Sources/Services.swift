@@ -390,11 +390,7 @@ struct AIActions: Decodable {
 
 @MainActor enum Coach {
     static var toolGuide: String {
-        #if os(macOS)
         Agents.shared.coachGuide
-        #else
-        ""
-        #endif
     }
     static var actionGuide: String { """
     You can act on the person's schedule. Only when they ask you to change, plan, reschedule, add or create something, end your reply with one block:
@@ -435,9 +431,7 @@ struct AIActions: Decodable {
         apply(x.changes ?? [])
         for t in x.tasks ?? [] { s.addTask(t.title, goal: s.goals.first { $0.title == t.goal }?.id) }
         for n in x.notes ?? [] { s.data.captures.insert(Capture(title: n.title, source: "AI", text: n.body), at: 0) }
-        #if os(macOS)
         for t in x.tools { _ = Agents.shared.coachRun(t.name, t.args) }
-        #endif
     }
     /// Reads mail, calendar notes and meeting notes new since the last scan and adds the person's action items as tasks.
     /// One compact call with no coach context, to keep tokens low. Returns how many tasks were added.

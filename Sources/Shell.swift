@@ -133,7 +133,7 @@ struct TopActions: View {
             IconButton(icon: "waveform", label: "Capture", on: nav.page == .capture, does: "Record a thought", important: true) { nav.page = .capture }
             IconButton(icon: "bubble.left", label: "Coach", on: nav.side, does: "Chat with coach", important: true) { nav.side.toggle() }
             ScoreRing(value: store.dayScore).padding(.horizontal, 4)
-            Avatar()
+            AccountMenu()
         }
     }
 }
@@ -154,13 +154,13 @@ struct ScoreRing: View {
         ZStack {
             Circle().stroke(Color.good.opacity(0.18), lineWidth: 3)
             Circle().trim(from: 0, to: CGFloat(value) / 100).stroke(Color.good, style: .init(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text("\(value)").font(.system(size: 10, weight: .bold)).monospacedDigit()
+            Text("\(value)").font(.app(size: 10, weight: .bold)).monospacedDigit()
         }
         .frame(width: 26, height: 26).hint("Today's score", does: "\(value)% of plan focused", important: true).accessibilityLabel("Today's score \(value) percent")
     }
 }
 
-struct Avatar: View {
+struct AccountMenu: View {
     @State private var store = Store.shared
     var body: some View {
         let p = store.data.prefs.profile ?? Profile()
@@ -174,8 +174,7 @@ struct Avatar: View {
             Divider()
             Button("Sign Out") { GoogleCalendar.shared.signOut() }
         } label: {
-            Text(p.initials.isEmpty ? "?" : p.initials).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
-                .frame(width: 28, height: 28).background(Color.primary.opacity(0.1), in: .circle)
+            Avatar(profile: p, size: 28)
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel("Account")
     }
@@ -249,7 +248,7 @@ struct TasksPanel: View {
     private func open(goal: UUID?) -> [TaskItem] { store.data.tasks.filter { !$0.done && $0.goalID == goal } }
     private func header(_ t: String, add: @escaping () -> Void) -> some View {
         HStack {
-            Text(t).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(t).font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
             Spacer()
             IconButton(icon: "plus", label: "New season", does: "Start a season", action: add)
         }
@@ -264,7 +263,7 @@ struct TasksPanel: View {
                     if let area { AreaIcon(area: area, size: 24, sub: b.sub != nil) }
                     else { Image(systemName: "tray").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).frame(width: 24, height: 24).background(Color.primary.opacity(0.07), in: .rect(cornerRadius: 7)) }
                 }
-                Text(b.sub ?? b.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                Text(b.sub ?? b.title).font(.app(size: 13, weight: .medium)).lineLimit(1)
                 Spacer(minLength: 0)
             }.padding(.vertical, 5).padding(.leading, b.sub != nil ? 16 : 0).contentShape(.rect)
         }.buttonStyle(.plain).accessibilityValue(open ? "Expanded" : "Collapsed")
@@ -305,7 +304,7 @@ struct TasksPanel: View {
         return HStack(spacing: 8) {
             CheckButton(done: false, tint: Color.secondary.opacity(0.6), size: 14) { store.toggleDone(t) }.hint("Complete", does: "Mark task done")
                 .accessibilityLabel("Complete \(t.title)")
-            Text(t.title).font(.system(size: 13)).lineLimit(2)
+            Text(t.title).font(.app(size: 13)).lineLimit(2)
             Spacer(minLength: 4)
             if let b {
                 let m = Int(b.end.timeIntervalSince(b.start) / 60)
@@ -315,7 +314,7 @@ struct TasksPanel: View {
         }
         .padding(.leading, 33).padding(.vertical, 5).contentShape(.rect)
         .draggable(t.id.uuidString) {   // a 1-hour block preview, the size it will land as
-            Text(t.title).font(.caption.weight(.semibold)).lineLimit(2).padding(8)
+            Text(t.title).font(.app(.caption).weight(.semibold)).lineLimit(2).padding(8)
                 .frame(width: 150, height: WeekPage.hourH, alignment: .topLeading)
                 .background(Color.surface, in: .rect(cornerRadius: 8))
                 .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 2).fill(store.goal(t.goalID).map { goalColor($0.color) } ?? .gray).frame(width: 3).padding(.vertical, 4).padding(.leading, 2) }
@@ -343,22 +342,22 @@ struct DayPanel: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("\(store.dayScore)%").font(.stat)
                     GoalBar(value: Double(store.dayScore) / 100, color: .good)
-                    Text("\(hm(sessions.reduce(0) { $0 + $1.seconds })) focused / \(hm(planned)) planned · \(open) due today").font(.callout).foregroundStyle(.secondary)
+                    Text("\(hm(sessions.reduce(0) { $0 + $1.seconds })) focused / \(hm(planned)) planned · \(open) due today").font(.app(.callout)).foregroundStyle(.secondary)
                 }
                 DailyLoop()
                 Divider()
-                Text("Sessions").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
-                if sessions.isEmpty { Text("Start a focus session and it shows up here with its focus quality.").font(.callout).foregroundStyle(.secondary) }
+                Text("Sessions").font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
+                if sessions.isEmpty { Text("Start a focus session and it shows up here with its focus quality.").font(.app(.callout)).foregroundStyle(.secondary) }
                 ForEach(sessions) { s in
                     let c = store.goal(s.goalID).map { goalColor($0.color) } ?? .gray
                     HStack(spacing: 8) {
                         Circle().fill(c).frame(width: 7, height: 7)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(s.title).font(.callout.weight(.medium)).lineLimit(1)
-                            Text("\(hhmm(s.start)) - \(hhmm(s.start.addingTimeInterval(s.seconds)))").font(.caption).foregroundStyle(.secondary)
+                            Text(s.title).font(.app(.callout).weight(.medium)).lineLimit(1)
+                            Text("\(hhmm(s.start)) - \(hhmm(s.start.addingTimeInterval(s.seconds)))").font(.app(.caption)).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        if let a = s.activity { Text("\(Tracker.breakdown(a, intention: s.title).score)%").font(.callout.weight(.semibold)).monospacedDigit() }
+                        if let a = s.activity { Text("\(Tracker.breakdown(a, intention: s.title).score)%").font(.app(.callout).weight(.semibold)).monospacedDigit() }
                     }
                 }
                 Divider()
@@ -366,7 +365,7 @@ struct DayPanel: View {
                 Divider()
                 FindTasksCard()
                 Divider()
-                Text("Notes").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+                Text("Notes").font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
                 TextField("Add notes for today…", text: Binding(
                     get: { store.data.journal.first { $0.id == key }?.text ?? "" },
                     set: { t in
@@ -392,9 +391,9 @@ struct WelcomeView: View {
             #else
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 76, height: 76).accessibilityHidden(true)
             #endif
-            Text("Welcome to Bearing").font(.system(size: 30, weight: .bold)).padding(.top, 16)
+            Text("Welcome to Bearing").font(.app(size: 30, weight: .bold)).padding(.top, 16)
             Text("Plan your week around what matters, focus without distractions, and get an honest coach for where your time goes.")
-                .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                .font(.app(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
             VStack(spacing: 10) {
                 feature("scope", 1, "Seasons, not resolutions", "Pick a few goals for the next 6 to 12 weeks and rank them.")
                 feature("calendar", 0, "Plan, Focus, Reflect", "A daily sync with your coach, focus sessions, and a nightly check-in.")
@@ -408,18 +407,18 @@ struct WelcomeView: View {
                 }
             } label: {
                 HStack(spacing: 10) {
-                    Text("G").font(.system(size: 13, weight: .heavy)).foregroundStyle(Color.action).frame(width: 20, height: 20).background(.white, in: .circle)
-                    Text(busy ? "Finish signing in in your browser…" : "Continue with Google").font(.system(size: 14, weight: .semibold))
+                    Text("G").font(.app(size: 13, weight: .heavy)).foregroundStyle(Color.action).frame(width: 20, height: 20).background(.white, in: .circle)
+                    Text(busy ? "Finish signing in in your browser…" : "Continue with Google").font(.app(size: 14, weight: .semibold))
                 }
                 .foregroundStyle(Color.onBrand).frame(width: 320, height: 44).background(Color.brand, in: .capsule).contentShape(.capsule)
             }
             .buttonStyle(.plain).disabled(busy || GoogleClient.id.isEmpty).padding(.top, 30).keyboardShortcut(.defaultAction)
-            if !google.status.isEmpty && !busy { Text(google.status).font(.caption).foregroundStyle(.secondary).padding(.top, 8) }
+            if !google.status.isEmpty && !busy { Text(google.status).font(.app(.caption)).foregroundStyle(.secondary).padding(.top, 8) }
             if GoogleClient.id.isEmpty {
                 Button("Continue without an account") { store.data.prefs.profile = Profile(name: NSFullUserName()); if store.goals.isEmpty { Nav.shared.seasonSetup = true } }
-                    .buttonStyle(.plain).font(.callout).foregroundStyle(.secondary).padding(.top, 10)
+                    .buttonStyle(.plain).font(.app(.callout)).foregroundStyle(.secondary).padding(.top, 10)
             }
-            Text("Signing in connects your Google Calendar. Everything else stays on your devices.").font(.caption).foregroundStyle(.tertiary).padding(.top, 14)
+            Text("Signing in connects your Google Calendar. Everything else stays on your devices.").font(.app(.caption)).foregroundStyle(.tertiary).padding(.top, 14)
             Spacer()
         }
         .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.page)
@@ -429,8 +428,8 @@ struct WelcomeView: View {
             Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(goalColor(color).ink)
                 .frame(width: 36, height: 36).background(goalColor(color).wash, in: .rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.callout.weight(.semibold))
-                Text(sub).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.app(.callout).weight(.semibold))
+                Text(sub).font(.app(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -450,7 +449,7 @@ struct BlockDetail: View {
         let task = block.taskID.flatMap { store.task($0) }
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top) {
-                Text(block.title).font(.system(size: 20, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+                Text(block.title).font(.app(size: 20, weight: .bold)).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Menu {
                     Button("Edit…") { shown = false; editing = block }
@@ -460,12 +459,12 @@ struct BlockDetail: View {
             }
             HStack(spacing: 10) {
                 Button { shown = false; Focus.shared.begin(title: block.title, goal: block.goalID, task: block.taskID); Nav.shared.page = .focus } label: {
-                    Label("Start Focus", systemImage: "play").font(.callout.weight(.semibold)).foregroundStyle(.white)
+                    Label("Start Focus", systemImage: "play").font(.app(.callout).weight(.semibold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 34).background(Color.action, in: .rect(cornerRadius: 10)).contentShape(.rect)
                 }.buttonStyle(.plain)
                 if let task {
                     Button { shown = false; store.toggleDone(task) } label: {
-                        Label("Mark as done", systemImage: "checkmark").font(.callout.weight(.semibold))
+                        Label("Mark as done", systemImage: "checkmark").font(.app(.callout).weight(.semibold))
                             .frame(maxWidth: .infinity, minHeight: 34).overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.primary.opacity(0.15))).contentShape(.rect)
                     }.buttonStyle(.plain)
                 }
@@ -481,6 +480,6 @@ struct BlockDetail: View {
         .padding(20).frame(width: 320)
     }
     private func row(_ icon: String, _ text: String, tint: Color = .secondary) -> some View {
-        HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(tint).frame(width: 18); Text(text) }.font(.callout)
+        HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(tint).frame(width: 18); Text(text) }.font(.app(.callout))
     }
 }

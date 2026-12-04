@@ -43,7 +43,7 @@ struct DailyLoop: View {
     }
     private func step(_ t: String, _ icon: String, _ done: Bool, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            Label(t, systemImage: done ? "checkmark.circle.fill" : icon).font(.callout.weight(.medium)).lineLimit(1).fixedSize()
+            Label(t, systemImage: done ? "checkmark.circle.fill" : icon).font(.app(.callout).weight(.medium)).lineLimit(1).fixedSize()
                 .foregroundStyle(done ? Color.secondary : Color.primary)
         }.accessibilityValue(done ? "Done" : "Not done")
     }
@@ -107,8 +107,8 @@ struct DailySync: View {
                                 HStack(spacing: 10) {
                                     RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 4, height: 30)
                                     VStack(alignment: .leading, spacing: 1) {
-                                        Text(c.action == "remove" ? "Remove: \(c.title)" : c.title).font(.body.weight(.medium))
-                                        Text([c.start, c.minutes.map { "\($0) min" }, c.reason].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        Text(c.action == "remove" ? "Remove: \(c.title)" : c.title).font(.app(.body).weight(.medium))
+                                        Text([c.start, c.minutes.map { "\($0) min" }, c.reason].compactMap { $0 }.joined(separator: " · ")).font(.app(.caption)).foregroundStyle(.secondary).lineLimit(2)
                                     }
                                 }
                             }.toggleStyle(CheckToggle()).padding(.horizontal, 12).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).surface(12)
@@ -191,7 +191,7 @@ struct ReflectView: View {
         let g = goals[i]
         return VStack(alignment: .leading, spacing: 14) {
             Text("How much closer did \(dayName) bring you to achieving your goals?").font(.heading).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) { GoalIcon(goal: g); Text(g.title).font(.headline); Text(g.tier.rawValue).font(.caption).foregroundStyle(.secondary) }
+            HStack(spacing: 8) { GoalIcon(goal: g); Text(g.title).font(.app(.headline)); Text(g.tier.rawValue).font(.app(.caption)).foregroundStyle(.secondary) }
             if ratings.indices.contains(i) {
                 VStack(spacing: 6) {
                     ForEach(Self.ratings, id: \.self) { r in ChoiceRow(title: r, selected: ratings[i].rating == r) { ratings[i].rating = r } }
@@ -202,7 +202,7 @@ struct ReflectView: View {
     }
     @ViewBuilder private var askStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("One question from your coach").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("One question from your coach").font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
             if let q = ask {
                 Text(q.question).font(.heading).fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 6) { ForEach(q.options, id: \.self) { o in ChoiceRow(title: o, selected: answer == o) { answer = o } } }
@@ -218,7 +218,7 @@ struct ReflectView: View {
             VStack(spacing: 6) {
                 ForEach(Array(blocks.enumerated()), id: \.element.id) { i, b in
                     HStack(spacing: 10) {
-                        Text(b.start.clock).font(.caption).monospacedDigit().foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+                        Text(b.start.clock).font(.app(.caption)).monospacedDigit().foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
                         Text(b.title).lineLimit(1).strikethrough(b.done == true, color: .secondary)
                         Spacer()
                         mark(b, true); mark(b, false)
@@ -249,7 +249,7 @@ struct ReflectView: View {
     private func tag(_ b: Block, _ e: Energy, _ key: String, _ icon: String) -> some View {
         let on = b.energy == e
         return Button { set(b, e) } label: {
-            Label(e == .energizing ? "Energizing" : "Draining", systemImage: icon).font(.caption.weight(.medium))
+            Label(e == .energizing ? "Energizing" : "Draining", systemImage: icon).font(.app(.caption).weight(.medium))
                 .foregroundStyle(on ? Color.onBrand : .secondary)
                 .padding(.horizontal, 9).padding(.vertical, 4)
                 .background(on ? Color.brand : Color.primary.opacity(0.06), in: .capsule)
@@ -258,7 +258,7 @@ struct ReflectView: View {
     private func mark(_ b: Block, _ d: Bool) -> some View {
         let on = b.done == d
         return Button { done(b, d) } label: {
-            Image(systemName: d ? "checkmark" : "xmark").font(.caption.weight(.bold)).frame(width: 26, height: 22)
+            Image(systemName: d ? "checkmark" : "xmark").font(.app(.caption).weight(.bold)).frame(width: 26, height: 22)
                 .foregroundStyle(on ? Color.white : .secondary)
                 .background(on ? (d ? Color.good : Color.now) : Color.primary.opacity(0.06), in: .capsule)
         }.buttonStyle(.plain).hint(d ? "Done (Y)" : "Not done (N)").accessibilityLabel(d ? "Done" : "Not done").accessibilityAddTraits(on ? .isSelected : [])

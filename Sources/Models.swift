@@ -148,6 +148,9 @@ struct Prefs: Codable {
 }
 struct Profile: Codable, Hashable {
     var name = "", email = ""
+    var symbol: String?        // chosen avatar icon (SF Symbol); nil shows initials
+    var color: Int?            // goalPalette index behind the icon or initials
+    var photo: Data?           // small JPEG, wins over symbol and initials
     var initials: String { let w = (name.isEmpty ? email : name).split(separator: " ").prefix(2); return w.compactMap { $0.first.map(String.init) }.joined().uppercased() }
 }
 struct AppData: Codable {
@@ -256,7 +259,12 @@ extension Color {
 
     private func scheduleSave() {
         saveTask?.cancel()
-        saveTask = Task { try? await Task.sleep(for: .milliseconds(300)); if !Task.isCancelled { saveNow() } }
+        saveTask = Task { try? await Task.sleep(for: .milliseconds(300)); if !Task.isCancelled { saveNow(); publishWidgets() } }
+    }
+    private func publishWidgets() {
+        #if os(iOS)
+        WidgetBridge.publish()
+        #endif
     }
     // ponytail: whole-file JSON save; move to SQLite if data ever reaches tens of MB
     func saveNow() { guard !Self.isTesting else { return }; if let d = try? Self.encoder.encode(data) { try? d.write(to: file, options: .atomic) } }

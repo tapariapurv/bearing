@@ -23,10 +23,10 @@ struct ChoiceRow: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(title).font(.body.weight(.medium))
-                        if let badge { Text(badge).font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1).background(Color.primary.opacity(0.07), in: .capsule) }
+                        Text(title).font(.app(.body).weight(.medium))
+                        if let badge { Text(badge).font(.app(.caption2).weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1).background(Color.primary.opacity(0.07), in: .capsule) }
                     }
-                    if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+                    if let detail { Text(detail).font(.app(.caption)).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 4)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle").foregroundStyle(selected ? Color.brand : Color.primary.opacity(0.2))
@@ -59,7 +59,7 @@ struct GoalIcon: View {
     var size: CGFloat = 22
     var body: some View {
         let c = goalColor(goal.color)
-        Text(goal.title.first.map { String($0).uppercased() } ?? "•").font(.system(size: size * 0.5, weight: .bold))
+        Text(goal.title.first.map { String($0).uppercased() } ?? "•").font(.app(size: size * 0.5, weight: .bold))
             .foregroundStyle(c.ink).frame(width: size, height: size).background(c.wash, in: .rect(cornerRadius: size * 0.28))
             .accessibilityHidden(true)
     }
@@ -191,12 +191,12 @@ struct SeasonSetup: View {
                     ForEach($goals) { $g in
                         HStack(spacing: 8) {
                             GoalIcon(goal: g)
-                            TextField("Goal", text: $g.title).textFieldStyle(.plain).font(.body.weight(.medium))
+                            TextField("Goal", text: $g.title).textFieldStyle(.plain).font(.app(.body).weight(.medium))
                             Segments(selection: $g.tier, options: GoalTier.allCases.map { Opt($0 == .support ? "Support" : $0.rawValue, $0) }).fixedSize()
                             VStack(spacing: 0) {
                                 Button { move(g.id, -1) } label: { Image(systemName: "chevron.up").frame(width: 18, height: 12) }.hint("Move up").accessibilityLabel("Move \(g.title) up")
                                 Button { move(g.id, 1) } label: { Image(systemName: "chevron.down").frame(width: 18, height: 12) }.hint("Move down").accessibilityLabel("Move \(g.title) down")
-                            }.buttonStyle(.plain).font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                            }.buttonStyle(.plain).font(.app(.caption2).weight(.bold)).foregroundStyle(.secondary)
                             Button { goals.removeAll { $0.id == g.id } } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(.secondary).hint("Remove", does: "Remove goal").accessibilityLabel("Remove \(g.title)")
                         }
                         .padding(.horizontal, 12).padding(.vertical, 8).surface(12)
@@ -205,7 +205,7 @@ struct SeasonSetup: View {
                 }.padding(2)
             }
             let core = goals.filter { $0.tier == .core }.count
-            if core > 3 { Label("\(core) core goals is a lot. Which could be secondary this season?", systemImage: "exclamationmark.bubble").font(.callout).foregroundStyle(GoalStatus.adjust.color.ink) }
+            if core > 3 { Label("\(core) core goals is a lot. Which could be secondary this season?", systemImage: "exclamationmark.bubble").font(.app(.callout)).foregroundStyle(GoalStatus.adjust.color.ink) }
         }
     }
     private var loadingStep: some View {
@@ -217,7 +217,7 @@ struct SeasonSetup: View {
     @ViewBuilder private var questionStep: some View {
         let q = questions[qIndex]
         VStack(alignment: .leading, spacing: 16) {
-            Text("Question \(qIndex + 1) of \(questions.count)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("Question \(qIndex + 1) of \(questions.count)").font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
             Text(q.question).font(.heading).fixedSize(horizontal: false, vertical: true)
             ChoiceList(options: q.options, answer: $answers[qIndex]).id(qIndex)
         }
@@ -225,9 +225,9 @@ struct SeasonSetup: View {
     private var doneStep: some View {
         VStack(alignment: .leading, spacing: 14) {
             header("Your season is ready", "\(weeks) weeks, starting today. Your coach will use this to plan your days and keep you honest.")
-            ForEach(goals.filter { $0.tier == .core }) { g in HStack { GoalIcon(goal: g); Text(g.title).font(.body.weight(.medium)) } }
+            ForEach(goals.filter { $0.tier == .core }) { g in HStack { GoalIcon(goal: g); Text(g.title).font(.app(.body).weight(.medium)) } }
             let answered = zip(questions, answers).filter { !$0.1.isEmpty }
-            if !answered.isEmpty { Text("\(answered.count) answers saved for your coach.").font(.caption).foregroundStyle(.secondary) }
+            if !answered.isEmpty { Text("\(answered.count) answers saved for your coach.").font(.app(.caption)).foregroundStyle(.secondary) }
         }
     }
     private var canContinue: Bool {

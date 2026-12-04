@@ -100,7 +100,7 @@ struct SystemSettings: View {
         Section {
             Dropdown("System", selection: Binding(get: { store.data.prefs.system ?? .gps }, set: { store.data.prefs.system = $0; Nav.shared.taskView = .all($0 == .classes) }), options: AppSystem.allCases.map { Opt($0.rawValue, $0) })
         } footer: {
-            Text((store.data.prefs.system ?? .gps) == .gps ? "Tasks hang off your goals." : "Tasks live in classes, sub-projects or projects, and sync to Todoist as labels.").font(.caption).foregroundStyle(.secondary)
+            Text((store.data.prefs.system ?? .gps) == .gps ? "Tasks hang off your goals." : "Tasks live in classes, sub-projects or projects, and sync to Todoist as labels.").font(.app(.caption)).foregroundStyle(.secondary)
         }
         Section {
             let p = $store.data.prefs
@@ -112,7 +112,7 @@ struct SystemSettings: View {
             Stepper("Day ends: \(p.wrappedValue.dayEnd ?? 19):00", value: Binding(get: { p.wrappedValue.dayEnd ?? 19 }, set: { p.wrappedValue.dayEnd = $0 }), in: (p.wrappedValue.dayStart ?? 9) + 1...24)
             Toggle("Tag Todoist tasks with class and project", isOn: Binding(get: { p.wrappedValue.labelSync ?? true }, set: { p.wrappedValue.labelSync = $0 }))
         } header: { Text("Preferences") } footer: {
-            Text("Link a class or project to a goal (right-click it in the sidebar) and its tasks show under that goal in GPS mode too.").font(.caption).foregroundStyle(.secondary)
+            Text("Link a class or project to a goal (right-click it in the sidebar) and its tasks show under that goal in GPS mode too.").font(.app(.caption)).foregroundStyle(.secondary)
         }
         Section {
             let p = $store.data.prefs
@@ -122,7 +122,7 @@ struct SystemSettings: View {
                 Dropdown("Preview shows", selection: Binding(get: { p.wrappedValue.hintStyle ?? .name }, set: { p.wrappedValue.hintStyle = $0 }), options: HintStyle.allCases.map { Opt($0.rawValue, $0) })
             }
         } header: { Text("Hover previews") } footer: {
-            Text("A short label when you hover over a button.").font(.caption).foregroundStyle(.secondary)
+            Text("A short label when you hover over a button.").font(.app(.caption)).foregroundStyle(.secondary)
         }
     }
 }
@@ -152,11 +152,11 @@ struct TasksPage: View {
             if groups.isEmpty {
                 ContentUnavailableView("No tasks here", systemImage: "checklist", description: Text("Add one above."))
             } else {
-                List { ForEach(groups) { g in Section(g.title) { ForEach(g.tasks) { row($0) } } } }.scrollContentBackground(.hidden)
+                List { ForEach(groups) { g in Section { ForEach(g.tasks) { row($0) } } header: { Text(g.title.uppercased()).font(.overline).tracking(0.8) } } }.scrollContentBackground(.hidden)
             }
             Divider()
             HStack {
-                Text(store.data.todoistToken ? todoist.status + (todoist.lastSync.map { " · \($0.clock)" } ?? "") : "Connect Todoist in Settings to sync.").font(.caption).foregroundStyle(.secondary)
+                Text(store.data.todoistToken ? todoist.status + (todoist.lastSync.map { " · \($0.clock)" } ?? "") : "Connect Todoist in Settings to sync.").font(.app(.caption)).foregroundStyle(.secondary)
                 Spacer()
                 if store.data.todoistToken { Button("Sync Now") { todoist.nudge() }.controlSize(.small) }
             }.padding(.horizontal, 12).padding(.vertical, 6)
@@ -194,7 +194,7 @@ struct TaskMeta: View {
             ForEach(s.data.labels(for: t), id: \.self) { Text("#" + $0).foregroundStyle(.secondary) }
             if let g = s.goal(t.goalID) { GoalTag(goal: g) }
             if let r = t.resources, !r.isEmpty { Label("\(r.count)", systemImage: "paperclip").foregroundStyle(.secondary) }
-        }.font(.caption).lineLimit(1)
+        }.font(.app(.caption)).lineLimit(1)
     }
 }
 
@@ -207,7 +207,7 @@ struct ViewChips: View {
         ForEach([all] + (store.data.views ?? [])) { v in
             let on = nav.taskView.id == v.id || (v.name == all.name && nav.taskView.name == all.name && store.data.views?.contains { $0.id == nav.taskView.id } != true)
             Button { nav.taskView = v } label: {
-                Label(v.name, systemImage: v.icon).font(.callout).padding(.horizontal, 10).padding(.vertical, 5)
+                Label(v.name, systemImage: v.icon).font(.app(.callout)).padding(.horizontal, 10).padding(.vertical, 5)
                     .background(on ? Color.primary.opacity(0.1) : Color.primary.opacity(0.04), in: .capsule)
             }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
         }

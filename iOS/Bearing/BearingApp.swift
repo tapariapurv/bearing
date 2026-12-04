@@ -34,44 +34,68 @@ import UserNotifications
 struct PhoneRoot: View {
     @State private var nav = Nav.shared
     @State private var store = Store.shared
+    @State private var focus = Focus.shared
+    @State private var fold = Fold()
     private let more: [(Page, String, String)] = [(.week, "Week", "calendar"), (.goals, "Goals", "scope"), (.journal, "Journal", "book"),
-                                                  (.capture, "Capture", "waveform"), (.insights, "Insights", "chart.bar"), (.projects, "Classes & Projects", "folder")]
+                                                  (.capture, "Capture", "waveform"), (.insights, "Insights", "chart.bar"), (.projects, "Classes & Projects", "folder"), (.month, "Month", "calendar.badge.clock")]
     @State private var tab = CommandLine.arguments.contains("--tasks") ? "Tasks" : "Today"   // --tasks: open on Tasks (screenshots)
     var body: some View {
         Group {
-            if store.data.prefs.profile == nil { NavigationStack { WelcomeView() } }
+            if store.data.prefs.profile == nil || store.data.prefs.onboarded == false { Onboarding() }
             else {
+                // Tabletop on the Duo: a glance above the fold, the app (or focus controls) below it, nothing on the crease.
+                GeometryReader { geo in
+                    let cut = fold.tabletopCut(in: geo.frame(in: .global))
+                    VStack(spacing: 0) {
+                        if let cut { TabletopGlance().frame(height: cut.top).background(Color.chrome); Color.chrome.frame(height: cut.gap) }
+                        ZStack {
+                            tabs.opacity(cut != nil && focus.active ? 0 : 1).allowsHitTesting(!(cut != nil && focus.active)).accessibilityHidden(cut != nil && focus.active)
+                            if cut != nil && focus.active { TabletopControls() }
+                        }
+                    }
+                }.animation(.smooth(duration: 0.3), value: fold.posture == .tabletop)
+            }
+        }
+        .background(FoldReader(fold: fold).ignoresSafeArea().allowsHitTesting(false))
+        .environment(\.fold, fold)
+        .sheet(isPresented: $nav.seasonSetup) { SeasonSetup().bearingStyle() }
+        .sheet(isPresented: $nav.dailySync) { DailySync().bearingStyle() }
+        .sheet(isPresented: $nav.reflect) { ReflectView().bearingStyle() }
+        .onOpenURL { u in if let t = ["today": "Today", "tasks": "Tasks", "focus": "Focus", "coach": "Coach"][u.host ?? ""] { tab = t } }
+        .onChange(of: "\(focus.phase)\(focus.paused)\(focus.title)\(focus.cycle)", initial: true) { LiveFocus.sync() }
+        .task {
+            WidgetBridge.publish()
+            if Store.isTesting, CommandLine.arguments.contains("--focus") { focus.begin(title: "Outline chapter 7", goal: store.data.goals.first?.id, task: nil) }   // screenshots of the Live Activity
+        }
+        .bearingStyle()
+    }
+
+    private var tabs: some View {
                 TabView(selection: $tab) {
                     Tab("Today", systemImage: "sun.max", value: "Today") {
                         NavigationStack {
                             PhoneToday().toolbar {
                                 NavigationLink { SettingsView().navigationTitle("Settings") } label: {
-                                    Text(store.data.prefs.profile?.initials ?? "").font(.caption.weight(.bold)).foregroundStyle(Color.onBrand)
-                                        .frame(width: 30, height: 30).background(Color.brand, in: .circle)
+                                    if let p = store.data.prefs.profile { Avatar(profile: p, size: 32) }
                                 }.accessibilityLabel("Settings")
                             }.toolbarTitleDisplayMode(.inline)
                         }
                     }
-                    Tab("Tasks", systemImage: "checklist", value: "Tasks") { NavigationStack { PageView(page: .tasks).navigationTitle("Tasks").background(Color.chrome) } }
-                    Tab("Focus", systemImage: "timer", value: "Focus") { NavigationStack { PageView(page: .focus).navigationTitle("Focus").background(Color.chrome) } }
-                    Tab("Coach", systemImage: "sparkles", value: "Coach") { NavigationStack { PageView(page: .coach).navigationTitle("Coach").background(Color.chrome) } }
+                    Tab("Tasks", systemImage: "checklist", value: "Tasks") { NavigationStack { PageView(page: .tasks).foldSafe().navigationTitle("Tasks").background(Color.chrome) } }
+                    Tab("Focus", systemImage: "timer", value: "Focus") { NavigationStack { PageView(page: .focus).foldSafe().navigationTitle("Focus").background(Color.chrome) } }
+                    Tab("Coach", systemImage: "sparkles", value: "Coach") { NavigationStack { PageView(page: .coach).foldSafe().navigationTitle("Coach").background(Color.chrome) } }
                     Tab("More", systemImage: "square.grid.2x2", value: "More") {
                         NavigationStack {
                             List {
                                 Section {
-                                    ForEach(more, id: \.0) { p in NavigationLink { PageView(page: p.0).navigationTitle(p.1).background(Color.chrome) } label: { Label(p.1, systemImage: p.2) } }
+                                    ForEach(more, id: \.0) { p in NavigationLink { PageView(page: p.0).foldSafe().navigationTitle(p.1).background(Color.chrome) } label: { Label(p.1, systemImage: p.2) } }
                                 }
                                 Section { NavigationLink { SettingsView().navigationTitle("Settings") } label: { Label("Settings", systemImage: "gear") } }
                             }.navigationTitle("More")
                         }
                     }
                 }
+                .tabViewStyle(.sidebarAdaptable)   // iPhone Duo open and iPad: a sidebar; closed: the tab bar
                 .tabBarMinimizeBehavior(.onScrollDown)
-            }
-        }
-        .sheet(isPresented: $nav.seasonSetup) { SeasonSetup().bearingStyle() }
-        .sheet(isPresented: $nav.dailySync) { DailySync().bearingStyle() }
-        .sheet(isPresented: $nav.reflect) { ReflectView().bearingStyle() }
-        .bearingStyle()
     }
 }

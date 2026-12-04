@@ -7,7 +7,7 @@ struct AreaIcon: View {
     var sub = false
     var body: some View {
         Group {
-            if let e = area.icon, !e.isEmpty, !sub, !Symbols.isSymbol(e) { Text(e).font(.system(size: size * 0.56)) }
+            if let e = area.icon, !e.isEmpty, !sub, !Symbols.isSymbol(e) { Text(e).font(.app(size: size * 0.56)) }
             else { Image(systemName: sub ? "folder" : area.icon.flatMap { $0.isEmpty ? nil : $0 } ?? (area.isClass ? "graduationcap" : "folder")).font(.system(size: size * 0.44, weight: .semibold)).foregroundStyle(area.tint.ink) }
         }.frame(width: size, height: size).background(area.tint.wash, in: .rect(cornerRadius: size * 0.3))
     }
@@ -35,7 +35,7 @@ struct ProjectsPage: View {
     @ViewBuilder private func section(_ title: String, _ list: [Area]) -> some View {
         if !list.isEmpty || title == "Active" {
             VStack(alignment: .leading, spacing: 8) {
-                Text("\(title)  \(list.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
+                Text("\(title)  \(list.count)").font(.app(size: 12, weight: .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
                 VStack(spacing: 0) {
                     ForEach(list) { a in
                         ProjectRow(area: a, expanded: Binding(get: { open.contains(a.id) }, set: { if $0 { open.insert(a.id) } else { open.remove(a.id) } }))
@@ -70,13 +70,13 @@ private struct ProjectRow: View {
                     TextField("Name", text: Binding(get: { n }, set: { name = $0 })).textFieldStyle(.plain).font(.system(size: 14, weight: .semibold))
                         .focused($focused).onSubmit(commit).onAppear { focused = true }.onChange(of: focused) { if !focused { commit() } }
                 } else {
-                    Text(a.name).font(.system(size: 14, weight: .semibold)).lineLimit(1).strikethrough(a.done == true, color: .secondary)
+                    Text(a.name).font(.app(size: 14, weight: .semibold)).lineLimit(1).strikethrough(a.done == true, color: .secondary)
                         .onTapGesture(count: 2) { name = a.name }
                     IconButton(icon: "pencil", label: "Rename", does: "Rename it") { name = a.name }
                 }
-                if a.archived == true { Text("Archived").font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary) }
+                if a.archived == true { Text("Archived").font(.app(size: 11, weight: .medium)).foregroundStyle(.secondary) }
                 Spacer(minLength: 8)
-                Text("\(openCount) open").font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit()
+                Text("\(openCount) open").font(.app(size: 12)).foregroundStyle(.secondary).monospacedDigit()
                 Segments(selection: Binding(get: { a.isClass }, set: { v in store.editArea(a.id) { $0.isClass = v; if !v { $0.subs = nil } }; store.relabel(tasks.map(\.id)) }),
                          options: [Opt("Class", true), Opt("Project", false)]).frame(width: 140)
                 Dropdown("Goal", selection: Binding(get: { a.goal }, set: { store.link(area: a.id, goal: $0) }),

@@ -74,15 +74,15 @@ struct AccountabilityCard: View {
                 .chartForegroundStyleScale(["Spent": Color.primary, "Planned": Color.secondary.opacity(0.5), "Needed": Color.secondary.opacity(0.18)])
                 .frame(height: 200).accessibilityLabel("Hours spent, planned and needed this season for each core goal")
             }
-            if let i = store.imbalance { Label(i, systemImage: "exclamationmark.triangle.fill").foregroundStyle(GoalStatus.offTrack.color.ink).font(.callout) }
+            if let i = store.imbalance { Label(i, systemImage: "exclamationmark.triangle.fill").foregroundStyle(GoalStatus.offTrack.color.ink).font(.app(.callout)) }
             ForEach(all.filter { $0.goal.tier != .support }) { a in
                 let c = a.call
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: c.ok ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(c.ok ? GoalStatus.onTrack.color.ink : GoalStatus.offTrack.color.ink)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(a.goal.title).font(.callout.weight(.semibold))
-                        Text(c.verdict).font(.callout)
-                        if !c.ok { Text("Fix: \(c.fix)").font(.caption).foregroundStyle(.secondary) }
+                        Text(a.goal.title).font(.app(.callout).weight(.semibold))
+                        Text(c.verdict).font(.app(.callout))
+                        if !c.ok { Text("Fix: \(c.fix)").font(.app(.caption)).foregroundStyle(.secondary) }
                     }.fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -119,9 +119,9 @@ struct IdeaCard: View {
     var body: some View {
         let i = Idea.of(Date())
         VStack(alignment: .leading, spacing: 4) {
-            Text("Today's idea").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
-            Text(i.0).font(.callout.weight(.semibold))
-            Text(i.1).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Today's idea").font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(i.0).font(.app(.callout).weight(.semibold))
+            Text(i.1).font(.app(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -133,8 +133,8 @@ struct FindTasksCard: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Tasks from mail and meetings").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
-                if !status.isEmpty { Text(status).font(.callout).foregroundStyle(.secondary) }
+                Text("Tasks from mail and meetings").font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
+                if !status.isEmpty { Text(status).font(.app(.callout)).foregroundStyle(.secondary) }
             }
             Spacer()
             Button(busy ? "Reading…" : "Find") { Task { await run() } }.disabled(busy)

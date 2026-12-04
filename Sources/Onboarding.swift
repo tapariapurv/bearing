@@ -59,9 +59,9 @@ struct Onboarding: View {
             Compass().frame(width: 120, height: 120)
             Text("Welcome to Bearing").font(.display).padding(.top, 26)
             Text("Plan your week around what matters, focus without distractions, and get an honest coach for where your time goes.")
-                .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 480).padding(.top, 10)
+                .font(.app(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 480).padding(.top, 10)
             Button("Get Started") { next() }.buttonStyle(BigButton()).keyboardShortcut(.defaultAction).padding(.top, 34)
-            Text("Takes about two minutes.").font(.caption).foregroundStyle(.tertiary).padding(.top, 12)
+            Text("Takes about two minutes.").font(.app(.caption)).foregroundStyle(.tertiary).padding(.top, 12)
             Spacer()
         }
     }
@@ -74,14 +74,14 @@ struct Onboarding: View {
                     Task { await google.connect(); busy = false; if store.data.prefs.profile != nil { next() } }
                 } label: {
                     HStack(spacing: 10) {
-                        Text("G").font(.system(size: 13, weight: .heavy)).foregroundStyle(Color.action).frame(width: 20, height: 20).background(.white, in: .circle)
+                        Text("G").font(.app(size: 13, weight: .heavy)).foregroundStyle(Color.action).frame(width: 20, height: 20).background(.white, in: .circle)
                         Text(busy ? "Finish signing in in your browser…" : "Continue with Google")
                     }
                 }
                 .buttonStyle(BigButton()).disabled(busy || GoogleClient.id.isEmpty)
                 Button("Use Bearing on this device only") { store.data.prefs.profile = Profile(name: fullName); cal = "apple"; next() }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
-                if !google.status.isEmpty && !busy { Text(google.status).font(.caption).foregroundStyle(.secondary) }
+                if !google.status.isEmpty && !busy { Text(google.status).font(.app(.caption)).foregroundStyle(.secondary) }
             }
         } footer: { EmptyView() }
     }
@@ -98,9 +98,8 @@ struct Onboarding: View {
                     SecureField("Todoist API token (Todoist › Settings › Integrations › Developer)", text: $todoistKey)
                         .textFieldStyle(.roundedBorder).transition(.move(edge: .top).combined(with: .opacity))
                 }
-                Choice(title: "Coach", selection: $brain, options: [
-                    (.bearing, "Bearing AI", "sparkles", true), (.ollama, "On this Mac", "lock.laptopcomputer", true), (.anthropic, "My own key", "key", true)])
-                Text(brainNote).font(.caption).foregroundStyle(.secondary).contentTransition(.opacity)
+                Choice(title: "Coach", selection: $brain, options: [(AIProvider.bearing, "Bearing AI", "sparkles", true)] + (isMac ? [(AIProvider.ollama, "On this Mac", "lock.laptopcomputer", true)] : []) + [(AIProvider.anthropic, "My own key", "key", true)])
+                Text(brainNote).font(.app(.caption)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
             }
             .animation(.snappy(duration: 0.25), value: tasks)
         } footer: {
@@ -125,7 +124,7 @@ struct Onboarding: View {
             Image(systemName: "checkmark").font(.system(size: 34, weight: .bold)).foregroundStyle(Color.onBrand)
                 .frame(width: 84, height: 84).background(Color.brand, in: .circle)
                 .phaseAnimator([0.6, 1.0], trigger: step) { $0.scaleEffect($1) } animation: { _ in .spring(duration: 0.45, bounce: 0.35) }
-            Text("You're all set").font(.system(size: 32, weight: .bold)).padding(.top, 22)
+            Text("You're all set").font(.app(size: 32, weight: .bold)).padding(.top, 22)
             VStack(alignment: .leading, spacing: 12) {
                 tip("calendar.badge.plus", "Each morning, press Plan with Coach to fill your day.")
                 tip("hand.draw", "Drag any task onto the calendar to block time for it.")
@@ -138,6 +137,13 @@ struct Onboarding: View {
     }
     private func tip(_ icon: String, _ text: String) -> some View {
         Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: icon).foregroundStyle(Color.brand).frame(width: 22) }
+    }
+    private var isMac: Bool {
+        #if os(macOS)
+        true
+        #else
+        false
+        #endif
     }
     private var fullName: String {
         #if os(macOS)
@@ -164,7 +170,7 @@ private struct TourStep: View {
                 HStack(spacing: 8) {
                     ForEach(items.indices, id: \.self) { i in
                         Button { tab = i } label: {
-                            Label(items[i].0, systemImage: items[i].1).font(.callout.weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 9)
+                            Label(items[i].0, systemImage: items[i].1).font(.app(.callout).weight(.semibold)).padding(.horizontal, 16).padding(.vertical, 9)
                                 .foregroundStyle(tab == i ? Color.onBrand : .primary)
                                 .background(tab == i ? Color.brand : Color.primary.opacity(0.06), in: .capsule)
                         }.buttonStyle(.plain)
@@ -174,7 +180,7 @@ private struct TourStep: View {
                     switch tab { case 0: PlanDemo(); case 1: FocusDemo(); default: ReflectDemo() }
                 }
                 .id(tab).transition(.opacity.combined(with: .scale(scale: 0.97))).frame(height: 190).frame(maxWidth: .infinity).surface(18)
-                Text(items[tab].2).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(minHeight: 56, alignment: .top).id("t\(tab)").transition(.opacity)
+                Text(items[tab].2).font(.app(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(minHeight: 56, alignment: .top).id("t\(tab)").transition(.opacity)
             }
             .animation(.snappy(duration: 0.3), value: tab)
         } footer: {
@@ -190,8 +196,8 @@ private struct PlanDemo: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(blocks.indices, id: \.self) { i in
                 HStack(spacing: 10) {
-                    Text("\(9 + i * 2):00").font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(width: 40)
-                    Text(blocks[i].0).font(.callout.weight(.semibold)).foregroundStyle(goalColor(blocks[i].1).ink)
+                    Text("\(9 + i * 2):00").font(.app(.caption).monospacedDigit()).foregroundStyle(.secondary).frame(width: 40)
+                    Text(blocks[i].0).font(.app(.callout).weight(.semibold)).foregroundStyle(goalColor(blocks[i].1).ink)
                         .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                         .background(goalColor(blocks[i].1).wash, in: .rect(cornerRadius: 10))
                         .opacity(i < shown ? 1 : 0).offset(x: i < shown ? 0 : 40)
@@ -211,7 +217,7 @@ private struct FocusDemo: View {
             Circle().trim(from: 0, to: p).stroke(Color.brand, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))
             VStack(spacing: 2) {
                 Text("25:00").font(.system(size: 26, weight: .bold).monospacedDigit())
-                Text("Focusing").font(.caption).foregroundStyle(.secondary)
+                Text("Focusing").font(.app(.caption)).foregroundStyle(.secondary)
             }
         }
         .frame(width: 140, height: 140)
@@ -234,7 +240,7 @@ private struct ReflectDemo: View {
         .frame(height: 140, alignment: .bottom)
         .overlay(alignment: .topTrailing) {
             HStack(spacing: 10) { Label("Planned", systemImage: "circle.fill").foregroundStyle(.secondary); Label("Actual", systemImage: "circle.fill").foregroundStyle(Color.brand) }
-                .font(.caption2).labelStyle(.titleAndIcon).offset(y: -18)
+                .font(.app(.caption2)).labelStyle(.titleAndIcon).offset(y: -18)
         }
         .onAppear { withAnimation(.spring(duration: 0.7, bounce: 0.15).delay(0.1)) { on = true } }
     }
@@ -288,11 +294,11 @@ private struct CoachStep: View {
                     HStack {
                         TextField("Reply to your coach", text: $input).textFieldStyle(.plain).padding(.horizontal, 14).frame(height: 40)
                             .background(Color.primary.opacity(0.05), in: .capsule).onSubmit { send(input) }
-                        Button { send(input) } label: { Image(systemName: "arrow.up").font(.body.weight(.bold)).frame(width: 40, height: 40).foregroundStyle(Color.onBrand).background(Color.brand, in: .circle) }
+                        Button { send(input) } label: { Image(systemName: "arrow.up").font(.app(.body).weight(.bold)).frame(width: 40, height: 40).foregroundStyle(Color.onBrand).background(Color.brand, in: .circle) }
                             .buttonStyle(.plain).hint("Send", does: "Send your answer").disabled(input.trimmingCharacters(in: .whitespaces).isEmpty || thinking)
                     }
                 }
-                if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.secondary) }
+                if !error.isEmpty { Text(error).font(.app(.caption)).foregroundStyle(.secondary) }
             }
             .animation(.snappy(duration: 0.3), value: msgs).animation(.snappy(duration: 0.3), value: draft)
         } footer: {
@@ -312,14 +318,14 @@ private struct CoachStep: View {
 
     private var goals: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Your first goals").font(.headline)
+            Text("Your first goals").font(.app(.headline))
             ForEach(draft, id: \.self) { g in
                 Button { if picked.contains(g) { picked.remove(g) } else { picked.insert(g) } } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: picked.contains(g) ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(picked.contains(g) ? Color.brand : .secondary)
-                        VStack(alignment: .leading, spacing: 2) { Text(g.title).font(.callout.weight(.semibold)); if let w = g.why { Text(w).font(.caption).foregroundStyle(.secondary) } }
+                        Image(systemName: picked.contains(g) ? "checkmark.circle.fill" : "circle").font(.app(.title3)).foregroundStyle(picked.contains(g) ? Color.brand : .secondary)
+                        VStack(alignment: .leading, spacing: 2) { Text(g.title).font(.app(.callout).weight(.semibold)); if let w = g.why { Text(w).font(.app(.caption)).foregroundStyle(.secondary) } }
                         Spacer()
-                        Text("\(Int(g.hours ?? 5)) h/wk").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text("\(Int(g.hours ?? 5)) h/wk").font(.app(.caption).monospacedDigit()).foregroundStyle(.secondary)
                     }.padding(12).contentShape(.rect).surface(14)
                 }.buttonStyle(.plain)
             }
@@ -387,10 +393,14 @@ private struct StepFrame<Content: View, Footer: View>: View {
         self.title = title; self.sub = sub; self.content = content(); self.footer = footer()
     }
     var body: some View {
+        // Scrolls only when it doesn't fit, as on a phone.
+        ViewThatFits(in: .vertical) { stack; ScrollView { stack }.scrollIndicators(.hidden) }
+    }
+    private var stack: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 20)
-            Text(title).font(.system(size: 30, weight: .bold))
-            Text(sub).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 500).padding(.top, 8)
+            Text(title).font(.app(size: 30, weight: .bold)).multilineTextAlignment(.center)
+            Text(sub).font(.app(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 500).padding(.top, 8)
             content.padding(.top, 28)
             footer.padding(.top, 24)
             Spacer(minLength: 20)
@@ -404,14 +414,14 @@ private struct Choice<T: Hashable>: View {
     let options: [(T, String, String, Bool)]
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text(title).font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 ForEach(options.indices, id: \.self) { i in
                     let (v, name, icon, ok) = options[i], on = selection == v
                     Button { selection = v } label: {
                         VStack(spacing: 8) {
-                            Image(systemName: icon).font(.title2).foregroundStyle(on ? Color.brand : .secondary).symbolEffect(.bounce, value: on)
-                            Text(name).font(.callout.weight(.semibold))
+                            Image(systemName: icon).font(.app(.title2)).foregroundStyle(on ? Color.brand : .secondary).symbolEffect(.bounce, value: on)
+                            Text(name).font(.app(.callout).weight(.semibold))
                         }
                         .frame(maxWidth: .infinity, minHeight: 82).contentShape(.rect)
                         .background(on ? Color.brandSoft : Color.surface, in: .rect(cornerRadius: 14))

@@ -179,7 +179,7 @@ struct MenuBarView: View {
                 icon("forward.fill", "Next track") { music.next() }
                 icon("hand.raised", "Block distractions during focus", on: store.data.prefs.blockDuringFocus) { s.data.prefs.blockDuringFocus.toggle() }
                 Spacer(minLength: 4)
-                Button("Open Bearing") { open(Nav.shared.page) }.buttonStyle(.plain).font(.callout).foregroundStyle(.secondary)
+                Button("Open Bearing") { open(Nav.shared.page) }.buttonStyle(.plain).font(.app(.callout)).foregroundStyle(.secondary)
                 SettingsLink { Image(systemName: "gearshape").font(.system(size: 11)).foregroundStyle(.secondary).frame(width: 24, height: 24).contentShape(.rect) }
                     .buttonStyle(.plain).hint("Settings", does: "Open settings", important: true).accessibilityLabel("Settings")
                 icon("power", "Quit Bearing") { NSApp.terminate(nil) }
@@ -192,16 +192,16 @@ struct MenuBarView: View {
         @Bindable var s = s
         if focus.active {
             HStack(alignment: .firstTextBaseline) {
-                Text(focus.phase == .rest ? "Break" : (focus.title.isEmpty ? "Focus" : focus.title)).font(.headline).lineLimit(1)
+                Text(focus.phase == .rest ? "Break" : (focus.title.isEmpty ? "Focus" : focus.title)).font(.app(.headline)).lineLimit(1)
                 Spacer()
-                Text(focus.display).font(.system(size: 28, weight: .semibold)).monospacedDigit().foregroundStyle(store.goal(focus.goalID).map { goalColor($0.color) } ?? Color.primary)
+                Text(focus.display).font(.app(size: 28, weight: .semibold)).monospacedDigit().foregroundStyle(store.goal(focus.goalID).map { goalColor($0.color) } ?? Color.primary)
             }
             TimerButtons()
         } else {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(nextBlock.map { "Next: \($0.title)" } ?? "Nothing planned").font(.headline).lineLimit(1)
-                    Text(nextBlock.map { "\($0.start.formatted(.dateTime.weekday().hour().minute())) to \($0.end.clock)" } ?? "\(hm(focusedToday)) focused today").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(nextBlock.map { "Next: \($0.title)" } ?? "Nothing planned").font(.app(.headline)).lineLimit(1)
+                    Text(nextBlock.map { "\($0.start.formatted(.dateTime.weekday().hour().minute())) to \($0.end.clock)" } ?? "\(hm(focusedToday)) focused today").font(.app(.caption)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 Button("Start") {
@@ -224,8 +224,8 @@ struct MenuBarView: View {
             HStack(spacing: 8) {
                 RoundedRectangle(cornerRadius: 2).fill(r.color).frame(width: 3, height: 26)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(r.title).font(.callout).lineLimit(1)
-                    Text("\(r.start.clock) to \(r.end.clock)").font(.caption2).foregroundStyle(.secondary)
+                    Text(r.title).font(.app(.callout)).lineLimit(1)
+                    Text("\(r.start.clock) to \(r.end.clock)").font(.app(.caption2)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 4)
                 if let b = r.block { icon("play.fill", "Focus on \(b.title)") { focus.begin(title: b.title, goal: b.goalID, task: b.taskID) } }
@@ -243,7 +243,7 @@ struct MenuBarView: View {
         return HStack(spacing: 6) {
             icon("circle", "Complete \(t.title)") { store.toggleDone(t) }
             if let g = store.goal(t.goalID) { Circle().fill(goalColor(g.color)).frame(width: 7, height: 7) }
-            Text(t.title).font(.callout).lineLimit(1)
+            Text(t.title).font(.app(.callout)).lineLimit(1)
             Spacer(minLength: 4)
             icon(blocked ? "calendar.badge.checkmark" : "calendar.badge.plus", blocked ? "Already time blocked" : "Time block the next free hour") {
                 store.block(task: t, at: store.nextFreeSlot())
@@ -259,9 +259,9 @@ struct MenuBarView: View {
             Button { open(.goals) } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(g.title).font(.callout).lineLimit(1)
+                        Text(g.title).font(.app(.callout)).lineLimit(1)
                         Spacer(minLength: 4)
-                        Text(String(format: "%.1f of %gh", done, g.weeklyHours)).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                        Text(String(format: "%.1f of %gh", done, g.weeklyHours)).font(.app(.caption2)).foregroundStyle(.secondary).monospacedDigit()
                     }
                     GeometryReader { p in
                         ZStack(alignment: .leading) {
@@ -274,7 +274,7 @@ struct MenuBarView: View {
         }
     }
 
-    private func empty(_ t: String) -> some View { Text(t).font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60) }
+    private func empty(_ t: String) -> some View { Text(t).font(.app(.callout)).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60) }
     private func icon(_ name: String, _ label: String, on: Bool = false, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
             Image(systemName: name).font(.system(size: 11, weight: .medium)).foregroundStyle(on ? Color.onBrand : .secondary)
@@ -620,7 +620,7 @@ private struct FloatingTimerView: View {
                 Button { focus.togglePause() } label: { Image(systemName: focus.paused ? "play.fill" : "pause.fill").font(.system(size: 9, weight: .bold)).frame(width: 22, height: 22).contentShape(.circle) }
                     .buttonStyle(.plain).hint(focus.paused ? "Resume" : "Pause", does: focus.paused ? "Resume focus" : "Pause focus", important: true).accessibilityLabel(focus.paused ? "Resume" : "Pause")
             }.frame(width: 26, height: 26)
-            Text(label).font(.callout.weight(.medium)).lineLimit(1).padding(.leading, 4)
+            Text(label).font(.app(.callout).weight(.medium)).lineLimit(1).padding(.leading, 4)
             Spacer(minLength: 4)
             Text(focus.display).font(.system(.callout).weight(.semibold)).monospacedDigit()
             Menu {

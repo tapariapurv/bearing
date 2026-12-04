@@ -14,11 +14,11 @@ struct MonthPage: View {
                 Button("This month") { month = Calendar.current.dateInterval(of: .month, for: Date())!.start }.buttonStyle(QuietButton())
                     .disabled(Calendar.current.isDate(month, equalTo: Date(), toGranularity: .month))
                 Spacer()
-            }.overlay { Text(month.formatted(.dateTime.month(.wide).year())).font(.system(size: 15, weight: .semibold)) }
+            }.overlay { Text(month.formatted(.dateTime.month(.wide).year())).font(.app(size: 15, weight: .semibold)) }
             .padding(.horizontal, 18).frame(height: 54)
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { i in Text(first.adding(days: i).formatted(.dateTime.weekday(.abbreviated))).frame(maxWidth: .infinity) }
-            }.font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.bottom, 6)
+            }.font(.app(.caption).weight(.medium)).foregroundStyle(.secondary).padding(.bottom, 6)
             Divider()
             GeometryReader { g in
                 let h = g.size.height / 6
@@ -46,10 +46,10 @@ struct MonthPage: View {
                     .foregroundStyle(today ? Color.onBrand : inMonth ? Color.primary : Color.secondary.opacity(0.6))
                     .frame(minWidth: 22, minHeight: 22).background(today ? Color.brand : .clear, in: .circle)
                 ForEach(Array(items.prefix(3).enumerated()), id: \.offset) { _, x in
-                    Text(x.0).font(.system(size: 11, weight: .medium)).lineLimit(1).padding(.horizontal, 6).padding(.vertical, 2)
+                    Text(x.0).font(.app(size: 11, weight: .medium)).lineLimit(1).padding(.horizontal, 6).padding(.vertical, 2)
                         .frame(maxWidth: .infinity, alignment: .leading).background(x.1.wash, in: .rect(cornerRadius: 5)).foregroundStyle(x.1.ink)
                 }
-                if items.count > 3 { Text("+\(items.count - 3) more").font(.system(size: 10)).foregroundStyle(.secondary) }
+                if items.count > 3 { Text("+\(items.count - 3) more").font(.app(size: 10)).foregroundStyle(.secondary) }
                 Spacer(minLength: 0)
             }.padding(6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .opacity(inMonth ? 1 : 0.55).contentShape(.rect)

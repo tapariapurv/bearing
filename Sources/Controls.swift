@@ -5,20 +5,33 @@ import AVFoundation
 
 extension Color { static let onBrand = dyn(0xFFFFFF, 0x06140E) }
 
-/// Type: New York (serif) for titles and big moments, SF Pro for everything you read and tap,
-/// tabular digits for numbers. Text styles, so it all follows Dynamic Type.
+/// Type: Avenir Next for everything you read and tap (warm, geometric, built into iOS and macOS),
+/// New York for titles and big moments, tabular digits for times and numbers.
+/// Every style is tied to a text style, so it all follows Dynamic Type.
 extension Font {
+    static let uiFace = "AvenirNext-Regular"
+    static func app(_ style: TextStyle) -> Font {
+        #if os(iOS)
+        let sizes: [TextStyle: CGFloat] = [.largeTitle: 34, .title: 28, .title2: 22, .title3: 20, .headline: 17, .subheadline: 15, .body: 17, .callout: 16, .footnote: 13, .caption: 12, .caption2: 11]
+        #else
+        let sizes: [TextStyle: CGFloat] = [.largeTitle: 26, .title: 22, .title2: 17, .title3: 15, .headline: 13, .subheadline: 11, .body: 13, .callout: 12, .footnote: 10, .caption: 10, .caption2: 10]
+        #endif
+        let f = Font.custom(uiFace, size: (sizes[style] ?? 13) * 1.06, relativeTo: style)   // Avenir sits a touch small next to SF
+        return style == .headline ? f.weight(.semibold) : f.weight(.medium)
+    }
+    /// Fixed-size UI text (dense Mac rows), still in the app face.
+    static func app(size: CGFloat, weight: Weight = .medium) -> Font { .custom(uiFace, size: size * 1.06).weight(weight) }
     static let display = Font.system(.largeTitle, design: .serif, weight: .bold)
     static let heading = Font.system(.title2, design: .serif, weight: .semibold)
     static let subheading = Font.system(.title3, design: .serif, weight: .semibold)
-    static let stat = Font.system(.largeTitle, weight: .semibold).monospacedDigit()
-    static let overline = Font.caption.weight(.semibold)
+    static let stat = Font.system(.largeTitle, design: .serif, weight: .semibold).monospacedDigit()
+    static let overline = Font.app(.caption).weight(.bold)
 }
 extension EnvironmentValues { @Entry var fillRow = false }
 
 extension View {
     func bearingStyle() -> some View {
-        tint(.brand).buttonStyle(QuietButton()).toggleStyle(SwitchToggle())
+        tint(.brand).buttonStyle(QuietButton()).toggleStyle(SwitchToggle()).font(.app(.body))
     }
     func field() -> some View { modifier(FieldStyle()) }
 }
@@ -37,7 +50,7 @@ struct QuietButton: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration c: Configuration) -> some View {
         PressHover(pressed: c.isPressed) { hover in
-            c.label.font(.callout.weight(.medium))
+            c.label.font(.app(.callout).weight(.medium))
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Color.primary.opacity(hover && enabled ? 0.12 : 0.07), in: .capsule).contentShape(.capsule)
                 .opacity(enabled ? 1 : 0.4)
@@ -83,7 +96,7 @@ struct CheckToggle: ToggleStyle {
 struct ChipToggle: ToggleStyle {
     func makeBody(configuration c: Configuration) -> some View {
         Button { c.isOn.toggle() } label: {
-            c.label.font(.callout.weight(.medium)).foregroundStyle(c.isOn ? Color.onBrand : .primary)
+            c.label.font(.app(.callout).weight(.medium)).foregroundStyle(c.isOn ? Color.onBrand : .primary)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(c.isOn ? Color.brand : Color.primary.opacity(0.07), in: .capsule).contentShape(.capsule)
         }
@@ -104,7 +117,7 @@ struct Segments<T: Hashable>: View {
             ForEach(options, id: \.self) { o in
                 let on = o.value == selection
                 Button { selection = o.value } label: {
-                    Text(o.title).font(.callout.weight(on ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(o.title).font(.app(.callout).weight(on ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(on ? Color.onBrand : .secondary)
                         .frame(maxWidth: .infinity).padding(.horizontal, 8).padding(.vertical, 5)
                         .background(on ? Color.brand : .clear, in: .capsule).contentShape(.capsule)
@@ -133,7 +146,7 @@ struct Dropdown<T: Hashable>: View {
             } label: {
                 HStack(spacing: 6) {
                     if let c = current?.color { Circle().fill(c).frame(width: 8, height: 8) }
-                    Text(current?.title ?? "Choose…").font(.callout.weight(.medium)).lineLimit(1)
+                    Text(current?.title ?? "Choose…").font(.app(.callout).weight(.medium)).lineLimit(1)
                     Spacer(minLength: 2)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(.secondary)
                 }

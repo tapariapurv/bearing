@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import FamilyControls
+#endif
 import Charts
 import UniformTypeIdentifiers
 
@@ -46,7 +49,7 @@ struct GoalTag: View {
     var body: some View {
         let c = goalColor(goal.color)
         HStack(spacing: 4) { Circle().fill(c).frame(width: 6, height: 6); Text(goal.title).lineLimit(1) }
-            .font(.caption.weight(.medium)).foregroundStyle(c.ink)
+            .font(.app(.caption).weight(.medium)).foregroundStyle(c.ink)
             .padding(.horizontal, 7).padding(.vertical, 2).background(c.wash, in: .capsule)
     }
 }
@@ -56,8 +59,8 @@ struct PlanRow<T: View>: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.callout.weight(.medium)).lineLimit(1)
-                Text(time).font(.caption).opacity(0.8)
+                Text(title).font(.app(.callout).weight(.medium)).lineLimit(1)
+                Text(time).font(.app(.caption)).opacity(0.8)
             }.foregroundStyle(color.ink)
             Spacer()
             trailing
@@ -82,7 +85,7 @@ struct Card<C: View>: View {
 struct Pill: View {
     let status: GoalStatus
     var body: some View {
-        Text(status.label).font(.caption.weight(.medium)).padding(.horizontal, 8).padding(.vertical, 2)
+        Text(status.label).font(.app(.caption).weight(.medium)).padding(.horizontal, 8).padding(.vertical, 2)
             .foregroundStyle(status.color).background(status.color.opacity(0.14), in: .capsule)
     }
 }
@@ -94,7 +97,7 @@ struct Scroll<C: View>: View {
 }
 struct ErrorText: View {
     let text: String?
-    var body: some View { if let text, !text.isEmpty { Label(text, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.red).textSelection(.enabled) } }
+    var body: some View { if let text, !text.isEmpty { Label(text, systemImage: "exclamationmark.triangle").font(.app(.callout)).foregroundStyle(.red).textSelection(.enabled) } }
 }
 struct GoalPicker: View {
     var label = "Goal"
@@ -123,15 +126,15 @@ struct GoalStrip: View {
                         let c = goalColor(g.color)
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(g.title).font(.headline).lineLimit(1)
-                                if g.tier != .core { Text(g.tier.rawValue).font(.caption2.weight(.semibold)).foregroundStyle(.secondary) }
+                                Text(g.title).font(.app(.headline)).lineLimit(1)
+                                if g.tier != .core { Text(g.tier.rawValue).font(.app(.caption2).weight(.semibold)).foregroundStyle(.secondary) }
                                 Spacer(minLength: 4)
                                 Pill(status: g.status)
                             }
                             GoalBar(value: g.weeklyHours > 0 ? store.plannedHours(goal: g.id) / g.weeklyHours : 0, color: c)
                             Text("\(String(format: "%.1f", store.plannedHours(goal: g.id))) of \(String(format: "%g", g.weeklyHours))h planned · \(hm(store.focused(goal: g.id, since: Date().startOfWeek))) focused")
-                                .font(.caption).foregroundStyle(.secondary)
-                            Text("Plan strength \(store.planStrength(g))").font(.caption).foregroundStyle(.secondary)
+                                .font(.app(.caption)).foregroundStyle(.secondary)
+                            Text("Plan strength \(store.planStrength(g))").font(.app(.caption)).foregroundStyle(.secondary)
                         }
                         .padding(14).padding(.leading, 2).frame(maxWidth: .infinity, alignment: .leading)
                         .surface(12, accent: c)
@@ -183,7 +186,7 @@ struct GoalsPage: View {
         @Bindable var s = store
         Scroll {
             Card(title: "Compass") {
-                Text("What matters most to you, whatever this season brings.").font(.caption).foregroundStyle(.secondary)
+                Text("What matters most to you, whatever this season brings.").font(.app(.caption)).foregroundStyle(.secondary)
                 TextField("For example: do work I'm proud of and stay close to my family", text: $s.data.compass, axis: .vertical).field().lineLimit(2...4)
             }
             Card(title: "Season") {
@@ -193,7 +196,7 @@ struct GoalsPage: View {
                     Step("\(s.data.seasonWeeks) weeks", value: $s.data.seasonWeeks, in: 4...26)
                 }
                 HStack {
-                    Text("Day \(store.seasonDay) of \(s.data.seasonWeeks * 7), ending \(store.seasonEnd.formatted(date: .abbreviated, time: .omitted)).").font(.caption).foregroundStyle(.secondary)
+                    Text("Day \(store.seasonDay) of \(s.data.seasonWeeks * 7), ending \(store.seasonEnd.formatted(date: .abbreviated, time: .omitted)).").font(.app(.caption)).foregroundStyle(.secondary)
                     Spacer()
                     Button("Plan a New Season") { Nav.shared.seasonSetup = true }
                 }
@@ -218,7 +221,7 @@ struct GoalsPage: View {
                         Text(g.title).font(.subheading)
                         Pill(status: g.status)
                         Spacer()
-                        Text("Plan strength \(store.planStrength(g))").font(.caption).foregroundStyle(.secondary)
+                        Text("Plan strength \(store.planStrength(g))").font(.app(.caption)).foregroundStyle(.secondary)
                         Button("Edit") { editing = g }
                     }
                     if !g.metric.isEmpty { Text("Done when: \(g.metric)").foregroundStyle(.secondary) }
@@ -247,7 +250,7 @@ struct Trajectory: View {
             RectangleMark(yStart: .value("From", 0), yEnd: .value("To", target / 2)).foregroundStyle(GoalStatus.offTrack.color.opacity(0.08))
             ForEach(hours, id: \.0) { BarMark(x: .value("Week", $0.0), y: .value("Hours", $0.1), width: .fixed(14)).foregroundStyle(goalColor(goal.color)).cornerRadius(3) }
             RuleMark(y: .value("Target", goal.weeklyHours)).foregroundStyle(.secondary).lineStyle(.init(lineWidth: 1, dash: [4, 3]))
-                .annotation(position: .top, alignment: .trailing, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Text("Target \(String(format: "%g", goal.weeklyHours))h").font(.caption2).foregroundStyle(.secondary) }
+                .annotation(position: .top, alignment: .trailing, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) { Text("Target \(String(format: "%g", goal.weeklyHours))h").font(.app(.caption2)).foregroundStyle(.secondary) }
         }
         .chartXScale(domain: 0...(weeks + 1)).chartYScale(domain: 0...top)
         .chartXAxis { AxisMarks(values: .stride(by: 2)) }
@@ -268,7 +271,7 @@ struct GoalEditor: View {
                     ForEach(0..<8, id: \.self) { i in
                         Button { goal.color = i } label: {
                             Circle().fill(goalColor(i)).frame(width: 20, height: 20).overlay {
-                                if abs(goal.color) % 8 == i { Image(systemName: "checkmark").font(.caption2.bold()).foregroundStyle(.white) }
+                                if abs(goal.color) % 8 == i { Image(systemName: "checkmark").font(.app(.caption2).bold()).foregroundStyle(.white) }
                             }
                         }.buttonStyle(.plain).accessibilityLabel(goalColorNames[i]).accessibilityAddTraits(abs(goal.color) % 8 == i ? .isSelected : [])
                     }
@@ -367,7 +370,7 @@ struct WeekPage: View {
                     Color.clear.frame(width: Self.gutter, height: 1)
                     Text("Planned").frame(maxWidth: .infinity)
                     Text("Actual").frame(maxWidth: .infinity)
-                }.font(.caption.weight(.medium)).foregroundStyle(.secondary).padding(.bottom, 6)
+                }.font(.app(.caption).weight(.medium)).foregroundStyle(.secondary).padding(.bottom, 6)
             }
             Divider()
             ScrollViewReader { proxy in
@@ -388,12 +391,12 @@ struct WeekPage: View {
     @ViewBuilder private var title: some View {
         if dayMode {
             HStack(spacing: 6) {
-                Text(start.formatted(.dateTime.weekday(.abbreviated))).font(.system(size: 15, weight: .semibold))
-                Text(start.formatted(.dateTime.day())).font(.system(size: 13, weight: .bold)).foregroundStyle(isCurrent ? .white : .primary)
+                Text(start.formatted(.dateTime.weekday(.abbreviated))).font(.app(size: 15, weight: .semibold))
+                Text(start.formatted(.dateTime.day())).font(.app(size: 13, weight: .bold)).foregroundStyle(isCurrent ? .white : .primary)
                     .frame(minWidth: 24, minHeight: 24).background(isCurrent ? Color.now : .clear, in: .circle)
             }
         } else {
-            Text("\(first.formatted(.dateTime.month(.abbreviated).day())) – \(first.adding(days: 6).formatted(.dateTime.month(.abbreviated).day()))").font(.system(size: 15, weight: .semibold))
+            Text("\(first.formatted(.dateTime.month(.abbreviated).day())) – \(first.adding(days: 6).formatted(.dateTime.month(.abbreviated).day()))").font(.app(size: 15, weight: .semibold))
         }
     }
     private var dayHeader: some View {
@@ -402,8 +405,8 @@ struct WeekPage: View {
             ForEach(days, id: \.self) { d in
                 let isToday = Calendar.current.isDateInToday(d)
                 HStack(spacing: 4) {
-                    Text(d.formatted(.dateTime.weekday(.abbreviated))).font(.caption).foregroundStyle(.secondary)
-                    Text(d.formatted(.dateTime.day())).font(.caption.weight(.semibold)).foregroundStyle(isToday ? .white : .primary)
+                    Text(d.formatted(.dateTime.weekday(.abbreviated))).font(.app(.caption)).foregroundStyle(.secondary)
+                    Text(d.formatted(.dateTime.day())).font(.app(.caption).weight(.semibold)).foregroundStyle(isToday ? .white : .primary)
                         .frame(minWidth: 20, minHeight: 20).background(isToday ? Color.now : .clear, in: .circle)
                 }.frame(maxWidth: .infinity).padding(.bottom, 6)
             }
@@ -417,7 +420,7 @@ struct WeekPage: View {
                     let nowY = days.contains(where: Calendar.current.isDateInToday) ? DayColumn.y(t.date) : -100
                     VStack(spacing: 0) {
                         ForEach(Self.firstHour..<Self.lastHour, id: \.self) { h in
-                            Text(h == 0 ? "" : String(format: "%02d:00", h)).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                            Text(h == 0 ? "" : String(format: "%02d:00", h)).font(.app(.caption2)).monospacedDigit().foregroundStyle(.secondary)
                                 .opacity(abs(nowY - CGFloat(h - Self.firstHour) * Self.hourH) < 12 ? 0 : 1)   // the now badge sits here
                                 .frame(width: Self.gutter - 8, height: Self.hourH, alignment: .topTrailing).offset(y: -6).id(h)
                         }
@@ -429,7 +432,7 @@ struct WeekPage: View {
             .overlay(alignment: .topLeading) {
                 if days.contains(where: Calendar.current.isDateInToday) {
                     TimelineView(.periodic(from: .now, by: 60)) { t in
-                        Text(hhmm(t.date)).font(.system(size: 10, weight: .semibold)).monospacedDigit().foregroundStyle(.white)
+                        Text(hhmm(t.date)).font(.app(size: 10, weight: .semibold)).monospacedDigit().foregroundStyle(.white)
                             .padding(.horizontal, 4).padding(.vertical, 1).background(Color.now, in: .rect(cornerRadius: 4))
                             .frame(width: Self.gutter - 4, alignment: .trailing).offset(y: DayColumn.y(t.date) - 8).allowsHitTesting(false)
                     }
@@ -451,7 +454,7 @@ struct ActualGrid: View {
                 ForEach(WeekPage.firstHour..<WeekPage.lastHour, id: \.self) { _ in Color.clear.frame(height: WeekPage.hourH).overlay(alignment: .top) { Divider() } }
             }.overlay(alignment: .leading) { Divider() }
             if sessions.isEmpty {
-                Text("As you make progress, what you actually did will appear here.").font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text("As you make progress, what you actually did will appear here.").font(.app(.callout)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .frame(width: colW - 40).offset(x: 20, y: DayColumn.y(Date()) + 16)
             }
             ForEach(sessions) { s in
@@ -459,11 +462,11 @@ struct ActualGrid: View {
                 let top = DayColumn.y(s.start), h = max(22, DayColumn.y(s.start.addingTimeInterval(s.seconds)) - top)
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(s.title).font(.caption.weight(.semibold)).lineLimit(1)
-                        if h > 34 { Text("\(hhmm(s.start)) - \(hhmm(s.start.addingTimeInterval(s.seconds)))").font(.caption2).opacity(0.8) }
+                        Text(s.title).font(.app(.caption).weight(.semibold)).lineLimit(1)
+                        if h > 34 { Text("\(hhmm(s.start)) - \(hhmm(s.start.addingTimeInterval(s.seconds)))").font(.app(.caption2)).opacity(0.8) }
                     }
                     Spacer(minLength: 0)
-                    if let a = s.activity { Text("\(Tracker.breakdown(a, intention: s.title).score)%").font(.caption2.weight(.bold)).padding(.horizontal, 5).padding(.vertical, 1).background(.white.opacity(0.7), in: .capsule) }
+                    if let a = s.activity { Text("\(Tracker.breakdown(a, intention: s.title).score)%").font(.app(.caption2).weight(.bold)).padding(.horizontal, 5).padding(.vertical, 1).background(.white.opacity(0.7), in: .capsule) }
                 }
                 .foregroundStyle(c.ink).padding(6).frame(width: colW - 8, height: h, alignment: .topLeading)
                 .background(c.wash, in: .rect(cornerRadius: 8)).offset(x: 4, y: top)
@@ -518,7 +521,7 @@ struct DayColumn: View {
             if let slot {
                 RoundedRectangle(cornerRadius: 8).fill(Color.action.opacity(0.1))
                     .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.action.opacity(0.5), style: .init(lineWidth: 1, dash: [4, 3])) }
-                    .overlay(alignment: .topLeading) { Text(hhmm(date(atY: CGFloat(slot) * WeekPage.hourH))).font(.caption2.weight(.semibold)).foregroundStyle(Color.action).padding(5) }
+                    .overlay(alignment: .topLeading) { Text(hhmm(date(atY: CGFloat(slot) * WeekPage.hourH))).font(.app(.caption2).weight(.semibold)).foregroundStyle(Color.action).padding(5) }
                     .frame(width: colW - 6, height: WeekPage.hourH - 2).offset(x: 3, y: CGFloat(slot) * WeekPage.hourH + 1)
                     .allowsHitTesting(false).transition(.opacity)
             }
@@ -582,7 +585,7 @@ struct HoverPeek<P: View>: ViewModifier {
 }
 struct PeekRow: View {
     let icon: String, text: String
-    var body: some View { Label(text, systemImage: icon).font(.callout).foregroundStyle(.secondary).lineLimit(2) }
+    var body: some View { Label(text, systemImage: icon).font(.app(.callout)).foregroundStyle(.secondary).lineLimit(2) }
 }
 func span(_ a: Date, _ b: Date) -> String { "\(hhmm(a)) – \(hhmm(b)) · \(hm(b.timeIntervalSince(a)))" }
 
@@ -622,9 +625,9 @@ struct BlockView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 3) {
                 if let e = block.energy { Image(systemName: e == .energizing ? "bolt.fill" : "battery.25percent").font(.system(size: 8)).accessibilityLabel(e.rawValue) }
-                Text(block.title).font(.caption.weight(.semibold)).lineLimit(2)
+                Text(block.title).font(.app(.caption).weight(.semibold)).lineLimit(2)
             }
-            if height > 34 { Text("\(hhmm(block.start)) - \(hhmm(block.end))").font(.caption2).opacity(0.8) }
+            if height > 34 { Text("\(hhmm(block.start)) - \(hhmm(block.end))").font(.app(.caption2)).opacity(0.8) }
             Spacer(minLength: 0)
         }
         .foregroundStyle(c.ink)
@@ -700,9 +703,9 @@ struct PlanSheet: View {
             List($draft.changes) { $c in
                 Toggle(isOn: $c.keep) {
                     VStack(alignment: .leading) {
-                        Text("\(c.action.capitalized): \(c.title)").font(.headline)
-                        Text([c.day, c.start, c.minutes.map { "\($0) min" }].compactMap { $0 }.joined(separator: " · ")).font(.caption)
-                        if let r = c.reason { Text(r).font(.caption).foregroundStyle(.secondary) }
+                        Text("\(c.action.capitalized): \(c.title)").font(.app(.headline))
+                        Text([c.day, c.start, c.minutes.map { "\($0) min" }].compactMap { $0 }.joined(separator: " · ")).font(.app(.caption))
+                        if let r = c.reason { Text(r).font(.app(.caption)).foregroundStyle(.secondary) }
                     }
                 }
             }.toggleStyle(CheckToggle()).frame(minHeight: 280)
@@ -764,7 +767,7 @@ struct FocusPage: View {
                         if focus.active && focus.mode != .stopwatch {
                             Circle().trim(from: 0, to: focus.progress).stroke(ring, style: .init(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90))
                         }
-                        Text(focus.active ? focus.display : idleDisplay).font(.system(size: 64, weight: .bold)).monospacedDigit().foregroundStyle(focus.active ? ring.ink : Color.primary)
+                        Text(focus.active ? focus.display : idleDisplay).font(.app(size: 64, weight: .bold)).monospacedDigit().foregroundStyle(focus.active ? ring.ink : Color.primary)
                     }.frame(width: 260, height: 260).animation(.easeOut(duration: 0.3), value: focus.progress)
                     if focus.active {
                         if focus.mode == .pomodoro { Text("Round \(focus.cycle) of \(store.data.prefs.cycles)").foregroundStyle(.secondary) }
@@ -778,7 +781,7 @@ struct FocusPage: View {
             if let r = focus.finished, !focus.active { FocusSummary(session: r) }
             DisclosureGroup(isExpanded: $more) {
                 HStack(alignment: .top, spacing: 16) { MusicCard(); BlockCard().frame(maxWidth: 340) }.padding(.top, 12)
-            } label: { Text("Sound and blocking").font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary) }
+            } label: { Text("Sound and blocking").font(.app(size: 13, weight: .medium)).foregroundStyle(.secondary) }
         }
     }
     private var idleDisplay: String {
@@ -788,7 +791,7 @@ struct FocusPage: View {
     @ViewBuilder private var settings: some View {
         @Bindable var s = store
         switch s.data.prefs.timerMode {
-        case .stopwatch: Text("Counts up until you stop.").font(.caption).foregroundStyle(.secondary)
+        case .stopwatch: Text("Counts up until you stop.").font(.app(.caption)).foregroundStyle(.secondary)
         case .countdown: slider("Length", "\(s.data.prefs.countdownMinutes) min", $s.data.prefs.countdownMinutes, 5...240, 5).frame(maxWidth: 360)
         case .pomodoro:
             Grid(horizontalSpacing: 14, verticalSpacing: 10) {
@@ -801,9 +804,9 @@ struct FocusPage: View {
     /// A Liquid Glass slider over whole numbers.
     private func slider(_ t: String, _ v: String, _ x: Binding<Int>, _ r: ClosedRange<Int>, _ step: Int) -> some View {
         GridRow {
-            Text(t).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary).gridColumnAlignment(.leading)
+            Text(t).font(.app(size: 13, weight: .medium)).foregroundStyle(.secondary).gridColumnAlignment(.leading)
             Slider(value: Binding(get: { Double(x.wrappedValue) }, set: { x.wrappedValue = Int($0) }), in: Double(r.lowerBound)...Double(r.upperBound), step: Double(step)).tint(.brand)
-            Text(v).font(.system(size: 13, weight: .semibold)).monospacedDigit().frame(width: 56, alignment: .trailing)
+            Text(v).font(.app(size: 13, weight: .semibold)).monospacedDigit().frame(width: 56, alignment: .trailing)
         }
     }
 }
@@ -834,19 +837,19 @@ struct MusicCard: View {
             HStack {
                 Button { music.toggle() } label: { Image(systemName: music.playing ? "pause.fill" : "play.fill") }.hint(music.playing ? "Pause" : "Play", does: music.playing ? "Pause music" : "Play music").accessibilityLabel(music.playing ? "Pause" : "Play")
                 Button { music.next() } label: { Image(systemName: "forward.fill") }.hint("Next track", does: "Skip song").accessibilityLabel("Next track")
-                Text(music.nowPlaying).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(music.nowPlaying).font(.app(.caption)).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
                 Bar(value: Binding(get: { s.data.prefs.musicVolume }, set: { music.setVolume($0) })).frame(width: 100).accessibilityLabel("Music volume")
             }
             ErrorText(text: music.status)
             Toggle("Play when a session starts", isOn: $s.data.prefs.playOnFocus)
             Divider()
-            Text("Soundscapes").font(.subheadline.weight(.semibold))
-            Text("Mix these on their own or under your music.").font(.caption).foregroundStyle(.secondary)
+            Text("Soundscapes").font(.app(.subheadline).weight(.semibold))
+            Text("Mix these on their own or under your music.").font(.app(.caption)).foregroundStyle(.secondary)
             Grid(alignment: .leading, verticalSpacing: 4) {
                 ForEach(NoiseSynth.names, id: \.self) { n in
                     GridRow {
-                        Text(n).font(.callout)
+                        Text(n).font(.app(.callout))
                         Bar(value: Binding(get: { music.level(n) }, set: { music.setLevel(n, $0) })).accessibilityLabel(n)
                     }
                 }
@@ -862,15 +865,27 @@ struct BlockCard: View {
         @Bindable var s = store
         Card(title: "Blocking") {
             Toggle("Block distractions during focus", isOn: $s.data.prefs.blockDuringFocus)
-            Text("Ending a session early takes \(s.data.prefs.exitDelay) seconds.").font(.caption).foregroundStyle(.secondary)
+            Text("Ending a session early takes \(s.data.prefs.exitDelay) seconds.").font(.app(.caption)).foregroundStyle(.secondary)
             if !blocker.helperInstalled {
-                Text("Apps can be blocked now. Website blocking needs one admin password prompt.").font(.caption).foregroundStyle(.secondary)
+                #if os(iOS)
+                Text("Bearing blocks apps and sites with Screen Time. Allow it once.").font(.app(.caption)).foregroundStyle(.secondary)
+                Button("Allow Screen Time…") { blocker.installHelper() }
+                #else
+                Text("Apps can be blocked now. Website blocking needs one admin password prompt.").font(.app(.caption)).foregroundStyle(.secondary)
                 Button("Set Up Website Blocking…") { blocker.installHelper() }
+                #endif
             }
-            if !blocker.message.isEmpty { Text(blocker.message).font(.caption).foregroundStyle(.secondary) }
-            Text("\(s.data.prefs.blockSites.count) sites, \(s.data.prefs.blockApps.count) apps blocked. Change these in Settings.").font(.caption).foregroundStyle(.secondary)
+            if !blocker.message.isEmpty { Text(blocker.message).font(.app(.caption)).foregroundStyle(.secondary) }
+            Text("\(s.data.prefs.blockSites.count) sites, \(appCount) apps blocked. Change these in Settings.").font(.app(.caption)).foregroundStyle(.secondary)
             SettingsLink { Text("Edit List…") }
         }
+    }
+    private var appCount: Int {
+        #if os(iOS)
+        blocker.picks.applicationTokens.count + blocker.picks.categoryTokens.count
+        #else
+        store.data.prefs.blockApps.count
+        #endif
     }
 }
 
@@ -889,7 +904,7 @@ struct CoachPage: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 2) {
-                Text("Coach").font(.system(size: 15, weight: .semibold))
+                Text("Coach").font(.app(size: 15, weight: .semibold))
                 Spacer()
                 IconButton(icon: "target", label: "Turn into goals", does: "Create goals") { adopt() }.disabled(store.data.chat.isEmpty || busy)
                 IconButton(icon: "brain", label: "Memory", does: "Show coach memory") { showMemory.toggle() }
@@ -905,7 +920,7 @@ struct CoachPage: View {
                                 Text("Ask your coach anything about your goals, week or habits.").foregroundStyle(.secondary)
                                 ForEach(starters, id: \.self) { p in
                                     Button { nav.coachDraft = p; send() } label: {
-                                        Text(p).font(.callout).multilineTextAlignment(.leading).padding(.horizontal, 12).padding(.vertical, 7)
+                                        Text(p).font(.app(.callout)).multilineTextAlignment(.leading).padding(.horizontal, 12).padding(.vertical, 7)
                                             .overlay(Capsule().strokeBorder(Color.primary.opacity(0.12))).contentShape(.capsule)
                                     }.buttonStyle(.plain)
                                 }
@@ -933,7 +948,7 @@ struct CoachPage: View {
                     .onSubmit { send() }.padding(.vertical, 6)
                 Button { toggleVoice() } label: { Image(systemName: voice.recording ? "stop.circle.fill" : "mic").foregroundStyle(voice.recording ? .red : .secondary).frame(width: 28, height: 28) }
                     .buttonStyle(.plain).hint(voice.recording ? "Stop" : "Dictate", does: voice.recording ? "Stop recording" : "Speak your message").accessibilityLabel(voice.recording ? "Stop recording" : "Record a message").disabled(transcribing)
-                Button { send() } label: { Image(systemName: "arrow.up").font(.callout.weight(.bold)).foregroundStyle(Color.onBrand).frame(width: 28, height: 28).background(Color.brand, in: .circle) }
+                Button { send() } label: { Image(systemName: "arrow.up").font(.app(.callout).weight(.bold)).foregroundStyle(Color.onBrand).frame(width: 28, height: 28).background(Color.brand, in: .circle) }
                     .buttonStyle(.plain).hint("Send", does: "Send message").accessibilityLabel("Send").disabled(busy || nav.coachDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 6).surface(22)
@@ -969,8 +984,8 @@ struct CoachPage: View {
                 .textSelection(.enabled).lineSpacing(3)
             if let actions, !actions.lines.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(actions.lines, id: \.self) { Label($0, systemImage: "calendar.badge.plus").font(.callout) }
-                    if m.applied == true { Label("Applied", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good).font(.callout.weight(.medium)) }
+                    ForEach(actions.lines, id: \.self) { Label($0, systemImage: "calendar.badge.plus").font(.app(.callout)) }
+                    if m.applied == true { Label("Applied", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good).font(.app(.callout).weight(.medium)) }
                     else {
                         Button("Apply") {
                             Coach.perform(actions)
@@ -1037,13 +1052,13 @@ struct JournalPage: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Button { day = day.adding(days: -1) } label: { Image(systemName: "chevron.left") }.hint("Previous day").accessibilityLabel("Previous day")
-                Text(day.formatted(date: .long, time: .omitted)).font(.headline)
+                Text(day.formatted(date: .long, time: .omitted)).font(.app(.headline))
                 Button { day = day.adding(days: 1) } label: { Image(systemName: "chevron.right") }.hint("Next day").accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(day))
                 Spacer()
                 Toggle("Coach can read my journal", isOn: $s.data.prefs.coachReadsJournal).toggleStyle(CheckToggle())
             }
             Text(store.data.journal.first { $0.id == day.dayKey }?.prompt ?? Prompts.today(day)).font(.system(.title2, design: .serif)).lineLimit(3)
-            TextEditor(text: binding).font(.body).scrollContentBackground(.hidden).padding(8)
+            TextEditor(text: binding).font(.app(.body)).scrollContentBackground(.hidden).padding(8)
                 .frame(minHeight: 200, idealHeight: 400, maxHeight: .infinity)
                 .surface(10)
         }.padding(20).frame(maxWidth: 780).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1067,13 +1082,13 @@ struct CapturePage: View {
                         Label(voice.recording ? "Stop · \(Int(voice.elapsed) / 60):\(String(format: "%02d", Int(voice.elapsed) % 60))" : "Record Brain Dump", systemImage: voice.recording ? "stop.fill" : "mic.fill").frame(maxWidth: .infinity)
                     }.buttonStyle(PillButton(color: voice.recording ? goalPalette[1] : nil)).controlSize(.large)
                     if voice.recording { ProgressView(value: voice.level).accessibilityLabel("Input level") }
-                    else { Text("Talk for up to 90 minutes. It's transcribed on this Mac.").font(.caption).foregroundStyle(.secondary) }
+                    else { Text("Talk for up to 90 minutes. It's transcribed on this Mac.").font(.app(.caption)).foregroundStyle(.secondary) }
                     Button("Add Notes (Wispr Flow, Others)…") { pasting = true }.frame(maxWidth: .infinity)
                 }.padding(12)
                 List(store.data.captures.sorted { $0.date > $1.date }, selection: $selected) { c in
                     VStack(alignment: .leading) {
                         Text(c.title).lineLimit(1)
-                        Text("\(c.source) · \(c.date.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                        Text("\(c.source) · \(c.date.formatted(date: .abbreviated, time: .shortened))").font(.app(.caption)).foregroundStyle(.secondary)
                     }.tag(c.id).contextMenu { Button("Delete", role: .destructive) { delete(c) } }
                 }.scrollContentBackground(.hidden)
             }.frame(minWidth: 240, idealWidth: 270, maxWidth: 340)
@@ -1092,7 +1107,7 @@ struct CapturePage: View {
                     if let a = c.audioFile, c.text.isEmpty { Button("Transcribe") { transcribe(c.id, Store.dir.appendingPathComponent("audio/\(a)")) }.disabled(!busy.isEmpty) }
                     Button("Ask Follow-ups") { followUps(i) }.disabled(!busy.isEmpty || c.text.isEmpty)
                     Button("Extract Goals and Tasks") { extract(c.text) }.disabled(!busy.isEmpty || c.text.isEmpty)
-                    if !busy.isEmpty { ProgressView().controlSize(.small); Text(busy).font(.caption).foregroundStyle(.secondary) }
+                    if !busy.isEmpty { ProgressView().controlSize(.small); Text(busy).font(.app(.caption)).foregroundStyle(.secondary) }
                 }
                 if !c.followUps.isEmpty { Text(c.followUps).textSelection(.enabled).padding(10).frame(maxWidth: .infinity, alignment: .leading).background(Color.brand.opacity(0.08), in: .rect(cornerRadius: 8)) }
                 TextEditor(text: $s.data.captures[i].text).scrollContentBackground(.hidden).padding(6).surface(8)
@@ -1152,7 +1167,7 @@ struct NotesSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Add Notes").font(.subheading)
-            Text("Paste from Wispr Flow or anywhere else, or import a text file. The coach reads your latest notes.").font(.callout).foregroundStyle(.secondary)
+            Text("Paste from Wispr Flow or anywhere else, or import a text file. The coach reads your latest notes.").font(.app(.callout)).foregroundStyle(.secondary)
             TextField("Title", text: $title).field()
             TextEditor(text: $text).scrollContentBackground(.hidden).padding(6).surface(8)
             HStack {
@@ -1195,7 +1210,7 @@ struct InsightsPage: View {
         let taskArea = Dictionary(store.data.tasks.map { ($0.id, $0.areaID) }, uniquingKeysWith: { a, _ in a })
         Scroll {
             HStack {
-                Text("Stats").font(.system(size: 26, weight: .bold))
+                Text("Stats").font(.app(size: 26, weight: .bold))
                 Spacer()
                 Segments(selection: $span, options: Span.allCases.map { Opt($0.rawValue, $0) }).frame(width: 240)
             }
@@ -1217,7 +1232,7 @@ struct InsightsPage: View {
                         if n > 0 { PointMark(x: .value("Day", d, unit: .day), y: .value("Tasks", Double(n) / 2)).symbol(.circle).foregroundStyle(Color.primary.opacity(0.7)) }
                     }
                 }.frame(height: 200).chartYAxisLabel("Hours focused")
-                Text("Bars: hours focused, colored by goal. Dots: tasks done (half-hour per task).").font(.caption).foregroundStyle(.secondary)
+                Text("Bars: hours focused, colored by goal. Dots: tasks done (half-hour per task).").font(.app(.caption)).foregroundStyle(.secondary)
             }
             Card(title: store.data.prefs.system == .classes ? "Classes and Projects" : "Projects") {
                 if areas.isEmpty { Text("Add a class or project to see this.").foregroundStyle(.secondary) }
@@ -1229,7 +1244,7 @@ struct InsightsPage: View {
                         AreaIcon(area: a, size: 26)
                         Text(a.name).lineLimit(1).frame(width: 170, alignment: .leading)
                         GoalBar(value: d + o > 0 ? Double(d) / Double(d + o) : 0, color: a.tint)
-                        Text("\(d) done · \(o) open · \(hm(sec))").font(.caption).foregroundStyle(.secondary).monospacedDigit().frame(width: 170, alignment: .trailing)
+                        Text("\(d) done · \(o) open · \(hm(sec))").font(.app(.caption)).foregroundStyle(.secondary).monospacedDigit().frame(width: 170, alignment: .trailing)
                     }
                 }
             }
@@ -1241,7 +1256,7 @@ struct InsightsPage: View {
                         GoalIcon(goal: g, size: 26)
                         Text(g.title).lineLimit(1).frame(width: 170, alignment: .leading)
                         GoalBar(value: target > 0 ? w / target : 0, color: goalColor(g.color))
-                        Text("\(String(format: "%.1f", w)) of \(String(format: "%.0f", target))h").font(.caption).foregroundStyle(.secondary).monospacedDigit().frame(width: 170, alignment: .trailing)
+                        Text("\(String(format: "%.1f", w)) of \(String(format: "%.0f", target))h").font(.app(.caption)).foregroundStyle(.secondary).monospacedDigit().frame(width: 170, alignment: .trailing)
                     }
                 }
             }
@@ -1251,9 +1266,9 @@ struct InsightsPage: View {
     }
     private func stat(_ t: String, _ v: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(t).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
-            Text(v).font(.system(size: 28, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(t).font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(v).font(.app(size: 28, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(sub).font(.app(.caption)).foregroundStyle(.secondary).lineLimit(1)
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).surface(16)
     }
 }
@@ -1267,6 +1282,8 @@ struct SettingsView: View {
             NavigationLink { ConnectSettings().navigationTitle("Accounts") } label: { Label("Accounts", systemImage: "person.crop.circle") }
             SystemSettings()
             NavigationLink { AISettings().navigationTitle("AI") } label: { Label("AI", systemImage: "sparkles") }
+            NavigationLink { Form { AgentSettings() }.navigationTitle("Agents") } label: { Label("Agents", systemImage: "point.3.connected.trianglepath.dotted") }
+            NavigationLink { BlockSettings().navigationTitle("Blocking") } label: { Label("Blocking", systemImage: "hand.raised") }
             NavigationLink { CreditsView().navigationTitle("Music Credits") } label: { Label("Music Credits", systemImage: "music.note") }
         }.navigationTitle("Settings")
         #else
@@ -1293,27 +1310,27 @@ struct AISettings: View {
         let p = s.data.prefs.provider
         Form {
             Section {
-                TextEditor(text: Binding(get: { s.data.prefs.coachNotes ?? "" }, set: { s.data.prefs.coachNotes = $0.isEmpty ? nil : $0 })).font(.callout).frame(minHeight: 80)
-            } header: { Text("Instructions for the coach") } footer: { Text("How it should talk to you and what it should always keep in mind. Sent with every request.").font(.caption).foregroundStyle(.secondary) }
+                TextEditor(text: Binding(get: { s.data.prefs.coachNotes ?? "" }, set: { s.data.prefs.coachNotes = $0.isEmpty ? nil : $0 })).font(.app(.callout)).frame(minHeight: 80)
+            } header: { Text("Instructions for the coach") } footer: { Text("How it should talk to you and what it should always keep in mind. Sent with every request.").font(.app(.caption)).foregroundStyle(.secondary) }
             Section {
                 Button("Go Through Onboarding Again") { s.data.prefs.onboarded = false }
                 Button("Start Fresh", role: .destructive) { reset = true }
                     .confirmationDialog("Start onboarding fresh?", isPresented: $reset) {
                         Button("Forget and Start Over", role: .destructive) { s.data.about = nil; s.data.aboutSummary = nil; s.data.prefs.coachNotes = nil; s.data.prefs.onboarded = false }
                     } message: { Text("The coach forgets what it learned about you and your instructions. Your goals, tasks and history stay.") }
-            } header: { Text("Onboarding") } footer: { Text("Again keeps what your coach knows and picks up from there.").font(.caption).foregroundStyle(.secondary) }
+            } header: { Text("Onboarding") } footer: { Text("Again keeps what your coach knows and picks up from there.").font(.app(.caption)).foregroundStyle(.secondary) }
             Dropdown("Provider", selection: $s.data.prefs.provider, options: AIProvider.allCases.map { Opt($0.name, $0) })
             if p == .custom { TextField("Server address", text: $s.data.prefs.customURL) }
             if p == .bearing {
                 Dropdown("Model", selection: Binding(get: { AI.model }, set: { s.data.prefs.models[p.rawValue] = $0 }), options: [
                     Opt("Claude Sonnet 5.5 (balanced)", "anthropic/claude-sonnet-5.5"), Opt("Claude Haiku 5.5 (fastest)", "anthropic/claude-haiku-5.5"), Opt("Claude Opus 5.5 (deepest)", "anthropic/claude-opus-5.5")])
-                Text("Runs through Bearing's server with your Google sign-in. No API key needed.").font(.caption).foregroundStyle(.secondary)
+                Text("Runs through Bearing's server with your Google sign-in. No API key needed.").font(.app(.caption)).foregroundStyle(.secondary)
             }
             if p != .bearing && (!p.isLocal || p == .custom) {
                 SecureField("API key", text: $key).onChange(of: key) { Keychain.set("ai." + p.rawValue, key) }
-                if !p.isLocal { Text("Kept in your Mac's Keychain and sent only to \(p.name). Usage is billed by them. A Claude or ChatGPT app subscription doesn't include an API key.").font(.caption).foregroundStyle(.secondary) }
+                if !p.isLocal { Text("Kept in your Mac's Keychain and sent only to \(p.name). Usage is billed by them. A Claude or ChatGPT app subscription doesn't include an API key.").font(.app(.caption)).foregroundStyle(.secondary) }
             }
-            if p == .ollama { Text("Free and private. Install Ollama from ollama.com, then run a model such as llama3.2.").font(.caption).foregroundStyle(.secondary) }
+            if p == .ollama { Text("Free and private. Install Ollama from ollama.com, then run a model such as llama3.2.").font(.app(.caption)).foregroundStyle(.secondary) }
             if p != .bearing { TextField("Model", text: Binding(get: { s.data.prefs.models[p.rawValue] ?? (p == .ollama ? "llama3.2" : "") }, set: { s.data.prefs.models[p.rawValue] = $0 })) }
             if p != .bearing, !models.isEmpty {
                 Dropdown("Available", selection: Binding(get: { s.data.prefs.models[p.rawValue] ?? "" }, set: { s.data.prefs.models[p.rawValue] = $0 }), options: [Opt("Choose…", "")] + models.map { Opt($0, $0) })
@@ -1327,7 +1344,7 @@ struct AISettings: View {
                         testing = false
                     }
                 }.disabled(testing)
-                Text(result).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                Text(result).font(.app(.caption)).foregroundStyle(.secondary).lineLimit(3)
             }
         }
         .formStyle(.grouped).environment(\.fillRow, true)
@@ -1345,16 +1362,17 @@ struct ConnectSettings: View {
         Form {
             if let p = s.data.prefs.profile {
                 Section("Bearing account") {
+                    AvatarEditor()
                     LabeledContent("Signed in as", value: p.email.isEmpty ? p.name : p.email)
                     Text(google.connected ? "Goals, plans and tasks sync to your other devices through your Google account." : "Sign in with Google below to sync with your iPhone.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.app(.caption)).foregroundStyle(.secondary)
                 }
                 if !p.email.isEmpty {
                     Section {
                         Toggle("Tasks left undone", isOn: Binding(get: { s.data.prefs.emailTasks ?? false }, set: { s.data.prefs.emailTasks = $0; Task { await Sync.push() } }))
                         Toggle("Weekly goal progress", isOn: Binding(get: { s.data.prefs.emailGoals ?? false }, set: { s.data.prefs.emailGoals = $0; Task { await Sync.push() } }))
                         Toggle("Tips and check-ins", isOn: Binding(get: { s.data.prefs.emailNews ?? true }, set: { s.data.prefs.emailNews = $0; Task { await Sync.push() } }))
-                    } header: { Text("Email") } footer: { Text("Sent to \(p.email). Every email has an unsubscribe link.").font(.caption).foregroundStyle(.secondary) }
+                    } header: { Text("Email") } footer: { Text("Sent to \(p.email). Every email has an unsubscribe link.").font(.app(.caption)).foregroundStyle(.secondary) }
                 }
             }
             Section("Todoist") {
@@ -1363,7 +1381,7 @@ struct ConnectSettings: View {
                     Button("Disconnect") { todoist.disconnect() }
                 } else {
                     SecureField("API token", text: $token, prompt: Text("Todoist API token")).field()
-                    Text("Find it in Todoist under Settings → Integrations → Developer. Free Todoist accounts work.").font(.caption).foregroundStyle(.secondary)
+                    Text("Find it in Todoist under Settings → Integrations → Developer. Free Todoist accounts work.").font(.app(.caption)).foregroundStyle(.secondary)
                     Button("Connect") { Task { await todoist.connect(token); token = "" } }.disabled(token.isEmpty)
                 }
             }
@@ -1374,8 +1392,8 @@ struct ConnectSettings: View {
                 } else {
                     Button("Sign in with Google") { Task { await google.connect() } }
                         .buttonStyle(PillButton()).disabled(GoogleClient.id.isEmpty)
-                    if GoogleClient.id.isEmpty { Text("This build has no Google client. See the README.").font(.caption).foregroundStyle(.secondary) }
-                    if !google.status.isEmpty { Text(google.status).font(.caption).foregroundStyle(.secondary) }
+                    if GoogleClient.id.isEmpty { Text("This build has no Google client. See the README.").font(.app(.caption)).foregroundStyle(.secondary) }
+                    if !google.status.isEmpty { Text(google.status).font(.app(.caption)).foregroundStyle(.secondary) }
                 }
             }
             ForEach(MeetingLink.all) { l in
@@ -1385,7 +1403,7 @@ struct ConnectSettings: View {
                         HStack { Button("Sync Now") { Task { await l.fetch() } }; Button("Disconnect") { l.disconnect() } }
                     } else {
                         Button("Sign in with \(l.name)") { Task { await l.connect() } }.buttonStyle(PillButton())
-                        Text(l.status.isEmpty ? "Coach reads your recent meetings through \(l.name)'s official connector." : l.status).font(.caption).foregroundStyle(.secondary)
+                        Text(l.status.isEmpty ? "Coach reads your recent meetings through \(l.name)'s official connector." : l.status).font(.app(.caption)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -1407,15 +1425,21 @@ struct BlockSettings: View {
     @State private var store = Store.shared
     @State private var blocker = Blocker.shared
     @State private var site = ""
+    @State private var picking = false
     var body: some View {
         @Bindable var s = store
         Form {
             Toggle("Block during focus sessions", isOn: $s.data.prefs.blockDuringFocus)
             Step("Wait \(s.data.prefs.exitDelay) seconds to end early", value: $s.data.prefs.exitDelay, in: 0...600, step: 15)
             Section("Websites") {
+                #if os(iOS)
+                if blocker.helperInstalled { Button("Turn Off Screen Time Blocking") { blocker.uninstallHelper() } }
+                else { Button("Allow Screen Time…") { blocker.installHelper() } }
+                #else
                 if blocker.helperInstalled { Button("Remove Website Blocking…") { blocker.uninstallHelper() } }
                 else { Button("Set Up Website Blocking…") { blocker.installHelper() } }
-                if !blocker.message.isEmpty { Text(blocker.message).font(.caption).foregroundStyle(.secondary) }
+                #endif
+                if !blocker.message.isEmpty { Text(blocker.message).font(.app(.caption)).foregroundStyle(.secondary) }
                 HStack {
                     TextField("example.com", text: $site).onSubmit(add)
                     Button("Add", action: add).disabled(clean == nil)
@@ -1425,15 +1449,19 @@ struct BlockSettings: View {
                 }
             }
             Section("Apps") {
-#if os(macOS)
+#if os(iOS)
+                Button("Choose Apps and Sites…") { picking = true }.disabled(!blocker.helperInstalled)
+                    .familyActivityPicker(isPresented: $picking, selection: Binding(get: { blocker.picks }, set: { blocker.picks = $0 }))
+                Text("\(blocker.picks.applicationTokens.count) apps, \(blocker.picks.categoryTokens.count) categories, \(blocker.picks.webDomainTokens.count) sites").foregroundStyle(.secondary)
+#else
                 Button("Add App…") {
                     let p = NSOpenPanel(); p.allowedContentTypes = [.application]; p.directoryURL = URL(fileURLWithPath: "/Applications")
                     if p.runModal() == .OK, let id = p.url.flatMap({ Bundle(url: $0)?.bundleIdentifier }), !s.data.prefs.blockApps.contains(id) { s.data.prefs.blockApps.append(id) }
                 }
-#endif
                 ForEach(s.data.prefs.blockApps, id: \.self) { a in
                     HStack { Text(a); Spacer(); Button("Remove") { s.data.prefs.blockApps.removeAll { $0 == a } } }
                 }
+#endif
             }
         }.formStyle(.grouped).environment(\.fillRow, true)
     }
@@ -1457,8 +1485,8 @@ struct CreditsView: View {
             VStack(alignment: .leading) {
                 Text("\(t.title) by \(t.artist)")
                 HStack {
-                    Text(t.license).font(.caption).foregroundStyle(.secondary)
-                    if let u = URL(string: t.source) { Link("Source", destination: u).font(.caption) }
+                    Text(t.license).font(.app(.caption)).foregroundStyle(.secondary)
+                    if let u = URL(string: t.source) { Link("Source", destination: u).font(.app(.caption)) }
                 }
             }
         }
@@ -1471,14 +1499,14 @@ struct MemoryList: View {
     var body: some View {
         let m = store.data.memory ?? []
         VStack(alignment: .leading, spacing: 10) {
-            Text("What the coach remembers").font(.system(size: 14, weight: .semibold))
-            Text("It learns these from your chats and uses them in every plan and reply.").font(.system(size: 12)).foregroundStyle(.secondary)
-            if m.isEmpty { Text("Nothing yet. Tell it about your routines, deadlines and what works for you.").font(.system(size: 12)).foregroundStyle(.tertiary) }
+            Text("What the coach remembers").font(.app(size: 14, weight: .semibold))
+            Text("It learns these from your chats and uses them in every plan and reply.").font(.app(size: 12)).foregroundStyle(.secondary)
+            if m.isEmpty { Text("Nothing yet. Tell it about your routines, deadlines and what works for you.").font(.app(size: 12)).foregroundStyle(.tertiary) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(m.reversed(), id: \.self) { f in
                         HStack(alignment: .top) {
-                            Text(f).font(.system(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(f).font(.app(size: 13)).frame(maxWidth: .infinity, alignment: .leading)
                             Button { store.data.memory?.removeAll { $0 == f } } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(.secondary).hint("Forget", does: "Remove this memory")
                         }
                     }
@@ -1495,8 +1523,8 @@ struct EventChip: View {
     var body: some View {
         Button { shown = true } label: {
             VStack(alignment: .leading, spacing: 1) {
-                Text(event.title).font(.caption.weight(.semibold)).lineLimit(2)
-                if !short { Text("\(hhmm(event.start)) - \(hhmm(event.end))").font(.caption2).opacity(0.8) }
+                Text(event.title).font(.app(.caption).weight(.semibold)).lineLimit(2)
+                if !short { Text("\(hhmm(event.start)) - \(hhmm(event.end))").font(.app(.caption2)).opacity(0.8) }
             }.padding(6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(color.wash, in: .rect(cornerRadius: 8)).foregroundStyle(color.ink).contentShape(.rect)
         }.buttonStyle(.plain)
@@ -1512,7 +1540,7 @@ struct EventDetail: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
                 Circle().fill(event.color).frame(width: 9, height: 9).padding(.top, 6)
-                Text(event.title).font(.system(size: 16, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+                Text(event.title).font(.app(size: 16, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
             }
             PeekRow(icon: "clock", text: span(event.start, event.end))
             if let j = i?.join, let u = URL(string: j) {
@@ -1520,16 +1548,16 @@ struct EventDetail: View {
             }
             if let l = i?.location, !l.isEmpty {
                 Button { if let u = URL(string: l), u.scheme?.hasPrefix("http") == true { open(u) } else if let u = URL(string: "https://maps.apple.com/?q=" + (l.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")) { open(u) } } label: {
-                    Label(l, systemImage: "mappin.and.ellipse").font(.callout).lineLimit(2).multilineTextAlignment(.leading)
+                    Label(l, systemImage: "mappin.and.ellipse").font(.app(.callout)).lineLimit(2).multilineTextAlignment(.leading)
                 }.buttonStyle(.plain).foregroundStyle(.secondary)
             }
             if let p = i?.people, p > 1 { PeekRow(icon: "person.2", text: "\(p) people") }
             ForEach(i?.files ?? [], id: \.self) { f in
-                if let u = URL(string: f.url) { Button { open(u) } label: { Label(f.title, systemImage: "paperclip").font(.callout).lineLimit(1) }.buttonStyle(.plain).foregroundStyle(Color.brand) }
+                if let u = URL(string: f.url) { Button { open(u) } label: { Label(f.title, systemImage: "paperclip").font(.app(.callout)).lineLimit(1) }.buttonStyle(.plain).foregroundStyle(Color.brand) }
             }
             if let n = event.notes?.trimmingCharacters(in: .whitespacesAndNewlines), !n.isEmpty {
                 ScrollView { Text(LocalizedStringKey(n.replacingOccurrences(of: "<br>", with: "\n").replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)))
-                    .font(.callout).foregroundStyle(.secondary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: 160)
+                    .font(.app(.callout)).foregroundStyle(.secondary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: 160)
             }
             Divider()
             Dropdown("Counts toward", selection: Binding(get: { store.data.prefs.eventGoals[event.id] }, set: { store.data.prefs.eventGoals[event.id] = $0 }),

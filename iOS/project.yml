@@ -7,6 +7,7 @@ targets:
     platform: iOS
     sources:
       - Bearing
+      - Shared
       - path: ../Sources
       - path: ../build/GoogleClient.swift
       - path: ../Icon/AppIcon.icon
@@ -22,7 +23,36 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Bearing/Bearing.entitlements
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Bearing records voice notes and brain dumps.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Bearing turns your voice notes into text.
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Bearing shows your events and saves time blocks.
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Bearing can bring in your reminders as tasks.
+    dependencies:
+      - target: BearingWidgets
+  BearingWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widgets
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tapariapurv.bearing.widgets
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Bearing
+        MARKETING_VERSION: 2.4.0
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Widgets/Widgets.entitlements
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Bearing
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

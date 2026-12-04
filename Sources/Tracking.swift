@@ -93,8 +93,8 @@ struct FocusSummary: View {
             }.frame(height: 8)
             HStack(spacing: 14) {
                 legend("On task", b.onTask, .green); legend("Distraction", b.distraction, .red); legend("Idle or away", b.idle, .secondary)
-            }.font(.caption)
-            if a.isEmpty { Text("No activity was recorded for this session.").font(.caption).foregroundStyle(.secondary) }
+            }.font(.app(.caption))
+            if a.isEmpty { Text("No activity was recorded for this session.").font(.app(.caption)).foregroundStyle(.secondary) }
             ForEach(a.filter { $0.id != "idle" }.sorted { $0.seconds > $1.seconds }.prefix(6)) { t in
                 let bad = Tracker.isDistraction(t, intention: session.title, distracting: Tracker.distracting)
                 HStack {
@@ -105,12 +105,12 @@ struct FocusSummary: View {
                     if t.site == nil {
                         Button(bad ? "Mark On Task" : "Mark Distracting") { Tracker.toggleDistraction(t.id) }.controlSize(.small)
                     }
-                }.font(.callout)
+                }.font(.app(.callout))
             }
             #if os(macOS)
             if !AXIsProcessTrusted() {
                 Text("Allow Bearing under Privacy & Security > Accessibility to tell YouTube or Reddit apart from work in your browser. Titles are checked on this Mac and never stored.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.app(.caption)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             #endif
         }
@@ -126,14 +126,14 @@ struct ActualColumn: View {
     var body: some View {
         let today = store.data.sessions.filter { Calendar.current.isDateInToday($0.start) }.sorted { $0.start < $1.start }
         VStack(alignment: .leading, spacing: 8) {
-            Text("Actual").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            if today.isEmpty { Text("No focus sessions yet.").font(.callout).foregroundStyle(.secondary) }
+            Text("Actual").font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
+            if today.isEmpty { Text("No focus sessions yet.").font(.app(.callout)).foregroundStyle(.secondary) }
             ForEach(today) { s in
                 let c = store.goal(s.goalID).map { goalColor($0.color) } ?? .gray
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(s.title).font(.callout.weight(.medium)).lineLimit(1)
+                    Text(s.title).font(.app(.callout).weight(.medium)).lineLimit(1)
                     Text("\(s.start.clock) · \(hm(s.seconds))\(s.activity.map { " · \(Tracker.breakdown($0, intention: s.title).score)% focus" } ?? "")")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.app(.caption)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 7).frame(maxWidth: .infinity, alignment: .leading)
                 .background(c.opacity(0.1), in: .rect(cornerRadius: 10))
