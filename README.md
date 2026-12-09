@@ -11,7 +11,8 @@ Bearing is an independent project inspired by the goal-to-calendar workflow of p
 - **Goals:** a personal compass, 12-week seasons, color-coded goals, a weekly trajectory chart with on-track, adjust and off-track bands, and a plan strength score.
 - **Menu bar:** your next block and timer, one capture field for tasks, notes and journal entries, today's schedule, tasks and goal progress, plus music and blocking, without opening the window.
 - **Week:** drag tasks onto a calendar to time block them. Two-way sync with Apple Calendar and Google Calendar.
-- **Tasks:** local tasks, or two-way sync with Todoist using your own API token.
+- **Tasks:** local tasks, or two-way sync with Todoist using your own API token. Type tasks the way you'd say them, such as "draft 1 by next Tuesday 5pm for MakerWorks p1" or "review notes every Monday", and Bearing sets the due date, time, class or project, priority and repeat, worked out on your Mac. Repeating tasks move to their next date when you check them off.
+- **Calendar goals:** choose what an event counts toward. For a repeating event, apply it to just that event, that event and the ones after it, or all of them.
 - **Focus:** stopwatch, countdown and Pomodoro timers, a menu bar timer, a floating timer that stays above other apps, and session quality scores.
 - **Sound:** 25 bundled tracks, mixable soundscapes (noise and nature), your own music folder, or Spotify and Apple Music control.
 - **Blocking:** closes distracting apps and blocks websites during focus, with a delayed exit so you can't quit on impulse.
@@ -27,7 +28,9 @@ Any MCP client can use Bearing, including Claude, ChatGPT, Codex, Gemini, Cursor
 
 Bearing needs macOS 26 or later on Apple Silicon.
 
-Download `Bearing.dmg` from [Releases](https://github.com/tapariapurv/bearing/releases) and drag Bearing to Applications. The app is ad-hoc signed, not notarized, so the first time you open it, go to System Settings > Privacy & Security and choose **Open Anyway**.
+Download `Bearing.dmg` from [Releases](https://github.com/tapariapurv/bearing/releases) and drag Bearing to Applications. The app isn't notarized, so the first time you open it, go to System Settings > Privacy & Security and choose **Open Anyway**.
+
+Bearing updates itself from 2.5.0 on. It checks for new releases in the background and installs them once their signature matches, and **Check for Updates…** is in the Bearing menu and in Settings > System. Versions before 2.5.0 need one manual download.
 
 ## Build from source
 
