@@ -131,9 +131,10 @@ struct PhoneToday: View {
                     TextField("Add a task for today", text: $quick).focused($typing).submitLabel(.done)
                         .onSubmit {
                             let t = quick.trimmingCharacters(in: .whitespaces); guard !t.isEmpty else { return }
-                            withAnimation(.snappy) { store.addTask(t, due: Date()) }; quick = ""
+                            withAnimation(.snappy) { store.addTyped(t, due: Date()) }; quick = ""
                         }
                 }.padding(.vertical, 12).padding(.horizontal, 16)
+                ParseHint(text: quick).padding(.leading, 50).padding(.trailing, 16).padding(.bottom, 10)
             }
             .surface(20).animation(.snappy, value: dueTasks.map(\.id))
             if dueTasks.isEmpty { Text("Nothing due. Pick something from Tasks, or enjoy the space.").font(.app(.callout)).foregroundStyle(.secondary) }

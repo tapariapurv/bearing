@@ -294,9 +294,10 @@ struct TasksPanel: View {
                 TextField("Add task…", text: Binding(get: { drafts[key, default: ""] }, set: { drafts[key] = $0 })).textFieldStyle(.plain)
                     .onSubmit {
                         let t = drafts[key, default: ""].trimmingCharacters(in: .whitespaces)
-                        if !t.isEmpty { store.addTask(t, goal: b.goal, area: b.area, sub: b.sub, due: b.due); drafts[key] = "" }
+                        if !t.isEmpty { store.addTyped(t, goal: b.goal, area: b.area, sub: b.sub, due: b.due); drafts[key] = "" }
                     }
             }.font(.system(size: 13)).foregroundStyle(.secondary).padding(.leading, 33).padding(.vertical, 5)
+            ParseHint(text: drafts[key, default: ""]).padding(.leading, 57).padding(.bottom, 4)
         }
     }
     private func taskRow(_ t: TaskItem) -> some View {

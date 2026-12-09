@@ -126,7 +126,7 @@ extension Store {
     func quickAdd(_ raw: String, as kind: QuickKind) {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines); guard !t.isEmpty else { return }
         switch kind {
-        case .task: addTask(t)
+        case .task: addTyped(t)
         case .note: data.captures.append(Capture(title: t, source: "Notes", text: t))
         case .journal:
             let key = Date().dayKey
@@ -167,6 +167,7 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 8) {
             hero(s)
             TextField("Add a task", text: $quick).field().onSubmit { store.quickAdd(quick, as: .task); quick = "" }
+            ParseHint(text: quick)
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) { agenda; ForEach(openTasks.filter { ($0.due ?? .distantFuture) >= Date().startOfDay.adding(days: 1) }.prefix(8)) { taskRow($0) } }
@@ -552,6 +553,50 @@ extension Snapshot {
     let ft = Coach.fresh([.init(title: "Email Sam"), .init(title: "email  sam!"), .init(title: "Book flight")], existing: ["Book Flight"])
     check(ft.map(\.title) == ["Email Sam"], "found tasks drop duplicates of existing and each other")
     check(Sync.parse(Data(#"{"fields":{"modified":{"doubleValue":2.5},"data":{"stringValue":"{}"}}}"#.utf8))! == (2.5, "{}") && Sync.parse(Data("{}".utf8)) == nil, "sync reads a Firestore document")
+    // Typed tasks: dates, classes, priority, repeats (Wed 9 Dec 2026, 10:00)
+    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 10))!
+    func day(_ m: Int, _ d: Int, _ h: Int = 0, _ mi: Int = 0) -> Date { Calendar.current.date(from: DateComponents(year: 2026 + (m < 12 ? 1 : 0), month: m, day: d, hour: h, minute: mi))! }
+    let mw = Area(name: "MakerWorks Lab", subs: ["Lab 4"]), bio = Area(name: "Biology"), essay = Goal(title: "Finish thesis")
+    func tp(_ s: String) -> TaskParse { TaskParse.parse(s, now: now, areas: [mw, bio], goals: [essay]) }
+    let cases: [(String, String, Date?)] = [
+        ("completing task 2 draft 1. Buy next Tuesday", "completing task 2 draft 1.", day(12, 15)),
+        ("call mom tomorrow at 5pm", "call mom", day(12, 10, 17)),
+        ("essay due Dec 12", "essay", day(12, 12)),
+        ("read ch 3 in 3 days", "read ch 3", day(12, 12)),
+        ("gym fri", "gym", day(12, 11)),
+        ("submit lab eod", "submit lab", day(12, 9)),
+        ("plan trip next week", "plan trip", day(12, 14)),
+        ("clean room this weekend", "clean room", day(12, 12)),
+        ("pay rent on the 1st", "pay rent", day(1, 1)),
+        ("report by end of month", "report", day(12, 31)),
+        ("Buy milk", "Buy milk", nil),
+        ("buy tomorrow", "buy", day(12, 10)),
+    ]
+    for (s, title, due) in cases { let p = tp(s); check(p.title == title && p.due == due, "parses “\(s)” → \(p.title) / \(p.due.map(TaskParse.label) ?? "none")") }
+    let pm = tp("order parts buy for MakerWorks Lab p1")
+    check(pm.title == "order parts" && pm.area == mw.id && pm.priority == 4 && pm.tokens.count == 2, "class and priority parse out of a typed task")
+    check(tp("wire motor for makerworks").area == mw.id && tp("#biology quiz !!").area == bio.id && tp("#biology quiz !!").priority == 3, "class names match loosely")
+    let ps = tp("writeup in MakerWorks Lab / Lab 4"); check(ps.area == mw.id && ps.sub == "Lab 4" && ps.title == "writeup", "sub-project parses")
+    check(tp("outline for finish thesis").goal == essay.id && tp("finish in time").area == nil && tp("finish in time").goal == nil, "goals match; short common words don't")
+    let pr = tp("standup every monday at 9am")
+    check(pr.every == "every monday at 9am" && pr.due == day(12, 14, 9) && pr.title == "standup", "repeating task parses with its first date")
+    check(tp("water plants daily").every == "every day" && tp("water plants daily").due == day(12, 9), "daily repeats from today")
+    check(TaskParse.advance("every monday at 9am", from: day(12, 14, 9)) == day(12, 21, 9) && TaskParse.advance("every month", from: day(12, 31)) == day(1, 31)
+          && TaskParse.advance("every weekday", from: day(12, 11)) == day(12, 14) && TaskParse.advance("every 2 days", from: day(12, 9)) == day(12, 11), "repeats advance")
+    // Repeating calendar events: this, this and following, all
+    let es = Store.shared, savedGoals = es.data.prefs.eventGoals
+    es.data.prefs.eventGoals = [:]
+    let (g1, g2) = (UUID(), UUID())
+    let occ = (0..<4).map { CalEvent(id: "luna", title: "Luna", start: day(12, 9 + 7 * $0 % 28, 9), end: day(12, 9 + 7 * $0 % 28, 10), allDay: false, color: .blue, series: "luna") }
+    es.setEventGoal(occ[0], g1, scope: .all)
+    check(occ.allSatisfy { es.eventGoal($0) == g1 }, "all events of a series count toward the pick")
+    es.setEventGoal(occ[1], nil, scope: .this)
+    check(es.eventGoal(occ[1]) == nil && es.eventGoal(occ[2]) == g1, "one event can opt out alone")
+    es.setEventGoal(occ[2], g2, scope: .following)
+    check(es.eventGoal(occ[0]) == g1 && es.eventGoal(occ[1]) == nil && es.eventGoal(occ[2]) == g2 && es.eventGoal(occ[3]) == g2, "this and following splits the series")
+    es.setEventGoal(occ[3], g1, scope: .all)
+    check(occ.allSatisfy { es.eventGoal($0) == g1 } && es.data.prefs.eventGoals.count == 1, "all events clears earlier exceptions")
+    es.data.prefs.eventGoals = savedGoals
     print(failed == 0 ? "ALL PASSED" : "\(failed) FAILED")
     exit(failed == 0 ? 0 : 1)
 }

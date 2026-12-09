@@ -529,7 +529,7 @@ struct DayColumn: View {
             let blocks = store.blocks(on: day)
             let lane = Self.lanes(events.map { ($0.id, $0.start, $0.end) } + blocks.map { ($0.id.uuidString, $0.start, $0.end) })
             ForEach(events) { e in
-                let c = store.linkTint(store.data.prefs.eventGoals[e.id]) ?? e.color
+                let c = store.linkTint(store.eventGoal(e)) ?? e.color
                 let l = lane[e.id] ?? (0, 1), w = colW / CGFloat(l.1)
                 EventChip(event: e, color: c, short: y(e.end) - y(e.start) <= 34)
                     .frame(width: w - 6, height: max(18, y(e.end) - y(e.start) - 2), alignment: .topLeading)
@@ -1534,6 +1534,7 @@ struct EventChip: View {
 struct EventDetail: View {
     let event: CalEvent
     @State private var store = Store.shared
+    @State private var pending: UUID??   // a pick on a repeating event, waiting for its scope
     @Environment(\.openURL) private var open
     var body: some View {
         let i = event.info
@@ -1560,10 +1561,17 @@ struct EventDetail: View {
                     .font(.app(.callout)).foregroundStyle(.secondary).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(maxHeight: 160)
             }
             Divider()
-            Dropdown("Counts toward", selection: Binding(get: { store.data.prefs.eventGoals[event.id] }, set: { store.data.prefs.eventGoals[event.id] = $0 }),
+            Dropdown("Counts toward", selection: Binding(get: { store.eventGoal(event) }, set: { v in
+                        if event.series == nil { store.setEventGoal(event, v, scope: .all) } else if v != store.eventGoal(event) { pending = .some(v) } }),
                      options: [Opt("Nothing", UUID?.none)] + store.goals.map { Opt($0.title, UUID?.some($0.id), goalColor($0.color)) }
                         + (store.data.areas ?? []).filter(\.active).map { Opt($0.name, UUID?.some($0.id), $0.tint) })
             if let l = i?.link, let u = URL(string: l) { Button("Open in Google Calendar") { open(u) }.buttonStyle(QuietButton()) }
         }.padding(16).frame(width: 300, alignment: .leading)
+        .confirmationDialog("“\(event.title)” repeats", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
+            ForEach([("This event", Store.SeriesScope.this), ("This and following events", .following), ("All events", .all)], id: \.0) { name, scope in
+                Button(name) { if let v = pending { store.setEventGoal(event, v, scope: scope) }; pending = nil }
+            }
+            Button("Cancel", role: .cancel) { pending = nil }
+        } message: { Text("Change what it counts toward for:") }
     }
 }

@@ -24,7 +24,7 @@ enum Keychain {
 // MARK: - Todoist two-way sync
 
 struct TDItem: Decodable {
-    struct Due: Decodable { var date: String }
+    struct Due: Decodable { var date: String; var string: String?; var is_recurring: Bool? }
     var id: String, content: String
     var description: String?
     var project_id: String?
@@ -82,6 +82,7 @@ func applyTodoist(_ r: TDResponse, to d: inout AppData) -> String? {
         t.project = it.project_id.flatMap { d.projects[$0] } ?? ""
         t.priority = it.priority ?? 1; t.done = it.checked ?? false
         t.due = it.due.flatMap { parseTodoistDate($0.date) }
+        t.every = it.due?.is_recurring == true ? it.due?.string : nil
         if let l = it.labels { d.applyLabels(l, to: &t) }
         if let i { d.tasks[i] = t } else { d.tasks.insert(t, at: 0) }
         // Titles follow the task onto its time blocks
@@ -165,7 +166,10 @@ func applyTodoist(_ r: TDResponse, to d: inout AppData) -> String? {
 
 // MARK: - Calendar (every account already added to macOS)
 
-struct CalEvent: Identifiable, Hashable { var id: String, title: String, start: Date, end: Date, allDay: Bool, color: Color, notes: String? = nil, info: EventInfo? = nil }
+struct CalEvent: Identifiable, Hashable {
+    var id: String, title: String, start: Date, end: Date, allDay: Bool, color: Color, notes: String? = nil, info: EventInfo? = nil
+    var series: String? = nil   // shared by every occurrence of a repeating event
+}
 /// What an event's detail popover shows beyond its time.
 struct EventInfo: Hashable {
     struct File: Hashable { var title: String, url: String }
@@ -207,14 +211,15 @@ struct EventInfo: Hashable {
             let k = from...max(from, to)
             let local = ekCache[k] ?? ek.events(matching: ek.predicateForEvents(withStart: from, end: to, calendars: nil)).map {
                 CalEvent(id: $0.eventIdentifier ?? UUID().uuidString, title: $0.title ?? "Busy", start: $0.startDate, end: $0.endDate, allDay: $0.isAllDay, color: Color(cgColor: $0.calendar.cgColor), notes: $0.notes,
-                         info: EventInfo(location: $0.location, join: EventInfo.meeting(in: ($0.location ?? "") + " " + ($0.notes ?? "")) ?? $0.url?.absoluteString, link: nil, people: $0.attendees?.count))
+                         info: EventInfo(location: $0.location, join: EventInfo.meeting(in: ($0.location ?? "") + " " + ($0.notes ?? "")) ?? $0.url?.absoluteString, link: nil, people: $0.attendees?.count),
+                         series: $0.hasRecurrenceRules ? $0.eventIdentifier : nil)
             }
             ekCache[k] = local; local.forEach(add)
         }
         let g = GoogleCalendar.shared
         let colors = Dictionary(g.calendars.map { ($0.id, $0.color) }, uniquingKeysWith: { a, _ in a })
         for e in g.events where e.start < to && e.end > from {
-            add(CalEvent(id: e.key, title: e.title, start: e.start, end: e.end, allDay: e.allDay, color: colors[e.cal] ?? .brand, notes: e.notes, info: e.info))
+            add(CalEvent(id: e.key, title: e.title, start: e.start, end: e.end, allDay: e.allDay, color: colors[e.cal] ?? .brand, notes: e.notes, info: e.info, series: e.series.map { "g:\(e.cal):\($0)" }))
         }
         return out
     }

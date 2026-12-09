@@ -144,10 +144,11 @@ struct TasksPage: View {
             HStack {
                 TextField(nav.taskView.sub.map { "Add a task to \($0)" } ?? "Add a task", text: $newTask).field().onSubmit {
                     let t = newTask.trimmingCharacters(in: .whitespaces); guard !t.isEmpty else { return }
-                    store.addTask(t, area: nav.taskView.area, sub: nav.taskView.sub); newTask = ""
+                    store.addTyped(t, area: nav.taskView.area, sub: nav.taskView.sub); newTask = ""
                 }
                 ViewOptions(v: $nav.taskView)
             }.padding(12)
+            ParseHint(text: newTask).padding(.horizontal, 12).padding(.bottom, 8)
             let groups = nav.taskView.buckets(store).filter { !$0.tasks.isEmpty }
             if groups.isEmpty {
                 ContentUnavailableView("No tasks here", systemImage: "checklist", description: Text("Add one above."))

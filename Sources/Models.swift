@@ -38,6 +38,7 @@ struct TaskItem: Codable, Identifiable, Hashable {
     var doneAt: Date?          // when it was checked off, for stats
     var sub: String?           // sub-project tag inside a class
     var resources: [String]?   // links, Drive links, file paths
+    var every: String?         // repeats, as a Todoist phrase: "every monday"
 }
 struct Block: Codable, Identifiable, Hashable {
     var id = UUID()
@@ -293,14 +294,15 @@ extension Color {
     }
 
     // MARK: Task mutations (each one queues a Todoist command)
-    func addTask(_ title: String, goal: UUID? = nil, area: UUID? = nil, sub: String? = nil, due: Date? = nil) {
-        var t = TaskItem(title: title, goalID: goal, due: due, areaID: area, sub: sub); data.link(&t)
+    func addTask(_ title: String, goal: UUID? = nil, area: UUID? = nil, sub: String? = nil, due: Date? = nil, every: String? = nil, priority: Int? = nil) {
+        var t = TaskItem(title: title, goalID: goal, due: due, priority: priority ?? 1, areaID: area, sub: sub); t.every = every; data.link(&t)
         if data.todoistToken {
             let temp = UUID().uuidString
             t.todoistID = temp
             var a: [String: JSONValue] = ["content": .string(title)]
             let l = data.labels(for: t); if !l.isEmpty { a["labels"] = .list(l) }
-            if let due { a["due"] = .object(["date": due.dayKey]) }
+            if let priority { a["priority"] = .int(priority) }
+            if let every { a["due"] = .object(["string": every]) } else if let due { a["due"] = Self.dueArg(due) }
             data.outbox.append(TodoistCommand(type: "item_add", tempID: temp, taskID: t.id, args: a))
         }
         data.tasks.insert(t, at: 0)
@@ -316,16 +318,24 @@ extension Color {
         if old.notes != t.notes { a["description"] = .string(t.notes) }
         if old.priority != t.priority { a["priority"] = .int(t.priority) }
         if data.labels(for: old) != data.labels(for: t) { a["labels"] = .list(data.labels(for: t)) }
-        if old.due != t.due { a["due"] = t.due.map { .object(["date": $0.dayKey]) } ?? .null }
+        if old.due != t.due { a["due"] = t.due.map(Self.dueArg) ?? .null }
         if a.count > 1 { data.outbox.append(TodoistCommand(type: "item_update", args: a)); Todoist.shared.nudge() }
     }
     func toggleDone(_ t: TaskItem) {
         guard let i = data.tasks.firstIndex(where: { $0.id == t.id }) else { return }
-        data.tasks[i].done.toggle(); data.tasks[i].doneAt = data.tasks[i].done ? Date() : nil
+        // A repeating task moves to its next date instead of closing; Todoist does the same on item_close.
+        if let e = t.every, !t.done { data.tasks[i].due = TaskParse.advance(e, from: t.due ?? Date()) }
+        else { data.tasks[i].done.toggle(); data.tasks[i].doneAt = data.tasks[i].done ? Date() : nil }
         if let tid = t.todoistID {
-            data.outbox.append(TodoistCommand(type: data.tasks[i].done ? "item_close" : "item_uncomplete", args: ["id": .string(tid)]))
+            data.outbox.append(TodoistCommand(type: t.every != nil || data.tasks[i].done ? "item_close" : "item_uncomplete", args: ["id": .string(tid)]))
             Todoist.shared.nudge()
         }
+    }
+    /// A due date for Todoist, with its time when it has one.
+    nonisolated static func dueArg(_ d: Date) -> JSONValue {
+        guard d != d.startOfDay else { return .object(["date": d.dayKey]) }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
+        return .object(["date": f.string(from: d)])
     }
     func deleteTask(_ t: TaskItem) {
         data.tasks.removeAll { $0.id == t.id }
@@ -373,6 +383,38 @@ extension Color {
         if !ids.isEmpty { Todoist.shared.nudge() }
     }
     /// The color of a goal or a class/project an event is linked to.
+    // MARK: What calendar events count toward
+    // Keys in prefs.eventGoals: event id, series (all), series@time (one), series>time (that one and later).
+    enum SeriesScope { case this, following, all }
+    nonisolated static let noGoal = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!   // "Nothing" for one occurrence
+    private func stamp(_ k: String, in s: String) -> (Character, Double)? {
+        guard k.count > s.count + 1, k.hasPrefix(s) else { return nil }
+        let rest = k.dropFirst(s.count); guard let c = rest.first, c == "@" || c == ">", let t = Double(rest.dropFirst()) else { return nil }
+        return (c, t)
+    }
+    func eventGoal(_ e: CalEvent) -> UUID? {
+        let g = data.prefs.eventGoals, v: UUID?
+        if let s = e.series {
+            let t = e.start.timeIntervalSince1970
+            let following = g.compactMap { k, u in stamp(k, in: s).flatMap { $0.0 == ">" && $0.1 <= t ? ($0.1, u) : nil } }.max { $0.0 < $1.0 }?.1
+            v = g["\(s)@\(Int(t))"] ?? (e.id != s ? g[e.id] : nil) ?? following ?? g[s]
+        } else { v = g[e.id] }
+        return v == Self.noGoal ? nil : v
+    }
+    func setEventGoal(_ e: CalEvent, _ v: UUID?, scope: SeriesScope) {
+        guard let s = e.series else { data.prefs.eventGoals[e.id] = v; return }
+        let t = e.start.timeIntervalSince1970
+        switch scope {
+        case .this:
+            data.prefs.eventGoals["\(s)@\(Int(t))"] = v ?? Self.noGoal
+        case .following:
+            for k in data.prefs.eventGoals.keys where (stamp(k, in: s)?.1 ?? -1) >= Double(Int(t)) { data.prefs.eventGoals[k] = nil }
+            data.prefs.eventGoals["\(s)>\(Int(t))"] = v ?? Self.noGoal
+        case .all:
+            for k in data.prefs.eventGoals.keys where stamp(k, in: s) != nil || k.hasPrefix(s + "_") { data.prefs.eventGoals[k] = nil }
+            data.prefs.eventGoals[s] = v
+        }
+    }
     func linkTint(_ id: UUID?) -> Color? {
         guard let id else { return nil }
         return goal(id).map { goalColor($0.color) } ?? data.areas?.first { $0.id == id }?.tint
