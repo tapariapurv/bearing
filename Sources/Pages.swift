@@ -1289,7 +1289,7 @@ struct SettingsView: View {
         #else
         TabView {
             ConnectSettings().tabItem { Label("Accounts", systemImage: "person.crop.circle") }
-            Form { SystemSettings() }.formStyle(.grouped).tabItem { Label("System", systemImage: "square.grid.2x2") }
+            Form { SystemSettings(); UpdateSettings() }.formStyle(.grouped).tabItem { Label("System", systemImage: "square.grid.2x2") }
             AISettings().tabItem { Label("AI", systemImage: "sparkles") }
             Form { AgentSettings() }.formStyle(.grouped).tabItem { Label("Agents", systemImage: "point.3.connected.trianglepath.dotted") }
             BlockSettings().tabItem { Label("Blocking", systemImage: "hand.raised") }

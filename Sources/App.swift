@@ -61,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if GoogleCalendar.shared.connected { GoogleCalendar.shared.start(); Task { await Sync.pull() } }
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
             if CalendarService.shared.granted { Task { await CalendarService.shared.request() } }
+            Updater.shared.start()
         }
     }
     func applicationWillTerminate(_ n: Notification) {
@@ -84,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         .defaultSize(width: 1240, height: 800)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            CommandGroup(after: .appInfo) { Button("Check for Updates…") { Task { await Updater.shared.check(manual: true) } } }
             CommandMenu("Go") {
                 ForEach(Array(Page.allCases.enumerated()), id: \.element) { i, p in
                     Button(p.rawValue) { Nav.shared.page = p }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
@@ -381,6 +383,9 @@ extension Snapshot {
 @MainActor func selfTest() {
     func check(_ ok: Bool, _ name: String) { print(ok ? "ok   " : "FAIL ", name); if !ok { failed += 1 } }
     var failed = 0
+    #if os(macOS)
+    check(Updater.newer("2.10.0", than: "2.9.1") && Updater.newer("2.5.0", than: "2.4.0") && !Updater.newer("2.5.0", than: "2.5.0") && !Updater.newer("2.4.9", than: "2.5.0"), "update version compare")
+    #endif
     // AI actions split out of a reply; reflection misses
     let (aiShown, acts) = Coach.split("Done.\n<actions>{\"tasks\":[{\"title\":\"Call Sam\"}],\"changes\":[{\"action\":\"add\",\"title\":\"Write\",\"day\":\"2026-01-05\",\"start\":\"09:00\"}]}</actions>")
     check(aiShown == "Done." && acts?.tasks?.first?.title == "Call Sam" && acts?.changes?.count == 1 && Coach.split("Hi").1 == nil, "AI actions parse")
