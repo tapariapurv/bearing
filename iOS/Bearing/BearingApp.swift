@@ -84,6 +84,17 @@ struct PhoneRoot: View {
                     Tab("Tasks", systemImage: "checklist", value: "Tasks") { NavigationStack { PageView(page: .tasks).foldSafe().navigationTitle("Tasks").background(Color.chrome) } }
                     Tab("Focus", systemImage: "timer", value: "Focus") { NavigationStack { PageView(page: .focus).foldSafe().navigationTitle("Focus").background(Color.chrome) } }
                     Tab("Coach", systemImage: "sparkles", value: "Coach") { NavigationStack { PageView(page: .coach).foldSafe().navigationTitle("Coach").background(Color.chrome) } }
+                    if UIDevice.current.userInterfaceIdiom == .pad {
+                        // iPad: every page has its own place in the sidebar instead of hiding under More.
+                        TabSection("Plan and reflect") {
+                            ForEach(more, id: \.0) { p in
+                                Tab(p.1, systemImage: p.2, value: p.1) { NavigationStack { PageView(page: p.0).navigationTitle(p.1).background(Color.chrome) } }
+                                    .defaultVisibility(.hidden, for: .tabBar)
+                            }
+                        }
+                        Tab("Settings", systemImage: "gear", value: "Settings") { NavigationStack { SettingsView().navigationTitle("Settings") } }
+                            .defaultVisibility(.hidden, for: .tabBar)
+                    } else {
                     Tab("More", systemImage: "square.grid.2x2", value: "More") {
                         NavigationStack {
                             List {
@@ -93,6 +104,7 @@ struct PhoneRoot: View {
                                 Section { NavigationLink { SettingsView().navigationTitle("Settings") } label: { Label("Settings", systemImage: "gear") } }
                             }.navigationTitle("More")
                         }
+                    }
                     }
                 }
                 .tabViewStyle(.sidebarAdaptable)   // iPhone Duo open and iPad: a sidebar; closed: the tab bar

@@ -307,25 +307,38 @@ struct MenuBarView: View {
                         TaskItem(title: "Book physio appointment", goalID: g[1].id, due: now.adding(days: 1)),
                         TaskItem(todoistID: "2", title: "Draft first newsletter issue", project: "Newsletter", goalID: g[2].id, priority: 3),
                         TaskItem(title: "Renew passport", due: now.adding(days: 6))]
-        let bio = Area(name: "Bio 101"), web = Area(name: "Portfolio site", isClass: false)
-        s.data.areas = [bio, Area(name: "Econ 210"), web]; s.data.prefs.system = .classes; Nav.shared.taskView = .all(true)
+        let bio = Area(name: "Bio 101", goal: g[0].id), web = Area(name: "Portfolio site", isClass: false, goal: g[2].id)
+        s.data.areas = [bio, Area(name: "Econ 210", goal: g[1].id), web]; s.data.prefs.system = .classes; Nav.shared.taskView = .all(true)
         s.data.tasks += [TaskItem(title: "Write lab report", due: now.adding(days: 2), priority: 3, areaID: bio.id, sub: "Lab 4", resources: ["https://drive.google.com/drive/folders/demo"]),
                          TaskItem(title: "Read chapter 5", due: now, areaID: bio.id),
                          TaskItem(title: "Design home page", due: now.adding(days: 9), areaID: web.id)]
+        for (i, t) in ["Draft chapter 6", "Lab 3 write-up", "Pick newsletter name", "Problem set 4", "Tempo run", "Sketch site layout", "Edit chapter 5"].enumerated() {
+            s.data.tasks.append(TaskItem(title: t, goalID: g[i % 3].id, done: true, areaID: s.data.areas?[i % 3].id, doneAt: now.adding(days: -(i % 6))))
+        }
         s.data.views = [TaskView(name: "Due soon", icon: "calendar", group: .due), TaskView(name: "By class", icon: "graduationcap", group: .area, sort: .priority)]
         func at(_ d: Int, _ h: Int, _ m: Int) -> (Date, Date) { let a = week.adding(days: d).addingTimeInterval(Double(h) * 3600); return (a, a.addingTimeInterval(Double(m) * 60)) }
-        for (d, h, m, t, i) in [(1, 9, 120, "Write: chapter 6", 0), (2, 9, 120, "Write: chapter 7", 0), (3, 7, 45, "Easy run", 1), (3, 9, 150, "Write: revisions", 0), (4, 9, 120, "Write: chapter 8", 0), (5, 8, 90, "Long run", 1)] {
-            let (a, b) = at(d, h, m); s.data.blocks.append(Block(title: t, start: a, end: b, goalID: g[i].id))
+        for (d, h, m, t, i) in [(1, 9, 120, "Write: chapter 6", 0), (2, 9, 120, "Write: chapter 7", 0), (3, 7, 45, "Easy run", 1), (3, 9, 150, "Write: revisions", 0), (4, 9, 120, "Write: chapter 8", 0), (5, 8, 90, "Long run", 1),
+                                     (0, 14, 90, "Research: chapter 8", 0), (1, 15, 60, "Newsletter ideas", 2), (2, 17, 45, "Intervals", 1), (4, 14, 60, "Newsletter: outline", 2), (6, 10, 120, "Write: catch-up", 0)] {
+            let (a, b) = at(d, h, m)
+            if Calendar.current.isDate(a, inSameDayAs: now) { continue }   // today has its own blocks below
+            s.data.blocks.append(Block(title: t, start: a, end: b, goalID: g[i].id))
         }
-        let today = now.startOfDay
-        s.data.blocks.append(Block(title: "Outline chapter 7", start: today.addingTimeInterval(14 * 3600), end: today.addingTimeInterval(15.5 * 3600), goalID: g[0].id))
-        for d in 0..<35 where d % 2 == 0 {
+        // Today's blocks sit around the current hour, so the Day view is full whenever screenshots are taken.
+        let hour = Calendar.current.date(bySetting: .minute, value: 0, of: now) ?? now
+        for (h, m, t, i) in [(-2.0, 60, "Write: chapter 6 edits", 0), (-0.75, 45, "Easy run", 1), (1.0, 90, "Outline chapter 7", 0), (3.0, 60, "Newsletter: first draft", 2), (4.5, 30, "Pay bills", 3), (6.0, 60, "Stretch and foam roll", 1)] {
+            let a = hour.addingTimeInterval(h * 3600); s.data.blocks.append(Block(title: t, start: a, end: a.addingTimeInterval(Double(m) * 60), goalID: s.data.goals[i].id))
+        }
+        for d in 0..<35 where d % 7 != 3 {
             s.data.sessions.append(Session(title: "Writing", goalID: g[d % 4 == 0 ? 0 : 1].id, start: now.adding(days: -d), seconds: Double(40 + d * 2) * 60, pausedSeconds: 120, distractions: d % 3,
                 activity: [AppTime(id: "com.apple.iWork.Pages", name: "Pages", seconds: 1900), AppTime(id: "com.apple.Safari|youtube", name: "Safari · youtube", seconds: 260, site: "youtube"), AppTime(id: "idle", name: "Away", seconds: 240)]))
         }
         Focus.shared.finished = s.data.sessions.first
         s.data.chat = [ChatMsg(role: "user", text: "What should I change this week?"),
-                       ChatMsg(role: "assistant", text: "Your newsletter has no time on the calendar, and you've missed it three weeks running. Either give it Thursday 2 to 4pm, or drop it until next season. Which would you like?")]
+                       ChatMsg(role: "assistant", text: "Your newsletter has no time on the calendar, and you've missed it three weeks running. Either give it Thursday 2 to 4pm, or drop it until next season. Which would you like?"),
+                       ChatMsg(role: "user", text: "Give it Thursday. And the book?"),
+                       ChatMsg(role: "assistant", text: "Done: Newsletter, Thursday 2 to 4pm. The book is your strongest goal: 9 of 10 hours this week, and your best focus is before 11am. Keep those mornings free of meetings and you'll hit 60,000 words by mid-January.", applied: true),
+                       ChatMsg(role: "user", text: "What about running?"),
+                       ChatMsg(role: "assistant", text: "One run is planned against a 4-hour target. I'd add a 90-minute long run on Saturday morning and an easy 45 on Wednesday. Want me to block them?")]
         s.data.journal = [JournalEntry(id: now.dayKey, prompt: Prompts.today(now), text: "Good morning of writing. The chapter finally has a shape.")]
         s.data.captures = [Capture(title: "Morning walk brain dump", text: "I keep coming back to the idea that the book needs a stronger opening…")]
         s.data.prefs.soundLevels = ["Rain": 0.5, "Brown noise": 0.3]
@@ -341,7 +354,7 @@ extension Snapshot {
             Store.shared.data.prefs.onboarded = true // demo data: show the app, not onboarding
             try? await Task.sleep(for: .milliseconds(300))
             for p in Page.allCases {
-                let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1240, height: 800), styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+                let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900), styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
                 Nav.shared.page = p
                 w.contentView = NSHostingView(rootView: RootView()); w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden
                 w.isReleasedWhenClosed = false
@@ -359,7 +372,7 @@ extension Snapshot {
                 w.close()
             }
             let p = Store.shared.data.prefs.profile, ob = Store.shared.data.prefs.onboarded; Store.shared.data.prefs.profile = nil
-            let ww = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1240, height: 800), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+            let ww = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
             ww.isReleasedWhenClosed = false; ww.titlebarAppearsTransparent = true; ww.contentView = NSHostingView(rootView: RootView()); ww.orderFrontRegardless()
             try? await Task.sleep(for: .milliseconds(700))
             let ws = Process(); ws.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
@@ -564,20 +577,24 @@ extension Snapshot {
     let mw = Area(name: "MakerWorks Lab", subs: ["Lab 4"]), bio = Area(name: "Biology"), essay = Goal(title: "Finish thesis")
     func tp(_ s: String) -> TaskParse { TaskParse.parse(s, now: now, areas: [mw, bio], goals: [essay]) }
     let cases: [(String, String, Date?)] = [
-        ("completing task 2 draft 1. Buy next Tuesday", "completing task 2 draft 1.", day(12, 15)),
-        ("call mom tomorrow at 5pm", "call mom", day(12, 10, 17)),
         ("essay due Dec 12", "essay", day(12, 12)),
-        ("read ch 3 in 3 days", "read ch 3", day(12, 12)),
-        ("gym fri", "gym", day(12, 11)),
         ("submit lab eod", "submit lab", day(12, 9)),
         ("plan trip next week", "plan trip", day(12, 14)),
         ("clean room this weekend", "clean room", day(12, 12)),
         ("pay rent on the 1st", "pay rent", day(1, 1)),
         ("report by end of month", "report", day(12, 31)),
         ("Buy milk", "Buy milk", nil),
-        ("buy tomorrow", "buy", day(12, 10)),
     ]
     for (s, title, due) in cases { let p = tp(s); check(p.title == title && p.due == due, "parses “\(s)” → \(p.title) / \(p.due.map(TaskParse.label) ?? "none")") }
+    // These go through NSDataDetector, which always reads against the real clock, so check them against today.
+    let today = Date().startOfDay
+    for (s, title, due) in [("call mom tomorrow at 5pm", "call mom", Calendar.current.date(bySettingHour: 17, minute: 0, second: 0, of: today.adding(days: 1))), ("read ch 3 in 3 days", "read ch 3", today.adding(days: 3)), ("buy tomorrow", "buy", today.adding(days: 1))] {
+        let p = TaskParse.parse(s, areas: [], goals: []); check(p.title == title && p.due == due, "parses “\(s)” → \(p.title) / \(p.due.map(TaskParse.label) ?? "none")")
+    }
+    let nt = TaskParse.parse("completing task 2 draft 1. Buy next Tuesday", areas: [], goals: [])
+    check(nt.title == "completing task 2 draft 1." && nt.due.map { Calendar.current.component(.weekday, from: $0) == 3 && $0 > today && $0 <= today.adding(days: 14) } == true, "“Buy next Tuesday” → a Tuesday in the next two weeks")
+    let gf = TaskParse.parse("gym fri", areas: [], goals: [])
+    check(gf.title == "gym" && gf.due.map { Calendar.current.component(.weekday, from: $0) == 6 && $0 >= today && $0 <= today.adding(days: 7) } == true, "“gym fri” → the coming Friday")
     let pm = tp("order parts buy for MakerWorks Lab p1")
     check(pm.title == "order parts" && pm.area == mw.id && pm.priority == 4 && pm.tokens.count == 2, "class and priority parse out of a typed task")
     check(tp("wire motor for makerworks").area == mw.id && tp("#biology quiz !!").area == bio.id && tp("#biology quiz !!").priority == 3, "class names match loosely")

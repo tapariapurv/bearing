@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bearing</title>
+<meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F0E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="/icon.png">
+<style>
+:root { --bg:#F6F8F7; --card:#fff; --ink:#141716; --mute:#5F6763; --line:#E3E8E5; --brand:#2E9E74; --soft:#E3F2EC; --deep:#1F7A58; color-scheme:light dark }
+@media (prefers-color-scheme: dark) { :root { --bg:#0C0F0E; --card:#151918; --ink:#F2F4F3; --mute:#9BA39F; --line:#232927; --soft:#15291F; --deep:#7FD3AF } }
+* { box-sizing:border-box } body { margin:0; font:16px/1.5 "Segoe UI Variable", "Segoe UI", -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink) }
+main { max-width:1080px; margin:0 auto; padding:32px 16px 48px }
+.over { font-size:12px; font-weight:600; letter-spacing:.08em; color:var(--mute); text-transform:uppercase }
+h1 { font:600 clamp(28px, 4vw, 40px)/1.15 Georgia, "Times New Roman", serif; margin:4px 0 24px }
+h2 { font:600 20px/1.2 Georgia, serif; margin:0 0 10px }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:24px } @media (max-width:760px) { .grid { grid-template-columns:1fr } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden }
+.row { display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid var(--line) } .row:first-child { border-top:0 }
+.row small { display:block; color:var(--mute); font-size:13px }
+.check { width:22px; height:22px; border-radius:50%; border:2px solid var(--mute); background:none; cursor:pointer; flex:none }
+.check:hover { border-color:var(--brand); background:var(--soft) }
+.time { font-variant-numeric:tabular-nums; color:var(--mute); width:150px; white-space:nowrap; flex:none; font-size:14px }
+.bar { width:4px; align-self:stretch; border-radius:2px; background:var(--brand); flex:none }
+.now { background:var(--soft) }
+input { font:inherit; color:inherit; background:none; border:0; outline:0; flex:1; min-width:0 }
+.btn { font:inherit; font-weight:600; background:var(--brand); color:#fff; border:0; border-radius:999px; padding:10px 20px; cursor:pointer } .btn:hover { background:var(--deep) }
+.empty { padding:16px; color:var(--mute) }
+.err { color:#C2412D; margin-top:12px }
+#signin { max-width:440px; margin:12vh auto; text-align:center } #signin .card { padding:20px; text-align:left; display:flex; gap:10px; align-items:center }
+#signin p { color:var(--mute) }
+.top { display:flex; justify-content:space-between; align-items:start } .link { background:none; border:0; color:var(--mute); cursor:pointer; font:inherit; font-size:14px }
+</style>
+</head>
+<body>
+<main>
+  <section id="signin" hidden>
+    <img src="/icon.png" alt="" width="64" height="64" style="border-radius:14px">
+    <h1>Bearing</h1>
+    <p>Paste your remote key from Bearing on your Mac or iPhone: Settings › Agents › Remote. It stays in this browser.</p>
+    <form class="card" id="keyform"><input id="key" placeholder="bk_…" autocomplete="off" spellcheck="false"><button class="btn">Open</button></form>
+    <div class="err" id="keyerr"></div>
+  </section>
+  <section id="today" hidden>
+    <div class="top"><div><div class="over" id="date"></div><h1 id="hello">Today</h1></div><button class="link" id="signout">Sign out</button></div>
+    <div class="grid">
+      <div><h2>Schedule</h2><div class="card" id="blocks"></div></div>
+      <div><h2>Due today</h2><div class="card"><div id="tasks"></div>
+        <form class="row" id="addform"><span style="color:var(--brand);font-weight:700;width:22px;text-align:center">+</span><input id="add" placeholder="Add a task for today"></form></div></div>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+</main>
+<script>
+// Bearing for Windows (and any browser): talks to the hosted MCP server with the user's remote key, so it reads and writes the same synced data as the apps.
+const $ = id => document.getElementById(id)
+let key = ''; try { key = localStorage.getItem('bk') || '' } catch {}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const clock = s => new Date(s).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+async function call(name, args = {}) {
+  const r = await fetch('/api/mcp', { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) })
+  const j = await r.json()
+  if (j.error) throw new Error(j.error.message)
+  const text = j.result.content[0].text
+  if (j.result.isError) throw new Error(text)
+  try { return JSON.parse(text) } catch { return text }
+}
+async function render() {
+  $('err').textContent = ''
+  const now = new Date()
+  $('date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })
+  $('hello').textContent = `Good ${now.getHours() < 12 ? 'morning' : now.getHours() < 17 ? 'afternoon' : 'evening'}`
+  try {
+    const [blocks, tasks] = await Promise.all([call('get_schedule'), call('list_tasks', { due_before: day() })])
+    $('blocks').innerHTML = blocks.length ? blocks.map(b => `<div class="row${new Date(b.start) <= now && now < new Date(b.end) ? ' now' : ''}"><span class="bar"></span><span class="time">${clock(b.start)} – ${clock(b.end)}</span><span>${esc(b.title)}${b.goal ? `<small>${esc(b.goal)}</small>` : ''}</span></div>`).join('')
+      : '<div class="empty">Nothing planned today.</div>'
+    $('tasks').innerHTML = tasks.length ? tasks.sort((a, b) => b.priority - a.priority).map(t => `<div class="row"><button class="check" data-id="${esc(t.id)}" aria-label="Complete ${esc(t.title)}"></button><span>${esc(t.title)}${t.goal || t.area ? `<small>${esc(t.goal || t.area)}</small>` : ''}</span></div>`).join('')
+      : '<div class="empty">Nothing due. Enjoy the space.</div>'
+  } catch (e) { $('err').textContent = e.message }
+}
+function show() { $('signin').hidden = !!key; $('today').hidden = !key; if (key) render() }
+$('keyform').onsubmit = async e => {
+  e.preventDefault(); key = $('key').value.trim(); $('keyerr').textContent = ''
+  try { await call('get_overview'); try { localStorage.setItem('bk', key) } catch {}; show() } catch (err) { key = ''; $('keyerr').textContent = err.message }
+}
+$('signout').onclick = () => { key = ''; try { localStorage.removeItem('bk') } catch {}; show() }
+$('tasks').onclick = async e => {
+  const id = e.target.dataset?.id; if (!id) return
+  e.target.closest('.row').remove()   // optimistic
+  try { await call('complete_task', { id }) } catch (err) { $('err').textContent = err.message; render() }
+}
+$('addform').onsubmit = async e => {
+  e.preventDefault(); const title = $('add').value.trim(); if (!title) return
+  $('add').value = ''
+  try { await call('add_task', { title, due: day() }); render() } catch (err) { $('err').textContent = err.message }
+}
+addEventListener('focus', () => key && render())
+show()
+</script>
+</body>
+</html>

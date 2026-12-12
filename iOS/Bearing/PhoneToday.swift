@@ -26,6 +26,13 @@ struct PhoneToday: View {
                 pane { tasks; timeline }
             }
             .background(Color.chrome)
+        } else if size == .regular && UIDevice.current.userInterfaceIdiom == .pad {
+            // iPad: today's plan on the left, the full day calendar beside it.
+            HStack(spacing: 0) {
+                pane { header; score; now; tasks; DailyLoop() }.frame(width: 420)
+                WeekPage(dayMode: true).padding(.trailing, 16).padding(.vertical, 8)
+            }
+            .background(Color.chrome)
         } else { single }
     }
     private func pane<C: View>(@ViewBuilder _ c: () -> C) -> some View {

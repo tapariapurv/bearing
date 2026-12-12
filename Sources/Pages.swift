@@ -375,7 +375,7 @@ struct WeekPage: View {
             Divider()
             ScrollViewReader { proxy in
                 ScrollView { grid }
-                    .onAppear { proxy.scrollTo(max(0, Calendar.current.component(.hour, from: Date()) - 2), anchor: .top) }
+                    .onAppear { DispatchQueue.main.async { proxy.scrollTo(max(0, Calendar.current.component(.hour, from: Date()) - 2), anchor: .top) } }   // async: on iPad the first layout isnt done yet
             }
         }
         .sheet(item: $editing) { BlockEditor(block: $0) }
