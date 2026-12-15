@@ -124,6 +124,7 @@ struct SystemSettings: View {
         } header: { Text("Hover previews") } footer: {
             Text("A short label when you hover over a button.").font(.app(.caption)).foregroundStyle(.secondary)
         }
+        CheckInSettings()
     }
 }
 

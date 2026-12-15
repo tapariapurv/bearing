@@ -443,23 +443,29 @@ struct WeekPage: View {
     }
 }
 
-/// Focus sessions laid on the same time grid as the plan.
+/// Focus sessions and check-ins laid on the same time grid as the plan.
 struct ActualGrid: View {
     let day: Date, colW: CGFloat
     @State private var store = Store.shared
     var body: some View {
         let sessions = store.data.sessions.filter { Calendar.current.isDate($0.start, inSameDayAs: day) }
+        let checkIns = (store.data.checkIns ?? []).filter { Calendar.current.isDate($0.start, inSameDayAs: day) }
+        // Short entries are drawn taller than they lasted, so neighbours that would overlap sit side by side.
+        let least = 22 / WeekPage.hourH * 3600
+        let lanes = DayColumn.lanes(sessions.map { ($0.id.uuidString, $0.start, $0.start.addingTimeInterval(max(least, $0.seconds))) }
+            + checkIns.map { ($0.id.uuidString, $0.start, $0.start.addingTimeInterval(max(least, $0.seconds))) })
         ZStack(alignment: .topLeading) {
             VStack(spacing: 0) {
                 ForEach(WeekPage.firstHour..<WeekPage.lastHour, id: \.self) { _ in Color.clear.frame(height: WeekPage.hourH).overlay(alignment: .top) { Divider() } }
             }.overlay(alignment: .leading) { Divider() }
-            if sessions.isEmpty {
+            if sessions.isEmpty && checkIns.isEmpty {
                 Text("As you make progress, what you actually did will appear here.").font(.app(.callout)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .frame(width: colW - 40).offset(x: 20, y: DayColumn.y(Date()) + 16)
             }
             ForEach(sessions) { s in
                 let c = store.tint(goal: s.goalID, task: s.taskID)
                 let top = DayColumn.y(s.start), h = max(22, DayColumn.y(s.start.addingTimeInterval(s.seconds)) - top)
+                let (lane, n) = lanes[s.id.uuidString] ?? (0, 1), w = (colW - 8) / CGFloat(n)
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(s.title).font(.app(.caption).weight(.semibold)).lineLimit(1)
@@ -468,8 +474,23 @@ struct ActualGrid: View {
                     Spacer(minLength: 0)
                     if let a = s.activity { Text("\(Tracker.breakdown(a, intention: s.title).score)%").font(.app(.caption2).weight(.bold)).padding(.horizontal, 5).padding(.vertical, 1).background(.white.opacity(0.7), in: .capsule) }
                 }
-                .foregroundStyle(c.ink).padding(6).frame(width: colW - 8, height: h, alignment: .topLeading)
-                .background(c.wash, in: .rect(cornerRadius: 8)).offset(x: 4, y: top)
+                .foregroundStyle(c.ink).padding(6).frame(width: w - (n > 1 ? 2 : 0), height: h, alignment: .topLeading)
+                .background(c.wash, in: .rect(cornerRadius: 8)).offset(x: 4 + CGFloat(lane) * w, y: top)
+            }
+            ForEach(checkIns) { s in
+                let c = s.goalID == nil ? Color.gray : store.tint(goal: s.goalID, task: nil)
+                let top = DayColumn.y(s.start), h = max(22, DayColumn.y(s.end) - top)
+                let (lane, n) = lanes[s.id.uuidString] ?? (0, 1), w = (colW - 8) / CGFloat(n)
+                Button { Nav.shared.checkIn = s } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(s.title).font(.app(.caption).weight(.semibold)).lineLimit(1)
+                        if h > 34 { Text("\(hhmm(s.start)) - \(hhmm(s.end))").font(.app(.caption2)).opacity(0.8) }
+                    }
+                    .foregroundStyle(c.ink).padding(.horizontal, 6).padding(.vertical, 4).frame(width: w - (n > 1 ? 2 : 0), height: h, alignment: .topLeading)
+                    .background(c.wash, in: .rect(cornerRadius: 8)).contentShape(.rect)
+                }
+                .buttonStyle(.plain).accessibilityLabel("\(s.title), \(hhmm(s.start)) to \(hhmm(s.end)), counts to \(store.goal(s.goalID)?.title ?? "nothing important")")
+                .offset(x: 4 + CGFloat(lane) * w, y: top)
             }
         }
     }

@@ -163,6 +163,7 @@ struct AppData: Codable {
     var tasks: [TaskItem] = []
     var blocks: [Block] = []
     var sessions: [Session] = []
+    var checkIns: [CheckIn]?   // answers to "what did you just do?" pings
     var journal: [JournalEntry] = []
     var chat: [ChatMsg] = []
     var captures: [Capture] = []
@@ -276,7 +277,11 @@ extension Color {
     var seasonEnd: Date { data.seasonStart.adding(days: data.seasonWeeks * 7) }
     var seasonDay: Int { min(data.seasonWeeks * 7, max(1, (Calendar.current.dateComponents([.day], from: data.seasonStart, to: Date()).day ?? 0) + 1)) }
     func blocks(on day: Date) -> [Block] { data.blocks.filter { Calendar.current.isDate($0.start, inSameDayAs: day) }.sorted { $0.start < $1.start } }
-    func focused(goal: UUID?, since: Date) -> Double { data.sessions.filter { $0.goalID == goal && $0.start >= since }.reduce(0) { $0 + $1.seconds } }
+    /// Hours toward a goal: focus sessions plus check-ins that count to it.
+    func focused(goal: UUID?, since: Date) -> Double {
+        data.sessions.filter { $0.goalID == goal && $0.start >= since }.reduce(0) { $0 + $1.seconds }
+            + (data.checkIns ?? []).filter { goal != nil && $0.goalID == goal && $0.start >= since }.reduce(0) { $0 + $1.seconds }
+    }
     func plannedHours(goal: UUID, weekOf d: Date = Date()) -> Double {
         let s = d.startOfWeek, e = s.adding(days: 7)
         return data.blocks.filter { $0.goalID == goal && $0.start >= s && $0.start < e }.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) } / 3600

@@ -62,6 +62,7 @@ import Observation
         if !Store.isTesting {
             Blocker.shared.engage()
             FloatingTimer.show()
+            CheckIns.shared.refresh()
             if prefs.playOnFocus { Music.shared.play() }
             loop = Task { [weak self] in
                 while !Task.isCancelled { try? await Task.sleep(for: .seconds(1)); self?.heartbeat() }
@@ -109,6 +110,7 @@ import Observation
             Store.shared.data.sessions.append(s); finished = s
         }
         title = ""; goalID = nil; taskID = nil
+        CheckIns.shared.refresh()
     }
 #if os(macOS)
     private func chime() { if !Store.isTesting { NSSound(named: "Glass")?.play() } }

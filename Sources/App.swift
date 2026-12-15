@@ -23,6 +23,7 @@ enum Page: String, CaseIterable, Identifiable {
     var taskView = TaskView.all(Store.shared.data.prefs.system == .classes)
     var dailySync = false
     var reflect = false
+    var checkIn: CheckIn?      // the check-in being answered or edited
     var showTasks = true       // left tasks panel
     var side = false           // coach in the right panel
     var jump: Date?            // a day the Day view should open on
@@ -56,8 +57,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             if let i = args.firstIndex(of: "--snapshot"), i + 2 < args.count { Snapshot.run(dir: args[i + 1], dark: args[i + 2] == "dark"); return }
             Blocker.shared.clearStale()
-            Todoist.shared.start(); Agents.shared.start(); FocusBeacon.shared.start(); WidgetBridge.publish()
-            Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in Task { await Sync.pull() } }   // brings in web and remote-agent changes
+            Todoist.shared.start(); Agents.shared.start(); FocusBeacon.shared.start(); CheckIns.shared.start(); WidgetBridge.publish()
+            Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in Task { CheckIns.shared.tick(); await Sync.pull() } }   // brings in web and remote-agent changes
             if GoogleCalendar.shared.connected { GoogleCalendar.shared.start(); Task { await Sync.pull() } }
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
             if CalendarService.shared.granted { Task { await CalendarService.shared.request() } }
@@ -347,6 +348,9 @@ struct MenuBarView: View {
                 activity: [AppTime(id: "com.apple.iWork.Pages", name: "Pages", seconds: 1900), AppTime(id: "com.apple.Safari|youtube", name: "Safari · youtube", seconds: 260, site: "youtube"), AppTime(id: "idle", name: "Away", seconds: 240)]))
         }
         Focus.shared.finished = s.data.sessions.first
+        for (m, t, i) in [(-150.0, "Answered email", nil), (-135, "Read chapter notes", 0), (-120, "Scrolled the news", nil)] as [(Double, String, Int?)] {
+            s.data.checkIns = (s.data.checkIns ?? []) + [CheckIn(title: t, goalID: i.map { g[$0].id }, start: hour.addingTimeInterval(m * 60), seconds: 900)]
+        }
         s.data.chat = [ChatMsg(role: "user", text: "What should I change this week?"),
                        ChatMsg(role: "assistant", text: "Your newsletter has no time on the calendar, and you've missed it three weeks running. Either give it Thursday 2 to 4pm, or drop it until next season. Which would you like?"),
                        ChatMsg(role: "user", text: "Give it Thursday. And the book?"),
@@ -399,6 +403,15 @@ extension Snapshot {
                 try? await Task.sleep(for: .milliseconds(500))
                 let shot = Process(); shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
                 shot.arguments = ["-x", "-o", "-l\(w.windowNumber)", "\(dir)/Menu\(tab.rawValue)-\(dark ? "dark" : "light").png"]
+                try? shot.run(); shot.waitUntilExit(); w.close()
+            }
+            for (name, v) in [("CheckIn", AnyView(CheckInForm(item: CheckIn(start: Date().addingTimeInterval(-900), seconds: 900)))),
+                              ("CheckInSettings", AnyView(Form { CheckInSettings() }.formStyle(.grouped).frame(width: 560, height: 260)))] {
+                let w = NSWindow(contentViewController: NSHostingController(rootView: v.bearingStyle().background(Color.surface)))
+                w.isReleasedWhenClosed = false; w.orderFrontRegardless()
+                try? await Task.sleep(for: .milliseconds(500))
+                let shot = Process(); shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                shot.arguments = ["-x", "-o", "-l\(w.windowNumber)", "\(dir)/\(name)-\(dark ? "dark" : "light").png"]
                 try? shot.run(); shot.waitUntilExit(); w.close()
             }
             exit(0)
@@ -473,6 +486,17 @@ extension Snapshot {
     f.finish()
     f.begin(mode: .countdown); f.tick(30); f.finish()
     check(Store.shared.data.sessions.count == 2, "sessions under a minute aren't kept")
+    // Check-ins
+    let sl = CheckIns.slots(after: hr(0).startOfDay.addingTimeInterval(18 * 3600 + 60), every: 30, from: 9, to: 19, limit: 4)
+    check(sl.map { Calendar.current.component(.hour, from: $0) * 60 + Calendar.current.component(.minute, from: $0) } == [1110, 1140, 570, 600], "pings align to the clock and stop overnight")
+    let cg = UUID(), cs = Date().adding(days: -400)
+    Store.shared.log(CheckIn(title: "Email", start: cs, seconds: 900)); Store.shared.log(CheckIn(title: " Email ", start: cs.addingTimeInterval(900), seconds: 900))
+    check(Store.shared.data.checkIns?.count == 1 && Store.shared.data.checkIns?[0].seconds == 1800, "the same answer twice joins into one")
+    Store.shared.log(CheckIn(title: "Read", goalID: cg, start: cs.addingTimeInterval(1500), seconds: 900))
+    check(Store.shared.data.checkIns?.last?.seconds == 600 && Store.shared.focused(goal: cg, since: cs) == 600, "a check-in skips time already logged and counts to its goal")
+    Store.shared.log(CheckIn(title: "  ", start: cs, seconds: 900))
+    check(Store.shared.data.checkIns?.count == 2 && Store.shared.data.sessions.count == 2, "blank answers are dropped and focus sessions are untouched")
+    Store.shared.data.checkIns = nil
     // Plan strength
     check(Store.planStrength(hasWhy: true, hasMetric: true, hasNext: true, planned: 5, target: 5) == 100, "full plan scores 100")
     check(Store.planStrength(hasWhy: false, hasMetric: false, hasNext: false, planned: 0, target: 5) == 0, "empty plan scores 0")

@@ -53,6 +53,7 @@ struct RootView: View {
             .sheet(isPresented: $nav.seasonSetup) { SeasonSetup().bearingStyle() }
             .sheet(isPresented: $nav.dailySync) { DailySync().bearingStyle() }
             .sheet(isPresented: $nav.reflect) { ReflectView().bearingStyle() }
+            .sheet(item: $nav.checkIn) { CheckInForm(item: $0).bearingStyle() }
             .bearingStyle()
     }
 }

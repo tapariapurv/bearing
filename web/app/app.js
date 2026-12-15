@@ -210,7 +210,9 @@ function Calendar({ day, setDay, onPlan }) {
       <div class=${'lane plan' + (over ? ' over' : '')} style="height:100%" onClick=${add} onDragOver=${e => { e.preventDefault(); setOver(true) }} onDragLeave=${() => setOver(false)} onDrop=${drop}>
         ${blocks.map(b => html`<div class=${'blk' + (b.done ? ' done' : '')} style=${`--c:${tint(b.goalID, b.taskID)};top:${y(b.start)}px;height:${Math.max(24, y(b.end) - y(b.start) - 2)}px`} onClick=${e => editBlock(e, b)}><b>${b.title}</b>${clock(b.start)} – ${clock(b.end)}</div>`)}</div>
       <div class="lane act" style="height:100%">${sess.map(s => { const e = +new Date(s.start) + (s.seconds + s.pausedSeconds) * 1000
-        return html`<div class="blk" style=${`--c:${tint(s.goalID, s.taskID)};top:${y(s.start)}px;height:${Math.max(24, y(e) - y(s.start) - 2)}px`}><b>${s.title || 'Focus'} <span style="float:right">${C.quality(s)}%</span></b>${clock(s.start)} – ${clock(e)}</div>` })}</div>
+        return html`<div class="blk" style=${`--c:${tint(s.goalID, s.taskID)};top:${y(s.start)}px;height:${Math.max(24, y(e) - y(s.start) - 2)}px`}><b>${s.title || 'Focus'} <span style="float:right">${C.quality(s)}%</span></b>${clock(s.start)} – ${clock(e)}</div>` })}
+        ${(data.checkIns || []).filter(s => sameDay(s.start, day)).map(s => { const e = +new Date(s.start) + s.seconds * 1000
+          return html`<div class="blk" title=${`${s.title}, ${clock(s.start)} – ${clock(e)}`} style=${`--c:${s.goalID ? tint(s.goalID) : '#94a3b8'};top:${y(s.start)}px;height:${Math.max(16, y(e) - y(s.start) - 2)}px;overflow:hidden;padding-top:0;padding-bottom:0`}><b>${s.title}</b></div>` })}</div>
       ${isToday && html`<div class="now" style=${`top:${y(new Date())}px`}><span>${clock(new Date())}</span></div>`}</div></div></div>`
 }
 function DayPanel({ day, onPlan }) {

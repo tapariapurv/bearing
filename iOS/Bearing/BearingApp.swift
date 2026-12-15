@@ -5,7 +5,7 @@ import UserNotifications
 @main struct BearingApp: App {
     @Environment(\.scenePhase) private var phase
     init() {
-        if Store.isTesting { Snapshot.demo() }
+        if Store.isTesting { Snapshot.demo() } else { CheckIns.shared.start() }
         // Navigation titles in New York, matching the app's serif headings.
         func serif(_ style: UIFont.TextStyle) -> UIFont {
             let d = UIFont.preferredFont(forTextStyle: style).fontDescriptor
@@ -18,7 +18,7 @@ import UserNotifications
         WindowGroup {
             PhoneRoot().onChange(of: phase, initial: true) {
                 guard phase == .active else { if phase == .background { Store.shared.saveNow() }; return }
-                Todoist.shared.nudge(); Task { await Sync.pull() }
+                CheckIns.shared.refresh(); Todoist.shared.nudge(); Task { await Sync.pull() }
             }
             .task {
                 guard !Store.isTesting else { return }
@@ -61,6 +61,7 @@ struct PhoneRoot: View {
         .sheet(isPresented: $nav.seasonSetup) { SeasonSetup().bearingStyle() }
         .sheet(isPresented: $nav.dailySync) { DailySync().bearingStyle() }
         .sheet(isPresented: $nav.reflect) { ReflectView().bearingStyle() }
+        .sheet(item: $nav.checkIn) { CheckInForm(item: $0).bearingStyle() }
         .onOpenURL { u in if let t = ["today": "Today", "tasks": "Tasks", "focus": "Focus", "coach": "Coach"][u.host ?? ""] { tab = t } }
         .onChange(of: "\(focus.phase)\(focus.paused)\(focus.title)\(focus.cycle)", initial: true) { LiveFocus.sync() }
         .task {
