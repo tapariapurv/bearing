@@ -19,7 +19,7 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Bearing
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: 2.6.0
+        MARKETING_VERSION: 2.7.0
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
@@ -46,7 +46,7 @@ targets:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Bearing
-        MARKETING_VERSION: 2.6.0
+        MARKETING_VERSION: 2.7.0
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
@@ -70,7 +70,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Bearing
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.tapariapurv.bearing
-        MARKETING_VERSION: 2.6.0
+        MARKETING_VERSION: 2.7.0
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
   BearingMacWidgets:
@@ -86,5 +86,5 @@ targets:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Widgets/Info.plist
-        MARKETING_VERSION: 2.6.0
+        MARKETING_VERSION: 2.7.0
         CURRENT_PROJECT_VERSION: "1"
