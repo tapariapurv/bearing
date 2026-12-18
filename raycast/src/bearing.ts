@@ -47,7 +47,7 @@ export const signedIn = async () => !!(await client.getTokens())?.accessToken;
 /** Runs one Bearing tool and returns its text. Waits up to two minutes, because Bearing may ask you to allow a change. */
 // Views can call Bearing several times at once; they share one sign-in.
 let pending: Promise<string> | undefined;
-const signIn = () => (pending ??= auth.authorize().finally(() => (pending = undefined)));
+export const signIn = () => (pending ??= auth.authorize().finally(() => (pending = undefined)));
 
 export async function call(name: string, args: Record<string, unknown> = {}): Promise<string> {
   const token = await signIn();

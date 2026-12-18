@@ -16,5 +16,10 @@ Bearing asks before Raycast changes anything. Tick **Always allow** in the promp
 - **Tasks**: search, complete, focus on a task, or block time for it
 - **Today**: time blocks and calendar events
 - **Start Focus** and **Stop Focus**
+- **Bearing Overview**: the menu bar shows what you're doing now and what's next
+
+## Widgets
+
+Add them to Root Search: **Up Next** (a countdown to your next block), **Today's Schedule**, **Due Tasks** (click one to complete it) and **Day at a Glance** (free time, tasks due, blocks done).
 
 Everything stays on your Mac: the extension talks only to `127.0.0.1`.

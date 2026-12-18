@@ -193,7 +193,8 @@ import UIKit
 
     private func call(_ name: String, _ a: [String: Any]) async -> [String: Any] {
         func reply(_ text: String, error: Bool = false) -> [String: Any] {
-            log.insert(Entry(agent: agentName, tool: name, result: error ? "✕ " + text.prefix(80) : "✓"), at: 0); log = Array(log.prefix(100))
+            // Widgets poll get_today every minute; logging each one would push real activity out of the log.
+            if error || name != "get_today" { log.insert(Entry(agent: agentName, tool: name, result: error ? "✕ " + text.prefix(80) : "✓"), at: 0); log = Array(log.prefix(100)) }
             return ["content": [["type": "text", "text": text]], "isError": error]
         }
         guard let tool = Self.tools.first(where: { $0.name == name }) else { return reply("Unknown tool \(name)", error: true) }

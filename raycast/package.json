@@ -4,7 +4,7 @@
   "title": "Bearing",
   "description": "Your day at a glance in the menu bar. Add, complete and schedule tasks and run focus sessions in the Bearing planner.",
   "icon": "icon.png",
-  "author": "tapariapurv",
+  "author": "purv_taparia",
   "license": "MIT",
   "platforms": [
     "macOS"
@@ -120,5 +120,31 @@
   ],
   "ai": {
     "instructions": "Bearing is the user's planner. Call get-today before answering questions about their day. Find a task's id with find-tasks before completing or scheduling it. Dates are local."
-  }
+  },
+  "widgets": [
+    {
+      "name": "up-next",
+      "title": "Up Next",
+      "description": "A countdown to your next block, or to the end of the one you're in",
+      "interval": "1m"
+    },
+    {
+      "name": "today-schedule",
+      "title": "Today's Schedule",
+      "description": "The rest of today's blocks and events",
+      "interval": "5m"
+    },
+    {
+      "name": "due-tasks",
+      "title": "Due Tasks",
+      "description": "Tasks due today or overdue; click one to complete it",
+      "interval": "5m"
+    },
+    {
+      "name": "day-stats",
+      "title": "Day at a Glance",
+      "description": "Free time left, tasks due and blocks done",
+      "interval": "5m"
+    }
+  ]
 }
