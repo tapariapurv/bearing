@@ -59,6 +59,7 @@ export const TOOLS = [
   T('list_tasks', 'read', 'List tasks, open ones by default.', { area: s('Class or project name'), sub_project: s('Sub-project'), goal: s('Goal title'), query: s('Text in the title'), due_before: s('YYYY-MM-DD, inclusive'), include_done: { type: 'boolean' } }),
   T('get_task', 'read', 'One task with every field.', { id: s('Task id') }, ['id']),
   T('list_goals', 'read', 'Season goals with why, metric, weekly hour target, status, notes and hours focused in the last 7 days.'),
+  T('get_today', 'read', 'Today at a glance: today\'s time blocks and open tasks due today or overdue. Focus runs on the user\'s devices, so it shows as inactive here.', { offset: { type: 'integer', description: 'Client Date.getTimezoneOffset(), so "today" is the user\'s day' } }),
   T('get_schedule', 'read', 'Time blocks with ids, day by day (calendar events stay on the user\'s devices).', { date: s('YYYY-MM-DD, default today'), days: { type: 'integer', description: '1 to 14' } }),
   T('get_journal', 'read', 'Journal entries between two dates.', { from: s('YYYY-MM-DD, default 7 days ago'), to: s('YYYY-MM-DD, default today') }),
   T('get_focus_stats', 'read', 'Focus sessions: hours, count, quality and distractions, per goal.', { days: { type: 'integer', description: 'Look back this many days, default 7' } }),
@@ -84,7 +85,16 @@ export function run(d, name, a = {}) {
     sub_project: t.sub, goal: C.goalTitle(d, t.goalID), notes: t.notes || undefined, resources: t.resources?.length ? t.resources : undefined }).filter(([, v]) => v !== undefined))
   const open = d.tasks.filter(t => !t.done), id = () => C.task(d, str('id'))
   const h = x => Math.round(x / 360) / 10, ago = n => { const x = new Date(); x.setDate(x.getDate() - n); return x }
+  // Local "YYYY-MM-DD HH:mm" in the caller's zone when it passes offset (minutes, as Date.getTimezoneOffset), else ISO.
+  const off = typeof a.offset === 'number' ? a.offset * 60000 : null, loc = x => off === null ? x : new Date(+new Date(x) - off).toISOString().slice(0, 16).replace('T', ' ')
+  const slot = b => ({ id: b.id, title: b.title, start: loc(b.start), end: loc(b.end), goal: C.goalTitle(d, b.goalID), kind: 'block' })
   switch (name) {
+    case 'get_today': {
+      const today = loc(new Date().toISOString()).slice(0, 10), mine = x => new Date(+new Date(x) - (off ?? 0)).toISOString().slice(0, 10)
+      return { today, focus: { active: false, title: '', paused: false, rest: false, focused_minutes: 0, phase_left_minutes: 0 },
+        schedule: d.blocks.filter(b => mine(b.start) === today).sort((x, y) => x.start < y.start ? -1 : 1).map(slot),
+        due: open.filter(t => t.due && mine(t.due) <= today).sort((x, y) => x.due < y.due ? -1 : x.due > y.due ? 1 : y.priority - x.priority).map(t => ({ ...row(t), due: mine(t.due) })) }
+    }
     case 'get_overview': {
       const ar = x => ({ name: x.name, goal: C.goalTitle(d, x.goal) || '', open_tasks: open.filter(t => t.areaID === x.id).length, ...(x.isClass && { sub_projects: x.subs || [] }) })
       return { today: C.dayKey(), goals: C.goals(d).map(g => ({ title: g.title, open_tasks: open.filter(t => t.goalID === g.id).length })),
@@ -100,8 +110,8 @@ export function run(d, name, a = {}) {
     case 'list_goals': return C.goals(d).map(g => ({ title: g.title, why: g.why, metric: g.metric, weekly_hours: g.weeklyHours, tier: g.level || 'core', status: g.status, notes: g.notes,
       focused_hours_7d: h(C.focused(d, g.id, ago(7))), open_tasks: open.filter(t => t.goalID === g.id).length }))
     case 'get_schedule': {
-      const s0 = C.parseDay(str('date')) || new Date(new Date().setHours(0, 0, 0, 0)), e = new Date(s0); e.setDate(e.getDate() + Math.min(14, Math.max(1, a.days || 1)))
-      return d.blocks.filter(b => new Date(b.start) >= s0 && new Date(b.start) < e).sort((x, y) => x.start < y.start ? -1 : 1).map(b => ({ id: b.id, title: b.title, start: b.start, end: b.end, goal: C.goalTitle(d, b.goalID) }))
+      const s0 = C.parseDay(str('date')) || new Date(new Date().setHours(0, 0, 0, 0) + (off ?? 0)), e = new Date(s0); e.setDate(e.getDate() + Math.min(14, Math.max(1, a.days || 1)))
+      return d.blocks.filter(b => new Date(b.start) >= s0 && new Date(b.start) < e).sort((x, y) => x.start < y.start ? -1 : 1).map(slot)
     }
     case 'get_journal': {
       const to = str('to') || C.dayKey(), from = str('from') || C.dayKey(ago(7))
@@ -177,7 +187,7 @@ export function run(d, name, a = {}) {
     case 'delete_block': { const b = d.blocks.find(b => b.id === str('id')?.toUpperCase()); if (!b) throw new Error('No block with that id'); d.blocks = d.blocks.filter(x => x !== b); return `Removed ${b.title}` }
     case 'time_block': {
       const t = id(), m = a.minutes || d.prefs.blockMinutes || 60
-      const start = str('start') ? new Date(str('start')) : C.nextFree(d, m)
+      const raw = str('start'), start = raw ? new Date(off !== null && !/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? +new Date(raw + 'Z') + off : raw) : C.nextFree(d, m)
       if (!start || isNaN(start)) throw new Error('Use YYYY-MM-DDTHH:MM')
       const b = C.addBlock(d, { title: t.title, start, minutes: m, goalID: t.goalID, taskID: t.id })
       return `Block ${b.id}: blocked ${m} min for ${t.title} at ${b.start}`
