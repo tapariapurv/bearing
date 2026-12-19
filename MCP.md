@@ -93,12 +93,15 @@ Each tool belongs to a permission. Tools whose permission is **Off** are hidden 
 | Read | `list_goals` | Season goals with why, metric, weekly hours, status, notes and hours focused this week. |
 | Read | `get_schedule` | Time blocks, day by day, for up to 14 days. |
 | Read | `get_journal` | Journal entries between two dates. |
+| Read | `get_today` | One call for today: the focus session running now, the schedule, and tasks due today or overdue. |
 | Read | `get_focus_stats` | Focus hours, sessions, quality and distractions per goal. |
 | Read | `search` | Search tasks, goals, classes, projects and the journal. |
 | Write | `add_task` | Add a task. It syncs to Todoist. |
 | Write | `add_area` | Create a class or a project. |
 | Write | `add_sub_project` | Create a sub-project inside a class. |
 | Write | `time_block` | Block time for a task. |
+| Write | `start_focus` | Start a focus session. Local server only. |
+| Write | `stop_focus` | End the focus session. Local server only. |
 | Write | `write_journal` | Add to or replace a day's journal entry. |
 | Edit | `update_task` | Change a task's fields. |
 | Edit | `complete_task` | Mark a task done or not done. |

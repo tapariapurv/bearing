@@ -26,7 +26,7 @@ Any MCP client can use Bearing, including Claude, ChatGPT, Codex, Gemini, Cursor
 
 ## Install
 
-Bearing runs on macOS 14 or later (Apple Silicon or Intel), iOS and iPadOS 18, watchOS 10, and Windows 10 or 11. macOS and iOS 26 get the Liquid Glass look. A browser extension (`extension/`, Chrome, Edge and Safari) blocks distracting sites and YouTube Shorts while you focus.
+Bearing runs on macOS 14 or later (Apple Silicon or Intel), iOS and iPadOS 18, watchOS 10, and Windows 10 or 11. macOS and iOS 26 get the Liquid Glass look. A browser extension (`extension/`, Chrome, Edge and Safari) blocks distracting sites and YouTube Shorts while you focus. A Raycast extension ([raycast/](raycast/README.md)) adds tasks, shows your day and runs focus sessions.
 
 Download `Bearing.dmg` from [Releases](https://github.com/tapariapurv/bearing/releases) and drag Bearing to Applications. The app isn't notarized, so the first time you open it, go to System Settings > Privacy & Security and choose **Open Anyway**.
 

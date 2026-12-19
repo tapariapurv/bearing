@@ -72,6 +72,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
     func applicationDidBecomeActive(_ n: Notification) { MainActor.assumeIsolated { if !Store.isTesting { Todoist.shared.nudge(); Task { await Sync.pull() } } } }
+    func application(_ a: NSApplication, open urls: [URL]) { MainActor.assumeIsolated {
+        for u in urls {
+            if u.host == "connect" { Task { await Agents.shared.connect(u) } } // Raycast sign-in
+            else if let p = Page.allCases.first(where: { $0.rawValue.lowercased() == u.host?.lowercased() }) { Nav.shared.page = p } // bearing://today from emails
+        }
+    } }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false } // the menu bar stays
 }
 
@@ -81,7 +87,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var body: some Scene {
         Window("Bearing", id: "main") {
             RootView().frame(minWidth: 960, minHeight: 620)
-                .onOpenURL { u in if let p = Page.allCases.first(where: { $0.rawValue.lowercased() == u.host?.lowercased() }) { Nav.shared.page = p } } // bearing://today from emails
         }
         .defaultSize(width: 1240, height: 800)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -602,7 +607,19 @@ extension Snapshot {
     var t1 = TaskItem(title: "a", areaID: cl.id); ad.link(&t1); var t2 = TaskItem(title: "b", goalID: gl.id); ad.link(&t2)
     check(t1.goalID == gl.id && t2.areaID == cl.id, "a class linked to a goal fills both sides of its tasks")
     #if os(macOS)
-    check(Agents.tools.count == 20 && Set(Agents.tools.map(\.scope)) == Set(Agents.scopes.map(\.key)), "every agent tool has a permission scope")
+    check(Agents.tools.count == 23 && Set(Agents.tools.map(\.scope)) == Set(Agents.scopes.map(\.key)), "every agent tool has a permission scope")
+    let code = Agents.shared.issue(GoogleCalendar.challenge("v")), reused = Agents.shared.issue(GoogleCalendar.challenge("v"))
+    check(Agents.shared.redeem(code, verifier: "x") == nil && Agents.shared.redeem(code, verifier: "v") == nil, "a sign-in code gets one try")
+    check(Agents.shared.redeem(reused, verifier: "v") != nil, "two sign-ins at once both work")
+    let c2 = Agents.shared.issue(GoogleCalendar.challenge("v")); check(Agents.shared.redeem(c2, verifier: "x") == nil, "a sign-in code needs its verifier")
+    let c3 = Agents.shared.issue(GoogleCalendar.challenge("v")); check(Agents.shared.redeem(c3, verifier: "v") != nil && Agents.shared.redeem(c3, verifier: "v") == nil, "a sign-in code works once")
+    check(Agents.mayRedirect(URL(string: "raycast://oauth?package_name=Extension")) && !Agents.mayRedirect(URL(string: "https://evil.example/oauth")), "sign-in codes only go to Raycast")
+    let ag = Agents.shared, focusing = Focus.shared.active
+    let typed = ag.coachRun("add_task", ["title": "Zebra essay tomorrow", "typed": true])
+    check(typed.contains("\"title\":\"Zebra essay\"") && typed.contains(Date().adding(days: 1).dayKey), "agents can add a typed task")
+    Store.shared.data.tasks.removeAll { $0.title == "Zebra essay" }
+    check(!focusing && ag.coachRun("start_focus", ["title": "Zebra"]) == "Focusing on Zebra" && ag.coachRun("start_focus", [:]).contains("Already focusing")
+          && ag.coachRun("stop_focus", [:]) == "Focus session ended" && !Focus.shared.active, "agents can start and stop focus")
     #endif
     check(TaskEditor.url("/tmp/a.pdf")?.isFileURL == true && TaskEditor.url("drive.google.com/x")?.scheme == "https", "resource links resolve")
     check(Profile(name: "Purv Taparia").initials == "PT" && Profile(email: "a@b.c").initials == "A", "profile initials")
