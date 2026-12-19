@@ -37,7 +37,7 @@ Bearing updates itself from 2.5.0 on. It checks for new releases in the backgrou
 You only need the Xcode command line tools, not a paid developer account.
 
 ```bash
-./build.sh --open   # build, install to ~/Applications, and launch
+./build.sh --open   # build, install to /Applications, and launch
 ./build.sh --test   # run the tests
 ./build.sh --dmg    # build a disk image
 ```
