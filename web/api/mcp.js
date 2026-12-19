@@ -3,6 +3,7 @@
 // same Firestore document the apps sync, and obeys the user's synced permissions ("ask" counts as allow here: there is no one to ask).
 import crypto from 'node:crypto'
 import * as C from '../core.js'
+import { checkToken } from './connect.js'
 
 const DOC = 'https://firestore.googleapis.com/v1/projects/bearing-514007/databases/(default)/documents/users/'
 let cached = { token: '', exp: 0 }
@@ -45,7 +46,10 @@ export async function save(email, data, updateTime) {
 }
 export async function account(req, field = 'agentKey') { // webKey authorizes Bearing AI, agentKey agents
   // A header for clients that send one; ?key= for clients that only take a URL (ChatGPT, Gemini and other connector UIs).
-  const m = /^Bearer bk_([A-Za-z0-9_-]+)_([a-f0-9]{64})$/.exec(req.headers.authorization || (req.query?.key ? `Bearer ${req.query.key}` : ''))
+  const auth = req.headers.authorization || (req.query?.key ? `Bearer ${req.query.key}` : '')
+  const t = field === 'agentKey' && /^Bearer bt_([A-Za-z0-9_-]+)_([a-f0-9]{64})$/.exec(auth) // signed in through connect.html
+  if (t) { const email = Buffer.from(t[1], 'base64url').toString(), doc = await load(email); return doc && checkToken(email, doc.data, t[2]) ? { email, ...doc } : null }
+  const m = /^Bearer bk_([A-Za-z0-9_-]+)_([a-f0-9]{64})$/.exec(auth)
   if (!m) return null
   const email = Buffer.from(m[1], 'base64url').toString(), doc = await load(email), key = doc?.data.prefs[field] || ''
   if (key.length !== 64 || !crypto.timingSafeEqual(Buffer.from(key), Buffer.from(m[2]))) return null

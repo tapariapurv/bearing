@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to Bearing</title>
+<link rel="icon" href="icon.png">
+<style>
+:root { --bg:#F3F6F4; --card:#fff; --ink:#18181B; --mute:#71717A; --brand:#2E9E74; color-scheme:light dark }
+@media (prefers-color-scheme: dark) { :root { --bg:#0C0F0E; --card:#18181D; --ink:#F4F4F5; --mute:#A1A1AA; --brand:#5FD3A5 } }
+body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px; box-sizing:border-box; background:var(--bg); color:var(--ink);
+  font:15px/1.45 -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif }
+main { background:var(--card); border-radius:22px; padding:32px; max-width:380px; width:100%; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,.04) }
+img { width:56px; height:56px; border-radius:14px } h1 { font-size:22px; margin:14px 0 6px } p { color:var(--mute); margin:0 0 20px }
+button { font:inherit; font-weight:600; border:0; border-radius:999px; padding:11px 22px; background:var(--brand); color:#fff; cursor:pointer; width:100% }
+button:active { transform:scale(.97) } button:disabled { opacity:.5 } .err { color:#E5484D; margin:16px 0 0 }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="">
+  <h1>Connect Raycast to Bearing</h1>
+  <p>Sign in with the Google account you use in Bearing. Raycast can then read and change your synced Bearing.</p>
+  <button id="go">Continue with Google</button>
+  <p class="err" id="err" hidden></p>
+  <p class="small" style="margin:20px 0 0;font-size:13px">No cloud account? Turn on sync in Bearing › Settings, or paste a Remote Key in the extension's settings.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+const q = new URLSearchParams(location.search), redirect = q.get('redirect_uri') || '', btn = document.getElementById('go'), err = document.getElementById('err')
+const fail = m => { err.textContent = m; err.hidden = false; btn.disabled = false }
+// Only hand codes to Raycast, so a link to this page can't send them anywhere else.
+if (!/^https:\/\/raycast\.com\/redirect(\?|$)/.test(redirect) || !q.get('code_challenge')) { btn.disabled = true; fail('Open this page from Raycast.') }
+firebase.initializeApp({ apiKey: 'AIzaSyCFGzhDmmbk7kwbEMD7LVoeTtc43mx8Cus', authDomain: 'bearing-514007.firebaseapp.com', projectId: 'bearing-514007' })
+btn.onclick = async () => {
+  btn.disabled = true; err.hidden = true
+  try {
+    const { user } = await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())
+    const r = await fetch('/api/connect', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id_token: await user.getIdToken(), code_challenge: q.get('code_challenge') }) })
+    const j = await r.json()
+    if (!r.ok) return fail(j.error || "Bearing couldn't sign you in.")
+    const u = new URL(redirect); u.searchParams.set('code', j.code); if (q.get('state')) u.searchParams.set('state', q.get('state'))
+    location.href = u
+  } catch (e) { fail(e.code === 'auth/popup-closed-by-user' ? 'Sign-in was closed. Try again.' : e.message) }
+}
+</script>
+</body>
+</html>

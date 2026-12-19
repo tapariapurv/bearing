@@ -13,3 +13,17 @@ assert.equal(t.due[1].due, day)
 run(d, 'time_block', { id: '3', start: `${day}T15:00`, minutes: 30, offset: -330 })
 assert.equal(run(d, 'get_schedule', { offset: -330 }).at(-1).start, `${day} 15:00`)
 console.log('ALL PASSED')
+// connect: a PKCE code round trip, and the token api/mcp.js accepts
+process.env.GOOGLE_SA = JSON.stringify({ private_key: 'test' })
+const c = await import('./api/connect.js'), crypto = await import('node:crypto')
+const acct = { prefs: { agentKey: 'k'.repeat(64) } }, tok = c.accessToken('a@b.co', acct), mac = tok.split('_').pop()
+assert.ok(c.checkToken('a@b.co', acct, mac))
+assert.ok(!c.checkToken('a@b.co', { prefs: { agentKey: 'j'.repeat(64) } }, mac)) // a new remote key signs it out
+const verifier = 'v'.repeat(50), challenge = crypto.createHash('sha256').update(verifier).digest('base64url')
+const p = Buffer.from(JSON.stringify({ e: 'a@b.co', c: challenge, x: Date.now() + 6e4 })).toString('base64url')
+const res = () => { const r = { status: n => (r.code = n, r), json: o => (r.body = o, r) }; return r }
+let r = await c.default({ method: 'POST', body: { grant_type: 'authorization_code', code: `${p}.${c.sign(p)}x`, code_verifier: verifier } }, res())
+assert.equal(r.body.error, 'invalid_grant') // tampered code
+r = await c.default({ method: 'POST', body: { grant_type: 'authorization_code', code: `${p}.${c.sign(p)}`, code_verifier: 'wrong' } }, res())
+assert.equal(r.body.error, 'invalid_grant') // wrong verifier
+console.log('CONNECT PASSED')
