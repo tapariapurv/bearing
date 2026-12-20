@@ -3,8 +3,8 @@
 # ./build.sh [--open] [--dmg] [--test]
 set -euo pipefail
 cd "$(dirname "$0")"
-V=2.7.0
-A="$HOME/Applications/Bearing.app"
+V=2.7.1
+A="/Applications/Bearing.app"
 B="build/Bearing"
 mkdir -p build
 # Google sign-in client. Kept out of the public repo, so only builds with google-client.local can sign in.
