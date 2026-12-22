@@ -1,7 +1,14 @@
 import * as chrono from "chrono-node";
 
 export type Overview = { classes: { name: string; sub_projects?: string[] }[]; projects: { name: string }[] };
-export type Parsed = { title: string; due?: Date; priority?: number; area?: string; sub_project?: string };
+export type Parsed = {
+  title: string;
+  due?: Date;
+  time?: string;
+  priority?: number;
+  area?: string;
+  sub_project?: string;
+};
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -104,17 +111,30 @@ export function parse(raw: string, places: Overview = { classes: [], projects: [
         break;
       }
     }
-    if (!out.due) {
-      const hit = chrono.parse(text, now, { forwardDate: true }).find((r) => {
-        const before = text.slice(0, r.index).trimEnd().split(/\s+/).pop() ?? "";
-        return !VAGUE.test(r.text) || /^(due|by|on|until|till|before|this|next)$/i.test(before);
-      });
-      if (hit) {
-        const d = hit.start.date();
-        out.due = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-        text = text.slice(0, hit.index) + " " + text.slice(hit.index + hit.text.length);
-      }
+    const hits = chrono.parse(text, now, { forwardDate: true }).filter((r) => {
+      const before = text.slice(0, r.index).trimEnd().split(/\s+/).pop() ?? "";
+      return !VAGUE.test(r.text) || /^(due|by|on|until|till|before|this|next)$/i.test(before);
+    });
+    const dated = (r: chrono.ParsedResult) => (["day", "weekday", "month"] as const).some((c) => r.start.isCertain(c));
+    const on = out.due ? undefined : hits.find(dated);
+    // The time can sit apart from the date: "call at 5pm with Sam on Friday".
+    const at = on?.start.isCertain("hour") ? on : hits.find((r) => r !== on && r.start.isCertain("hour") && !dated(r));
+    if (at) {
+      let h = at.start.get("hour")!;
+      const vague = !at.start.isCertain("meridiem") && !/\b0\d/.test(at.text);
+      // "at 3" is the afternoon, and "tonight at 8" the evening.
+      if (vague && h > 0 && (h < 7 || (h < 12 && /\b(tonight|evening)\b/i.test(raw)))) h += 12;
+      const min = at.start.get("minute") ?? 0;
+      out.time = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+      // A time alone means its next occurrence.
+      if (!on && !out.due) out.due = plus(h * 60 + min > now.getHours() * 60 + now.getMinutes() ? 0 : 1);
     }
+    if (on) {
+      const d = on.start.date();
+      out.due = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    for (const r of [...new Set([on, at])].filter((r) => r !== undefined).sort((x, y) => y.index - x.index))
+      text = text.slice(0, r.index) + " " + text.slice(r.index + r.text.length);
   }
 
   // Connectors left dangling once their date or class is gone: "essay due" → "essay".
@@ -136,6 +156,7 @@ export async function addParsed(text: string): Promise<Record<string, unknown>> 
     title: p.title,
     typed: true, // the Mac app also reads repeats ("every Monday") left in the title
     ...(p.due && { due: key(p.due) }),
+    ...(p.time && { time: p.time }),
     ...(p.priority && { priority: p.priority }),
     ...(p.area && { area: p.area }),
     ...(p.sub_project && { sub_project: p.sub_project }),

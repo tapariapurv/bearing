@@ -7,6 +7,8 @@ type Input = {
   text: string;
   /** Due date as YYYY-MM-DD, if you can tell it from what the user said. Overrides the date read from text. */
   due?: string;
+  /** Time it is due, as 24-hour HH:MM, if the user gave one. Overrides the time read from text. */
+  time?: string;
   /** 4 urgent, 3 high, 2 medium, 1 normal. Overrides the priority read from text. */
   priority?: number;
   /** Class or project name, exactly as get-today or find-tasks show it. Overrides the one read from text. */
@@ -19,7 +21,7 @@ export const confirmation: Tool.Confirmation<Input> = async (input) => ({
   message: "Add this task to Bearing?",
   info: [
     { name: "Task", value: input.text },
-    ...(input.due ? [{ name: "Due", value: input.due }] : []),
+    ...(input.due ? [{ name: "Due", value: [input.due, input.time].filter(Boolean).join(" ") }] : []),
     ...(input.area ? [{ name: "Class or project", value: input.area }] : []),
   ],
 });

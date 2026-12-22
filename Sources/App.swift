@@ -617,7 +617,9 @@ extension Snapshot {
     let ag = Agents.shared, focusing = Focus.shared.active
     let typed = ag.coachRun("add_task", ["title": "Zebra essay tomorrow", "typed": true])
     check(typed.contains("\"title\":\"Zebra essay\"") && typed.contains(Date().adding(days: 1).dayKey), "agents can add a typed task")
-    Store.shared.data.tasks.removeAll { $0.title == "Zebra essay" }
+    let timed = ag.coachRun("add_task", ["title": "Zebra call", "typed": true, "due": "2027-01-05", "time": "17:00"])
+    check(timed.contains("2027-01-05") && timed.contains("17:00"), "agents can add a task with a time")
+    Store.shared.data.tasks.removeAll { $0.title == "Zebra essay" || $0.title == "Zebra call" }
     check(!focusing && ag.coachRun("start_focus", ["title": "Zebra"]) == "Focusing on Zebra" && ag.coachRun("start_focus", [:]).contains("Already focusing")
           && ag.coachRun("stop_focus", [:]) == "Focus session ended" && !Focus.shared.active, "agents can start and stop focus")
     #endif

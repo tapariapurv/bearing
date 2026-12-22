@@ -174,10 +174,10 @@ import UIKit
         Tool(name: "add_task", scope: "write", about: "Add a task. It syncs to Todoist tagged with its class/project and sub-project.", props: [
             "title": s("Task title"), "area": s("Class or project name"), "sub_project": s("Sub-project inside the class"), "goal": s("Goal title"),
             "typed": ["type": "boolean", "description": "Read dates, repeats, priority and class names out of the title, as Bearing's own add field does"],
-            "due": s("YYYY-MM-DD"), "priority": ["type": "integer", "description": "1 normal to 4 urgent"], "notes": s("Details"),
+            "due": s("YYYY-MM-DD"), "time": s("HH:MM, 24-hour, when it is due at a time of day"), "priority": ["type": "integer", "description": "1 normal to 4 urgent"], "notes": s("Details"),
             "resources": ["type": "array", "items": ["type": "string"], "description": "Links, Google Drive links or file paths"]], required: ["title"]),
         Tool(name: "update_task", scope: "edit", about: "Change a task. Only the fields you pass change; pass an empty string to clear due or sub_project.", props: [
-            "id": s("Task id"), "title": s(""), "area": s("Class or project name"), "sub_project": s(""), "goal": s("Goal title"), "due": s("YYYY-MM-DD"),
+            "id": s("Task id"), "title": s(""), "area": s("Class or project name"), "sub_project": s(""), "goal": s("Goal title"), "due": s("YYYY-MM-DD; keeps the time of day unless you pass time"), "time": s("HH:MM, 24-hour; empty clears it"),
             "priority": ["type": "integer"], "notes": s(""), "add_resources": ["type": "array", "items": ["type": "string"]]], required: ["id"]),
         Tool(name: "complete_task", scope: "edit", about: "Mark a task done (or not done with done=false).", props: ["id": s("Task id"), "done": ["type": "boolean"]], required: ["id"]),
         Tool(name: "delete_task", scope: "delete", about: "Delete a task.", props: ["id": s("Task id")], required: ["id"]),
@@ -239,10 +239,27 @@ import UIKit
         func goal(_ n: String) throws -> Goal { guard let g = st.goals.first(where: { $0.title.caseInsensitiveCompare(n) == .orderedSame || $0.id.uuidString == n }) else { throw Fail(description: "No goal named \(n).") }; return g }
         func task() throws -> TaskItem { guard let t = st.data.tasks.first(where: { $0.id.uuidString == str("id") }) else { throw Fail(description: "No task with that id.") }; return t }
         func day(_ s: String?) throws -> Date? { guard let s, !s.isEmpty else { return nil }; let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; guard let d = f.date(from: s) else { throw Fail(description: "Use YYYY-MM-DD, got \(s)") }; return d }
+        /// The due day and optional time. A new day alone keeps the old time; an empty time clears it.
+        func when(_ old: Date? = nil) throws -> Date? {
+            guard let d = str("due") == nil ? old?.startOfDay : try day(str("due")) else { return nil }
+            let cal = Calendar.current
+            guard let t = str("time") else {
+                guard let old else { return d }
+                return cal.date(bySettingHour: cal.component(.hour, from: old), minute: cal.component(.minute, from: old), second: 0, of: d)
+            }
+            if t.isEmpty { return d }
+            let p = t.split(separator: ":").compactMap { Int($0) }
+            guard p.count == 2, 0..<24 ~= p[0], 0..<60 ~= p[1] else { throw Fail(description: "Use HH:MM for time, got \(t)") }
+            return cal.date(bySettingHour: p[0], minute: p[1], second: 0, of: d)
+        }
         func out(_ o: Any) -> String { String(decoding: Self.json(o), as: UTF8.self) }
         func row(_ t: TaskItem) -> [String: Any] {
             var r: [String: Any] = ["id": t.id.uuidString, "title": t.title, "done": t.done, "priority": t.priority]
-            if let d = t.due { r["due"] = d.dayKey }
+            if let d = t.due {
+                r["due"] = d.dayKey
+                let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                if d != d.startOfDay { r["time"] = String(format: "%02d:%02d", c.hour!, c.minute!) }
+            }
             if let x = st.data.areas?.first(where: { $0.id == t.areaID }) { r["area"] = x.name; r["kind"] = x.isClass ? "class" : "project" }
             if let s = t.sub { r["sub_project"] = s }
             if let g = st.goal(t.goalID) { r["goal"] = g.title }
@@ -340,7 +357,7 @@ import UIKit
             guard let title = str("title"), !title.isEmpty else { throw Fail(description: "title is required") }
             let ar = try str("area").map(area), sub = str("sub_project").flatMap { $0.isEmpty ? nil : $0 }
             if sub != nil, ar?.isClass != true { throw Fail(description: "sub_project needs a class in area") }
-            let g = try str("goal").map(goal)?.id, due = try day(str("due"))
+            let g = try str("goal").map(goal)?.id, due = try when()
             if a["typed"] as? Bool == true { st.addTyped(title, goal: g, area: ar?.id, sub: sub, due: due) } else { st.addTask(title, goal: g, area: ar?.id, sub: sub, due: due) }
             var t = st.data.tasks[0]
             if let p = a["priority"] as? Int { t.priority = min(4, max(1, p)) }
@@ -354,7 +371,7 @@ import UIKit
             if let v = str("area") { t.areaID = v.isEmpty ? nil : try area(v).id; if t.areaID == nil || st.data.areas?.first(where: { $0.id == t.areaID })?.isClass != true { t.sub = nil } }
             if let v = str("sub_project") { t.sub = v.isEmpty ? nil : v }
             if let v = str("goal") { t.goalID = v.isEmpty ? nil : try goal(v).id }
-            if let v = str("due") { t.due = try day(v) }
+            if str("due") != nil || str("time") != nil { t.due = try when(t.due) }
             if let p = a["priority"] as? Int { t.priority = min(4, max(1, p)) }
             if let n = str("notes") { t.notes = n }
             if let r = a["add_resources"] as? [String] { t.resources = (t.resources ?? []) + r }

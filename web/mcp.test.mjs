@@ -12,6 +12,19 @@ assert.deepEqual(t.due.map(x => x.title), ['Late', 'Today'])
 assert.equal(t.due[1].due, day)
 run(d, 'time_block', { id: '3', start: `${day}T15:00`, minutes: 30, offset: -330 })
 assert.equal(run(d, 'get_schedule', { offset: -330 }).at(-1).start, `${day} 15:00`)
+// Due times land on the user's day and clock, across daylight saving too
+for (const [tz, day, utc] of [['Asia/Kolkata', '2027-01-05', '2027-01-05T11:30:00Z'], ['America/New_York', '2027-01-05', '2027-01-05T22:00:00Z'], ['America/New_York', '2027-07-05', '2027-07-05T21:00:00Z']]) {
+  const a = run(d, 'add_task', { title: 'T', due: day, time: '17:00', tz }), t = d.tasks.find(x => x.id === a.id)
+  assert.deepEqual([a.due, a.time, t.due], [day, '17:00', utc])
+  assert.equal(run(d, 'update_task', { id: a.id, due: '2027-07-09', tz }).time, '17:00') // a new day keeps the time
+  assert.equal(run(d, 'update_task', { id: a.id, title: 'U', tz }).time, '17:00')
+  const c = run(d, 'update_task', { id: a.id, time: '', tz }); assert.deepEqual([c.due, c.time], ['2027-07-09', undefined])
+  assert.equal(run(d, 'update_task', { id: a.id, due: '', tz }).due, undefined)
+}
+const late = run(d, 'add_task', { title: 'Late one', due: '2027-01-05', time: '21:00', tz: 'America/New_York' })
+assert.ok(run(d, 'list_tasks', { due_before: '2027-01-05', tz: 'America/New_York' }).some(t => t.id === late.id && t.due === '2027-01-05'))
+assert.equal(run(d, 'add_task', { title: 'Plain', due: '2027-01-05' }).due, '2027-01-05')
+assert.throws(() => run(d, 'add_task', { title: 'Bad', due: '2027-01-05', time: '25:00', tz: 'UTC' }))
 console.log('ALL PASSED')
 // connect: a PKCE code round trip, and the token api/mcp.js accepts
 process.env.GOOGLE_SA = JSON.stringify({ private_key: 'test' })

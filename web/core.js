@@ -31,13 +31,13 @@ function link(d, t) {
 const cmd = (d, type, args, extra = {}) => d.todoistToken && d.outbox.push({ uuid: uuid(), type, args, ...extra })
 export const relabel = (d, a) => d.tasks.filter(t => t.areaID === a.id && t.todoistID).forEach(t => cmd(d, 'item_update', { id: t.todoistID, labels: labels(d, t) }))
 
-export function addTask(d, { title, goalID, areaID, sub, due, notes = '', priority = 1 }) {
+export function addTask(d, { title, goalID, areaID, sub, due, dueText, notes = '', priority = 1 }) {
   const t = { id: uuid(), title, notes, project: '', priority, done: false }
   if (goalID) t.goalID = goalID; if (areaID) t.areaID = areaID; if (sub) t.sub = sub; if (due) t.due = iso(due)
   link(d, t)
   if (d.todoistToken) {
     t.todoistID = uuid(); const a = { content: title }, l = labels(d, t)
-    if (l.length) a.labels = l; if (due) a.due = { date: dayKey(due) }
+    if (l.length) a.labels = l; if (due) a.due = { date: dueText || dayKey(due) }
     cmd(d, 'item_add', a, { tempID: t.todoistID, taskID: t.id })
   }
   d.tasks.push(t); return t
@@ -47,7 +47,7 @@ export function updateTask(d, t, ch) {
   if (ch.title != null && ch.title !== t.title) a.content = t.title = ch.title
   if (ch.notes != null && ch.notes !== t.notes) a.description = t.notes = ch.notes
   if (ch.priority != null && ch.priority !== t.priority) a.priority = t.priority = ch.priority
-  if (ch.due !== undefined) { if (ch.due) { t.due = iso(ch.due); a.due = { date: dayKey(ch.due) } } else { delete t.due; a.due = null } }
+  if (ch.due !== undefined) { if (ch.due) { t.due = iso(ch.due); a.due = { date: ch.dueText || dayKey(ch.due) } } else { delete t.due; a.due = null } }
   if (ch.goalID !== undefined) ch.goalID ? t.goalID = ch.goalID : delete t.goalID
   if (ch.areaID !== undefined) ch.areaID ? t.areaID = ch.areaID : delete t.areaID
   if (ch.sub !== undefined) ch.sub ? t.sub = ch.sub : delete t.sub
