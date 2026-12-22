@@ -1,8 +1,8 @@
 import { Action, ActionPanel, Form, Icon, popToRoot, useNavigation } from "@raycast/api";
 import { useCachedPromise, useForm } from "@raycast/utils";
 import { act, call, day, key, priorities, read, Task } from "./bearing";
+import { Overview } from "./parse";
 
-type Overview = { classes: { name: string; sub_projects?: string[] }[]; projects: { name: string }[] };
 type Values = { title: string; area: string; due: Date | null; priority: string; notes: string };
 
 /** Adds a task, or changes one when `task` is given. */
