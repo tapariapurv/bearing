@@ -13,7 +13,7 @@ import WidgetKit
         }
         let snap = WidgetSnap(name: st.data.prefs.profile?.name.split(separator: " ").first.map(String.init) ?? "", score: st.dayScore,
                    focused: sessions.reduce(0) { $0 + $1.seconds }, planned: st.blocks(on: now).reduce(0) { $0 + $1.end.timeIntervalSince($1.start) },
-                   due: due.count, tasks: due.prefix(3).map(\.title), blocks: Array(blocks))
+                   due: due.count, tasks: due.prefix(3).map(\.title), oneThing: st.oneThing?.title, oneDone: st.oneThing.map { $0.done == true || st.task($0.taskID)?.done == true }, blocks: Array(blocks))
         snap.save()
         #if os(iOS)
         WatchLink.shared.send(snap)

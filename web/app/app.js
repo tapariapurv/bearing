@@ -12,7 +12,8 @@ const dayName = d => new Date(d).toLocaleDateString([], { weekday: 'long', month
 const sameDay = (a, b) => C.dayKey(a) === C.dayKey(b)
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 const dur = s => { const m = Math.round(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m` }
-const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)) } catch { return null } }
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v))
+  if (k === 'focus') globalThis.BearingAndroid?.timer(v && !v.pausedAt ? String(v.start + v.minutes * 60000 + v.paused * 1000) : '0', v?.title || '') } catch { return null } }
 // The Mac app opens /#t=<web token>; the token lives in this browser only (a URL fragment never reaches a server).
 if (location.hash.startsWith('#t=')) { ls('token', location.hash.slice(3)); history.replaceState(null, '', location.pathname) }
 
@@ -61,6 +62,7 @@ Memory: when you learn something lasting about me (a preference, constraint, rou
 function context() {
   const d = data, now = new Date(), k = C.dayKey()
   let o = `Today is ${now.toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })}.\nCompass: ${d.compass || 'not set'}\n`
+  o += Object.keys(C.rituals(d)).length ? `One thing, weekly review and life check: ${JSON.stringify(C.rituals(d))}\n` : ''
   o += 'Goals:\n' + C.goals(d).map(g => `- ${g.title} (${g.weeklyHours || 0} h/week, ${(C.focused(d, g.id, addDays(now, -7)) / 3600).toFixed(1)} h focused this week)${g.why ? ': ' + g.why : ''}`).join('\n') + '\n'
   if (areas().length) o += 'Classes and projects: ' + areas().map(a => a.name + (a.subs?.length ? ` (${a.subs.join(', ')})` : '')).join('; ') + '\n'
   const open = d.tasks.filter(t => !t.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1).slice(0, 60)
@@ -133,6 +135,9 @@ function App() {
     <form class="row" style="margin-top:16px" onSubmit=${e => { e.preventDefault(); const k = e.target.k.value.trim(); if (/^bk_[A-Za-z0-9_-]+_[a-f0-9]{64}$/.test(k)) { ls('token', k); api('GET').catch(() => {}) } else toast('That key looks incomplete.') }}>
       <input name="k" placeholder="bk_…" autocomplete="off"/><button class="primary">Sign in</button></form></div></div>`
   if (!data || data.error) return html`<div class="login"><div><h1>${data?.error ? 'Can\'t open your data' : 'Loading…'}</h1><p class="sub">${data?.error || ''}</p>${data?.error && html`<button onClick=${signOut}>Sign out</button>`}</div></div>`
+  // Links from the Android app: shared text becomes a task (in the fragment, so it never reaches a server log), and shortcuts start the timer.
+  if (page.startsWith('add=')) { const t = decodeURIComponent(page.slice(4)).trim().slice(0, 500); setTimeout(() => { if (!location.hash.startsWith('#add=')) return; location.hash = 'Day'; if (t) { save(d => C.addTask(d, { title: t })); toast('Added to your tasks') } }) }
+  if (page === 'five') setTimeout(() => { const o = C.oneThing(data); ls('focus') ? location.hash = 'Focus' : startFocus({ minutes: 5, warm: true, title: o?.title || 'Focus', goalID: '' }) })
   const P = { Day, Week, Month, Focus, Projects, Goals, Coach, Journal, Insights, Settings }[page] || Day
   const k = C.dayKey(), due = data.tasks.filter(t => !t.done && t.due && C.dayKey(t.due) <= k).length
   return html`<div class="top"><div class="logo"><img src="../icon.png" alt=""/>Bearing</div>
@@ -220,13 +225,49 @@ function DayPanel({ day, onPlan }) {
   const planned = data.blocks.filter(b => sameDay(b.start, day)).reduce((a, b) => a + (new Date(b.end) - new Date(b.start)) / 1000, 0)
   const due = data.tasks.filter(t => !t.done && t.due && C.dayKey(t.due) <= k), pct = planned ? Math.min(100, Math.round(focused / planned * 100)) : 0
   const j = data.journal.find(x => x.id === k), steps = [['Plan', planned > 0, onPlan], ['Focus', focused > 0, () => location.hash = 'Focus'], ['Reflect', !!j?.text, () => location.hash = 'Journal']]
-  return html`<div class="panel"><div class="big">${pct}%</div><div class="bar"><i style=${`width:${pct}%`}/></div>
+  const [sheet, setSheet] = useState(null), review = C.latest(data.weekReviews), life = C.latest(data.lifeChecks)
+  return html`<div class="panel first">${sheet === 'review' && html`<${ReviewModal} close=${() => setSheet(null)}/>`}${sheet === 'life' && html`<${LifeModal} close=${() => setSheet(null)}/>`}
+    ${k === C.dayKey() && html`<${OneThing}/>`}<div class="big">${pct}%</div><div class="bar"><i style=${`width:${pct}%`}/></div>
     <p class="sub small">${dur(focused)} focused / ${dur(planned)} planned · ${due.length} due</p>
     <div class="pills">${steps.map(([l, on, f]) => html`<button class="pill" onClick=${f}><span class=${'dot' + (on ? ' on' : '')}>${on ? '✓' : ''}</span>${l}</button>`)}</div>
+    <div class="pills">${[['Weekly review', review?.id > C.dayKey(addDays(new Date(), -7)), 'review'], ['Life check', life?.id > C.dayKey(addDays(new Date(), -30)), 'life']].map(([l, on, s]) => html`<button class="pill" onClick=${() => setSheet(s)}><span class=${'dot' + (on ? ' on' : '')}>${on ? '✓' : ''}</span>${l}</button>`)}</div>
     ${due.length > 0 && html`<div class="sect"><h3>Due</h3>${due.map(t => html`<div class="row small" style="padding:4px 0"><button class="check" style=${`--c:${tint(t.goalID, t.id)}`} onClick=${() => save(d => C.setDone(d, C.task(d, t.id)))}/>${t.title}</div>`)}</div>`}
     <div class="sect"><h3>Sessions</h3>${data.sessions.filter(s => sameDay(s.start, day)).map(s => html`<div class="row" style="padding:4px 0"><span class="sw" style=${`--c:${tint(s.goalID, s.taskID)};width:8px;height:8px`}/><div class="grow">${s.title || 'Focus'}<div class="small mute">${clock(s.start)} · ${dur(s.seconds)}</div></div><b>${C.quality(s)}%</b></div>`)}
       ${!data.sessions.some(s => sameDay(s.start, day)) && html`<p class="sub small">No focus sessions yet.</p>`}</div>
     <div class="sect"><h3>Notes</h3><textarea key=${k} placeholder="How did the day go?" onChange=${e => save(d => C.writeJournal(d, k, e.target.value, true))}>${j?.text || ''}</textarea></div></div>`
+}
+// ---- One thing, weekly review, life check ----
+const startFocus = f => { ls('focus', { start: Date.now(), minutes: 25, paused: 0, pausedAt: null, distractions: 0, ...f }); location.hash = 'Focus' }
+function OneThing() {
+  const [v, setV] = useState(''), o = C.oneThing(data), t = o && data.tasks.find(t => t.id === o.taskID), done = o?.done || t?.done, b = o && data.blocks.find(b => b.id === o.blockID)
+  const set = e => { e.preventDefault(); if (v.trim()) { save(d => C.setOneThing(d, v)); setV('') } }
+  if (!o) return html`<form class="card one" onSubmit=${set}><b>What one thing would make today count?</b><div class="row" style="margin-top:8px"><input list="open-tasks" placeholder="Pick or type it" aria-label="Today's one thing" value=${v} onInput=${e => setV(e.target.value)}/>
+    <datalist id="open-tasks">${data.tasks.filter(t => !t.done).slice(0, 40).map(t => html`<option value=${t.title}/>`)}</datalist><button class="primary">Set</button></div></form>`
+  return html`<div class="card one"><span class="small mute">Today's one thing${b ? ` · ${clock(b.start)}` : ''}</span><div class="row" style="margin:6px 0 10px"><button class=${'check' + (done ? ' on' : '')} aria-label=${done ? 'Mark not done' : 'Mark done'} style="--c:var(--brand)" onClick=${() => save(d => C.finishOneThing(d, !done))}>${done ? '✓' : ''}</button><b class="grow" style=${done ? 'text-decoration:line-through' : ''}>${o.title}</b></div>
+    <div class="row">${!done && !ls('focus') && html`<button onClick=${() => startFocus({ minutes: 5, warm: true, title: o.title, goalID: t?.goalID || '' })}>Start with 5 minutes</button>`}<button class="ghost" onClick=${() => { setV(o.title); save(d => { delete d.oneThing }) }}>Change</button></div></div>`
+}
+function ReviewModal({ close }) {
+  const old = C.latest(data.weekReviews), now = old?.id === C.dayKey() ? old : null, since = addDays(new Date(), -7)
+  const [step, setStep] = useState(0), [wins, setWins] = useState([...(now?.wins || ['']), '']), [imp, setImp] = useState([...(now?.improve || []), '']), [top, setTop] = useState([0, 1, 2].map(i => now?.top[i] || '')), [hold, setHold] = useState(true)
+  const lines = (label, l, set, hint) => html`<div class="field" style="margin-top:14px"><span>${label}</span><div>${l.map((x, i) => html`<input style="margin-bottom:6px" placeholder=${hint} aria-label=${`${label} ${i + 1}`} value=${x} onInput=${e => set(l.map((y, j) => j === i ? e.target.value : y))}/>`)}<button class="ghost" onClick=${() => set([...l, ''])}>Add another</button></div></div>`
+  const done = data.tasks.filter(t => t.done && t.doneAt && new Date(t.doneAt) > since)
+  const next = () => step < 2 ? setStep(step + 1) : (save(d => C.saveReview(d, { wins, improve: imp, top }, { hold })), toast('Review saved'), close())
+  return html`<div class="modal" onClick=${e => e.target === e.currentTarget && close()}><div role="dialog" aria-label="Weekly review"><h1 style="font-size:24px">${['How did your week go?', 'Are your goals on track?', 'Pick your top three'][step]}</h1>
+    <p class="sub small">${[`${dur(data.sessions.filter(s => new Date(s.start) > since).reduce((a, s) => a + s.seconds, 0))} focused, ${done.length} tasks done. Aim for two wins for every thing to improve.`, 'Be honest. You can change this any time.', 'The three things that matter most in the next week.'][step]}</p>
+    ${step === 0 && html`${lines('Wins', wins, setWins, 'Something that went well')}${lines('To improve', imp, setImp, 'Something to do differently')}`}
+    ${step === 1 && (C.goals(data).length ? C.goals(data).map(g => html`<div class="row" style="padding:8px 0"><b class="grow">${g.title}</b><select style="width:140px" aria-label=${g.title} value=${g.status || 'none'} onChange=${e => save(d => { d.goals.find(x => x.id === g.id).status = e.target.value })}>${[['none', 'Not reviewed'], ['onTrack', 'On track'], ['adjust', 'Adjust'], ['offTrack', 'Off track']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>`) : html`<p class="sub">No goals yet. Add some on the Goals page.</p>`)}
+    ${step === 2 && html`${top.map((x, i) => html`<input style="margin-top:8px" placeholder=${`Priority ${i + 1}`} aria-label=${`Priority ${i + 1}`} value=${x} onInput=${e => setTop(top.map((y, j) => j === i ? e.target.value : y))}/>`)}<label class="row" style="margin-top:12px"><input type="checkbox" style="width:auto" checked=${hold} onChange=${e => setHold(e.target.checked)}/>Hold time for each on my calendar</label>`}
+    <div class="row" style="margin-top:18px"><button onClick=${() => step ? setStep(step - 1) : close()}>${step ? 'Back' : 'Cancel'}</button><span class="grow"/><button class="primary" onClick=${next}>${step < 2 ? 'Continue' : 'Save review'}</button></div></div></div>`
+}
+function LifeModal({ close }) {
+  const [s, setS] = useState(() => Object.fromEntries(C.LIFE.map(a => [a, C.latest(data.lifeChecks)?.scores[a] ?? 5]))), before = C.latest((data.lifeChecks || []).filter(c => c.id < C.dayKey()))?.scores
+  const pt = (i, v) => { const a = i / C.LIFE.length * 2 * Math.PI - Math.PI / 2; return `${(110 + Math.cos(a) * 80 * v).toFixed(1)},${(105 + Math.sin(a) * 80 * v).toFixed(1)}` }, shape = f => C.LIFE.map((a, i) => pt(i, f(a))).join(' ')
+  return html`<div class="modal" onClick=${e => e.target === e.currentTarget && close()}><div role="dialog" aria-label="Life check"><h1 style="font-size:24px">Life check</h1><p class="sub small">How satisfied are you with each area, from 0 to 10? The lowest ones are worth a little attention next.</p>
+    <svg viewBox="0 0 220 210" style="display:block;width:min(320px,100%);margin:0 auto" aria-hidden="true">${[.25, .5, .75, 1].map(v => html`<polygon points=${shape(() => v)} fill="none" stroke="var(--line)"/>`)}${before && html`<polygon points=${shape(a => (before[a] || 0) / 10)} fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/>`}
+      <polygon points=${shape(a => s[a] / 10)} fill="color-mix(in srgb, var(--brand) 25%, transparent)" stroke="var(--brand)" stroke-width="2"/>${C.LIFE.map((a, i) => { const [x, y] = pt(i, 1.16).split(','); return html`<text x=${x} y=${+y + 3} font-size="8.5" text-anchor="middle" fill="currentColor">${a}</text>` })}</svg>
+    ${C.LIFE.map(a => html`<label class="row" style="padding:3px 0"><span style="width:76px">${a}</span><input type="range" min="0" max="10" class="grow" style="padding:0;accent-color:var(--brand)" value=${s[a]} onInput=${e => setS({ ...s, [a]: +e.target.value })}/><b style="width:22px;text-align:right">${s[a]}</b></label>`)}
+    <p class="sub small">${C.lowest(s).length ? `Needs attention: ${C.lowest(s).join(', ')}` : ''}</p>
+    <div class="row" style="margin-top:12px"><button onClick=${close}>Cancel</button><span class="grow"/><button class="primary" onClick=${() => { save(d => C.saveLife(d, s)); toast('Life check saved'); close() }}>Save</button></div></div></div>`
 }
 function PlanModal({ close }) {
   const [st, setSt] = useState({ busy: true })
@@ -325,13 +366,14 @@ function Focus() {
   if (!f) return html`<div class="page" style="max-width:640px"><div class="card" style="text-align:center;padding:36px">
     <div class="row"><input placeholder="What are you focusing on?" value=${title} onInput=${e => setTitle(e.target.value)}/><button disabled=${busy} onClick=${suggest}>${busy ? 'Thinking…' : 'Suggest'}</button></div>
     <div class="row" style="margin-top:10px"><select value=${goal} onChange=${e => setGoal(e.target.value)}><option value="">No goal</option>${C.goals(data).map(g => html`<option value=${g.id}>${g.title}</option>`)}</select>
-      <select style="width:140px" value=${min} onChange=${e => setMin(+e.target.value)}>${[15, 25, 45, 60, 90].map(m => html`<option value=${m}>${m} minutes</option>`)}</select></div>
+      <select style="width:140px" value=${min} onChange=${e => setMin(+e.target.value)}>${[5, 15, 25, 45, 60, 90].map(m => html`<option value=${m}>${m} minutes</option>`)}</select></div>
     ${ring(0, `${String(min).padStart(2, '0')}:00`)}
-    <button class="primary" style="padding:12px 32px;font-size:16px" onClick=${() => { globalThis.Notification?.permission === 'default' && Notification.requestPermission(); set({ start: Date.now(), minutes: min, goalID: goal, title: title || C.goalTitle(data, goal) || 'Focus', paused: 0, pausedAt: null, distractions: 0 }) }}>Start focus</button></div></div>`
+    <button class="primary" style="padding:12px 32px;font-size:16px" onClick=${() => { globalThis.Notification?.permission === 'default' && Notification.requestPermission(); set({ start: Date.now(), minutes: min, warm: min === 5, goalID: goal, title: title || C.goalTitle(data, goal) || 'Focus', paused: 0, pausedAt: null, distractions: 0 }) }}>Start focus</button></div></div>`
   const now = f.pausedAt || Date.now(), el = (now - f.start) / 1000 - f.paused, left = Math.max(0, f.minutes * 60 - el)
-  const stop = () => { if (el > 60) save(d => d.sessions.push({ id: C.uuid(), title: f.title, ...(f.goalID && { goalID: f.goalID }), start: C.iso(f.start), seconds: Math.round(Math.min(el, f.minutes * 60)), pausedSeconds: Math.round(f.paused), distractions: f.distractions })); set(null) }
+  const stop = () => { if (el > 60) save(d => d.sessions.push({ id: C.uuid(), title: f.title, ...(f.goalID && { goalID: f.goalID }), start: C.iso(f.start), seconds: Math.round(f.warm ? el : Math.min(el, f.minutes * 60)), pausedSeconds: Math.round(f.paused), distractions: f.distractions })); set(null) }
   return html`<div class="page" style="max-width:640px"><div class="card" style="text-align:center;padding:36px"><h1>${f.title}</h1>
-    ${ring(1 - left / (f.minutes * 60), `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`)}
+    ${ring(1 - left / (f.minutes * 60), (s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`)(f.warm && !left ? el : left))}
+    ${f.warm && html`<p class="sub small">${left ? 'Just five minutes. That\'s all.' : 'You\'ve started. Keep going, or stop here.'}</p>`}
     <div class="row" style="justify-content:center">${f.pausedAt ? html`<button onClick=${() => set({ ...f, paused: f.paused + (Date.now() - f.pausedAt) / 1000, pausedAt: null })}>Resume</button>` : html`<button onClick=${() => set({ ...f, pausedAt: Date.now() })}>Pause</button>`}
     <button onClick=${() => set({ ...f, distractions: f.distractions + 1 })}>Distracted · ${f.distractions}</button><button class="primary" onClick=${stop}>${left ? 'End' : 'Save'} session</button></div></div></div>`
 }

@@ -94,6 +94,7 @@ Each tool belongs to a permission. Tools whose permission is **Off** are hidden 
 | Read | `get_schedule` | Time blocks, day by day, for up to 14 days. |
 | Read | `get_journal` | Journal entries between two dates. |
 | Read | `get_today` | One call for today: the focus session running now, the schedule, and tasks due today or overdue. |
+| Read | `get_rituals` | Today's one thing, the last weekly review and the last life check. |
 | Read | `get_focus_stats` | Focus hours, sessions, quality and distractions per goal. |
 | Read | `search` | Search tasks, goals, classes, projects and the journal. |
 | Write | `add_task` | Add a task. It syncs to Todoist. |
@@ -101,6 +102,9 @@ Each tool belongs to a permission. Tools whose permission is **Off** are hidden 
 | Write | `add_sub_project` | Create a sub-project inside a class. |
 | Write | `time_block` | Block time for a task. |
 | Write | `start_focus` | Start a focus session. Local server only. |
+| Write | `set_one_thing` | Choose today's one thing. Adds it to tasks and holds time for it. |
+| Write | `save_week_review` | Save wins, improvements and a top three, and hold time for the top three. |
+| Write | `save_life_check` | Save scores from 0 to 10 for areas of life. |
 | Write | `stop_focus` | End the focus session. Local server only. |
 | Write | `write_journal` | Add to or replace a day's journal entry. |
 | Edit | `update_task` | Change a task's fields. |

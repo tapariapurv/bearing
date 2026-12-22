@@ -187,7 +187,11 @@ import UIKit
         Tool(name: "delete_area", scope: "delete", about: "Remove a class or project. Its tasks stay, unsorted.", props: ["name": s("Class or project name")], required: ["name"]),
         Tool(name: "time_block", scope: "write", about: "Block time on the calendar for a task.", props: [
             "id": s("Task id"), "start": s("YYYY-MM-DDTHH:MM; default the next free slot"), "minutes": ["type": "integer"]], required: ["id"]),
-        Tool(name: "start_focus", scope: "write", about: "Start a focus session on this device, on a task or a free title.", props: ["id": s("Task id"), "title": s("What to focus on")], required: []),
+        Tool(name: "get_rituals", scope: "read", about: "Today's one thing, the last weekly review and the last life check (satisfaction per life area, 0 to 10).", props: [:], required: []),
+        Tool(name: "set_one_thing", scope: "write", about: "Set the one most important thing for today. Adds the task if it's new and holds time for it.", props: ["title": s("The one thing")], required: ["title"]),
+        Tool(name: "save_week_review", scope: "write", about: "Save this week's review and hold time for the top priorities, one a day from tomorrow.", props: ["wins": ["type": "array", "items": ["type": "string"]], "improve": ["type": "array", "items": ["type": "string"]], "top": ["type": "array", "items": ["type": "string"], "description": "Up to three priorities"]], required: ["wins", "top"]),
+        Tool(name: "save_life_check", scope: "write", about: "Save satisfaction scores for life areas: \(LifeCheck.areas.joined(separator: ", ")).", props: ["scores": ["type": "object", "description": "Area name to a score from 0 to 10"]], required: ["scores"]),
+        Tool(name: "start_focus", scope: "write", about: "Start a focus session on this device, on a task or a free title.", props: ["minutes": ["type": "integer", "description": "Length; default is the user's usual timer. 5 is a five-minute start that keeps counting"], "id": s("Task id"), "title": s("What to focus on")], required: []),
         Tool(name: "stop_focus", scope: "write", about: "End the focus session on this device (after the wait, if strict blocking is on).", props: [:], required: []),
     ]
 
@@ -398,10 +402,26 @@ import UIKit
             if let s = str("start"), !s.isEmpty { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; guard let d = f.date(from: s) else { throw Fail(description: "Use YYYY-MM-DDTHH:MM") }; start = d }
             st.block(task: t, at: start, minutes: m)
             return "Block \(st.data.blocks.last!.id.uuidString): blocked \(m) min for \(t.title) at \(start.formatted(.dateTime.weekday().hour().minute()))"
+        case "get_rituals":
+            var r: [String: Any] = [:]
+            if let x = st.oneThing { r["one_thing"] = ["title": x.title, "done": x.done == true || st.task(x.taskID)?.done == true] }
+            if let x = st.lastReview { r["week_review"] = ["date": x.id, "wins": x.wins, "improve": x.improve, "top": x.top] }
+            if let x = st.lastLifeCheck { r["life_check"] = ["date": x.id, "scores": x.scores, "lowest": x.lowest] }
+            return out(r)
+        case "set_one_thing":
+            guard let x = st.setOneThing(str("title") ?? "") else { throw Fail(description: "title is required") }
+            let b = st.data.blocks.first { $0.id == x.blockID }
+            return "Today's one thing is \(x.title)" + (b.map { ", at \($0.start.clock)" } ?? "")
+        case "save_week_review":
+            st.saveReview(wins: a["wins"] as? [String] ?? [], improve: a["improve"] as? [String] ?? [], top: a["top"] as? [String] ?? [], schedule: true); return "Weekly review saved"
+        case "save_life_check":
+            let v = (a["scores"] as? [String: Any] ?? [:]).compactMapValues { $0 as? Int }
+            guard v.keys.contains(where: LifeCheck.areas.contains) else { throw Fail(description: "Use areas: \(LifeCheck.areas.joined(separator: ", "))") }
+            st.saveLifeCheck(v); return "Life check saved"
         case "start_focus":
-            let f = Focus.shared
+            let f = Focus.shared, m = a["minutes"] as? Int
             guard !f.active else { throw Fail(description: "Already focusing\(f.title.isEmpty ? "" : " on \(f.title)")") }
-            if str("id") != nil { let t = try task(); f.begin(title: t.title, goal: t.goalID, task: t.id) } else { f.begin(title: str("title") ?? "") }
+            if str("id") != nil { let t = try task(); f.begin(title: t.title, goal: t.goalID, task: t.id, minutes: m, warmUp: m == 5) } else { f.begin(title: str("title") ?? "", minutes: m, warmUp: m == 5) }
             return "Focusing\(f.title.isEmpty ? "" : " on \(f.title)")"
         case "stop_focus":
             let f = Focus.shared

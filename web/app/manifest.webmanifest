@@ -6,5 +6,32 @@
   "display": "standalone",
   "background_color": "#F6F8F7",
   "theme_color": "#2E9E74",
-  "icons": [{ "src": "/icon.png", "sizes": "512x512", "type": "image/png" }]
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Plan your week, focus, and get an honest coach.",
+  "shortcuts": [
+    {
+      "name": "Just 5 minutes",
+      "url": "/app/#five"
+    },
+    {
+      "name": "Focus",
+      "url": "/app/#Focus"
+    },
+    {
+      "name": "Coach",
+      "url": "/app/#Coach"
+    }
+  ]
 }

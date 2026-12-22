@@ -3,200 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bearing: plan your week, focus, and get an honest coach</title>
-<meta name="description" content="Bearing is a free Mac planner. Plan your week around your goals, focus without distractions, and get an AI coach that tells you where your time really goes.">
-<meta property="og:title" content="Bearing: a free planner and focus coach for Mac">
-<meta property="og:description" content="Calendar, tasks, focus sessions, goals, and an AI coach in one calm app. Free.">
+<title>Bearing: a free planner and focus coach for every device</title>
+<meta name="description" content="Pick the one thing that matters, hold time for it, and get started. Bearing is a free planner, focus timer and coach for Mac, Windows, Android, iPhone, Apple Watch and the web.">
+<meta property="og:title" content="Bearing: know where your day is going">
+<meta property="og:description" content="A free planner, focus timer and coach for Mac, Windows, Android, iPhone, Apple Watch and the web.">
 <meta property="og:image" content="https://bearing-planner.vercel.app/shots/Today.jpg">
-<meta name="theme-color" content="#F6F8F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0F0E" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#F3F6F1">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
 <style>
-:root { --bg:#F6F8F7; --card:#fff; --ink:#141716; --mute:#5F6763; --line:#E3E8E5; --brand:#2E9E74; --soft:#E3F2EC; --deep:#1F7A58;
-  --ease:cubic-bezier(.23,1,.32,1); color-scheme:light dark }
-@media (prefers-color-scheme: dark) { :root { --bg:#0C0F0E; --card:#151918; --ink:#F2F4F3; --mute:#9BA39F; --line:#232927; --soft:#15291F; --deep:#7FD3AF } }
-* { box-sizing:border-box } html { scroll-behavior:smooth } body { margin:0 }
-body { font:17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased }
-a { color:inherit } img { display:block; max-width:100% }
-.wrap { max-width:1140px; margin:0 auto; padding:0 24px }
-nav { position:sticky; top:0; z-index:5; backdrop-filter:saturate(1.6) blur(18px); -webkit-backdrop-filter:saturate(1.6) blur(18px); background:color-mix(in srgb, var(--bg) 78%, transparent); border-bottom:1px solid transparent; transition:border-color .2s }
-nav.scrolled { border-color:var(--line) }
-nav .wrap { display:flex; align-items:center; gap:28px; height:64px }
-.logo { display:flex; align-items:center; gap:10px; font-weight:700; text-decoration:none; letter-spacing:-.01em } .logo img { width:30px; height:30px; border-radius:8px }
-nav .links { display:flex; gap:24px; margin-left:auto; font-size:15px; color:var(--mute) } nav .links a { text-decoration:none } nav .links a:hover { color:var(--ink) }
-.btn { display:inline-flex; align-items:center; gap:10px; background:var(--brand); color:#fff; text-decoration:none; font-weight:600; border-radius:999px; padding:14px 26px; transition:background .15s, transform .1s var(--ease) }
-.btn:hover { background:var(--deep) } .btn:active { transform:scale(.97) } .btn.sm { padding:9px 18px; font-size:15px }
-@media (prefers-color-scheme: dark) { .btn:hover { background:#25875F } }
-.btn svg { width:18px; height:18px }
-.hero { text-align:center; padding:96px 0 40px }
-.pill { display:inline-block; background:var(--soft); color:var(--deep); font-size:14px; font-weight:600; padding:6px 14px; border-radius:999px; margin-bottom:22px }
-h1 { font-size:clamp(40px, 6.4vw, 72px); line-height:1.04; letter-spacing:-.035em; margin:0 auto 20px; max-width:860px }
-.lead { font-size:clamp(18px, 2.1vw, 21px); color:var(--mute); max-width:640px; margin:0 auto 34px }
-.fine { font-size:14px; color:var(--mute); margin-top:16px }
-.shot { border-radius:14px; overflow:hidden; box-shadow:0 1px 0 var(--line), 0 24px 70px -20px rgba(20,40,30,.28), 0 0 0 1px var(--line); background:var(--card) }
-.hero .shot { margin:56px auto 0; max-width:1100px }
-.hero picture img { width:100% }
-.strip { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 34px; padding:56px 0 8px; color:var(--mute); font-size:15px }
-.strip b { color:var(--ink); font-weight:600 }
-section { padding:110px 0 0 }
-.eyebrow { color:var(--brand); font-weight:600; font-size:15px; margin-bottom:10px }
-h2 { font-size:clamp(30px, 4vw, 44px); line-height:1.1; letter-spacing:-.025em; margin:0 0 16px }
-.feat { display:grid; grid-template-columns:1fr 1.5fr; gap:64px; align-items:center }
-.feat.flip { grid-template-columns:1.5fr 1fr } .feat.flip .txt { order:2 }
-.feat p, .center p { color:var(--mute); margin:0 0 14px }
-.feat ul { list-style:none; padding:0; margin:20px 0 0; display:grid; gap:10px }
-.feat li { padding-left:28px; position:relative } .feat li::before { content:""; position:absolute; left:0; top:7px; width:16px; height:16px; border-radius:50%; background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%232E9E74' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") }
-.center { text-align:center; max-width:720px; margin:0 auto 48px }
-.grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px }
-.card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px }
-.card h3 { margin:0 0 6px; font-size:18px; letter-spacing:-.01em } .card p { margin:0; color:var(--mute); font-size:15.5px }
-.card .ico { font-size:24px; margin-bottom:12px }
-.pair { display:grid; grid-template-columns:1fr 1fr; gap:20px }
-.mcp { background:#0F1412; color:#E6ECE9; border-radius:22px; padding:56px; display:grid; grid-template-columns:1fr 1.1fr; gap:48px; align-items:center }
-.mcp .eyebrow { color:#7FD3AF } .mcp p { color:#A7B2AD }
-.chat { display:grid; gap:12px; font-size:15.5px }
-.chat div { padding:12px 16px; border-radius:16px; max-width:88% } .chat .u { background:#2E9E74; color:#fff; justify-self:end; border-bottom-right-radius:6px } .chat .a { background:#1C2421; border-bottom-left-radius:6px }
-code { font:13.5px/1.6 ui-monospace, "SF Mono", Menlo, monospace; display:block; background:#1C2421; border-radius:12px; padding:14px 16px; margin-top:18px; overflow-x:auto; white-space:pre; color:#CFE9DD }
-.menu { display:flex; justify-content:center } .menu img { max-width:340px; border-radius:14px; box-shadow:0 24px 60px -20px rgba(0,0,0,.35) }
-.free { background:var(--soft); border-radius:22px; padding:64px; text-align:center }
-.free h2 { margin-bottom:10px } .free p { color:var(--mute); max-width:560px; margin:0 auto 30px }
-.faq { max-width:760px; margin:0 auto }
-details { border-bottom:1px solid var(--line); padding:20px 0 } summary { cursor:pointer; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:16px }
-summary::after { content:"+"; color:var(--mute); font-weight:400; transition:transform .2s var(--ease) } details[open] summary::after { transform:rotate(45deg) }
-details p { color:var(--mute); margin:12px 0 0 }
-footer { padding:110px 0 48px; text-align:center; color:var(--mute); font-size:14px }
-footer .btn { margin:22px 0 40px }
-.reveal { opacity:0; transform:translateY(18px); transition:opacity .7s var(--ease), transform .7s var(--ease) } .reveal.in { opacity:1; transform:none }
-@media (max-width:860px) {
-  nav .links { display:none } nav .btn { margin-left:auto }
-  .hero { padding-top:64px } section { padding-top:80px }
-  .feat, .feat.flip, .mcp, .pair { grid-template-columns:1fr; gap:32px } .feat.flip .txt { order:0 }
-  .grid { grid-template-columns:1fr } .mcp, .free { padding:32px 22px }
-}
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } .reveal { opacity:1; transform:none; transition:none } }
+:root { --bg:#F3F6F1; --card:#fff; --ink:#15211C; --mute:#56645D; --line:#D9E1DA; --brand:#1F7A58; --lit:#2E9E74; --soft:#DDEEE5; --north:#E5484D; --night:#10231B;
+  --out:cubic-bezier(.23,1,.32,1); --io:cubic-bezier(.77,0,.175,1); color-scheme:light }
+* { box-sizing:border-box } html { scroll-behavior:smooth; scroll-padding-top:84px } body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 Figtree, system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:clip }
+a { color:inherit } img { display:block; max-width:100%; height:auto } button, input { font:inherit; color:inherit } :focus-visible { outline:3px solid var(--lit); outline-offset:3px; border-radius:8px }
+h1, h2 { font-family:"Source Serif 4", Georgia, serif; font-weight:700; letter-spacing:-.025em; line-height:1.05; margin:0; text-wrap:balance } h2 { font-size:clamp(32px, 4.6vw, 54px) } h3 { font-size:20px; margin:0 0 6px; letter-spacing:-.01em } p { margin:0; text-wrap:pretty }
+.wrap { max-width:1180px; margin:0 auto; padding:0 24px } section { padding:clamp(80px, 11vw, 150px) 0 0 } .mute { color:var(--mute) } .intro { max-width:620px; margin-bottom:44px } .intro p { margin-top:16px; color:var(--mute); font-size:19px }
+nav { position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px) }
+nav .wrap { display:flex; align-items:center; gap:26px; height:68px } .logo { display:flex; align-items:center; gap:10px; font-weight:700; text-decoration:none; font-size:18px } .logo img { width:30px; border-radius:8px }
+nav .links { margin-left:auto; display:flex; gap:24px; font-size:15.5px } nav .links a { text-decoration:none; color:var(--mute) } nav .links a:hover { color:var(--ink) }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 24px; border-radius:99px; border:0; background:var(--brand); color:#fff; font-weight:600; text-decoration:none; cursor:pointer; transition:transform .12s var(--out), background .15s } .btn:active { transform:scale(.97) } .btn.alt { background:var(--soft); color:var(--brand) } .btn.sm { min-height:42px; padding:0 18px; font-size:15px }
+@media (hover:hover) { .btn:hover { background:#17634A } .btn.alt:hover { background:#CDE5D8 } }
+/* hero */
+.hero { padding:clamp(48px, 7vw, 88px) 0 0 } .hero h1 { font-size:clamp(46px, 8.2vw, 104px); max-width:11ch } .hero .row { display:grid; grid-template-columns:1.25fr 1fr; gap:48px; align-items:end } .hero .lead { font-size:20px; color:var(--mute) } .cta { display:flex; flex-wrap:wrap; gap:12px; margin:26px 0 12px } .fine { font-size:14.5px; color:var(--mute) }
+/* live demo */
+.demo { margin-top:56px; background:var(--card); border-radius:26px; box-shadow:0 40px 90px -40px rgba(16,50,35,.4), 0 0 0 1px var(--line); overflow:hidden } .demo form { display:flex; gap:10px; padding:16px; border-bottom:1px solid var(--line) } .demo input[type=text] { flex:1; min-width:0; border:0; background:var(--bg); border-radius:14px; padding:14px 18px; font-size:18px }
+.chips { display:flex; gap:8px; flex-wrap:wrap; padding:0 16px; min-height:0 } .chips:not(:empty) { padding:12px 16px 0 } .chip { background:var(--soft); color:var(--brand); border-radius:99px; padding:3px 12px; font-size:14px; font-weight:600 }
+.board { display:grid; grid-template-columns:1fr 1.5fr 230px; min-height:430px } .board > div { padding:20px } .board > div + div { border-left:1px solid var(--line) } .board h3 { font-size:15px; color:var(--mute); font-weight:600; margin-bottom:12px }
+.task { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--bg); border:0; border-left:4px solid var(--c); border-radius:10px; padding:11px 14px; margin-bottom:8px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none } .task.drag { position:fixed; z-index:50; pointer-events:none; cursor:grabbing; box-shadow:0 18px 40px -12px rgba(16,50,35,.45); rotate:-1.5deg }
+.day { position:relative; height:390px } .hr { position:absolute; left:0; right:0; border-top:1px solid var(--line); font-size:12.5px; color:var(--mute); font-variant-numeric:tabular-nums; line-height:1; padding-top:4px; height:43px } .blk { position:absolute; left:52px; right:0; border-radius:10px; padding:6px 12px; background:color-mix(in srgb, var(--c) 17%, #fff); border-left:4px solid var(--c); font-weight:600; font-size:15px; overflow:hidden; line-height:1.25 } .blk small { display:block; font-weight:500; color:var(--mute) } .blk.new { animation:drop .32s var(--out) } @keyframes drop { from { opacity:0; transform:scale(.95) } } .ghost { position:absolute; left:52px; right:0; height:41px; border-radius:10px; border:2px dashed var(--lit); pointer-events:none }
+.dial { text-align:center } .dial svg { width:100%; max-width:190px } .needle { transform-origin:100px 100px; transition:transform .7s var(--io) } .dial output { display:block; font-family:"Source Serif 4", serif; font-weight:700; font-size:26px; margin-top:6px } .dial p { font-size:14.5px; color:var(--mute) }
+/* a day */
+.story { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); gap:64px } .stage { position:sticky; top:110px; height:calc(100vh - 150px); max-height:640px; display:grid; align-items:center } .stage img { grid-area:1/1; width:100%; opacity:0; transform:translateY(18px) scale(.985); transition:opacity .4s ease, transform .5s var(--out); filter:drop-shadow(0 30px 45px rgba(16,50,35,.22)) } .stage img.on { opacity:1; transform:none } .stage img.tall { width:min(74%, 500px); justify-self:center; border-radius:18px }
+.step { min-height:74vh; display:flex; flex-direction:column; justify-content:center; opacity:.32; transition:opacity .3s } .step.on { opacity:1 } .step time { font-weight:600; color:var(--brand); font-variant-numeric:tabular-nums } .step h3 { font:700 clamp(26px, 3vw, 36px)/1.12 "Source Serif 4", serif; letter-spacing:-.02em; margin:6px 0 12px } .step p { color:var(--mute); font-size:18px } .step img { display:none }
+/* five minutes */
+.five { background:var(--night); color:#EAF3EE; border-radius:32px; padding:clamp(36px, 6vw, 80px); display:grid; grid-template-columns:1.2fr 1fr; gap:48px; align-items:center } .five p { color:#A9BFB4; font-size:19px; margin-top:16px; max-width:46ch } .five .clock { font:700 clamp(74px, 11vw, 148px)/1 "Source Serif 4", serif; font-variant-numeric:tabular-nums; letter-spacing:-.04em; text-align:center } .five .bar { height:8px; border-radius:9px; background:#24402F; overflow:hidden; margin:22px 0 } .five .bar i { display:block; height:100%; background:#6FD3A6; transform-origin:left; transform:scaleX(0) } .five .btn { background:#6FD3A6; color:#0D2118; width:100% }
+/* life wheel */
+.life { display:grid; grid-template-columns:1.1fr 1fr; gap:64px; align-items:center } .life svg { width:100%; touch-action:pan-y; overflow:visible } .life text { font-size:12.5px; font-weight:600; fill:var(--mute) } .life text.low { fill:var(--north) } .knob { cursor:grab; touch-action:none } .knob:focus-visible { outline:none; stroke:var(--ink); stroke-width:4 } .life p { color:var(--mute); font-size:19px; margin-top:16px } .life .say { margin-top:26px; padding-top:20px; border-top:1px solid var(--line); color:var(--ink) }
+/* say it */
+.say-it { display:grid; grid-template-columns:repeat(12, 1fr); gap:18px } .panel { background:var(--card); border-radius:26px; padding:32px; box-shadow:0 0 0 1px var(--line) } .panel p { color:var(--mute) } .a { grid-column:span 7 } .b { grid-column:span 5 } .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px } .acts span { background:var(--bg); border-radius:99px; padding:6px 14px; font-size:15px } .acts .v { background:var(--soft); color:var(--brand); font-weight:600 }
+.chat { display:grid; gap:10px; margin-top:22px } .chat div { max-width:86%; padding:11px 16px; border-radius:18px; background:var(--bg) } .chat .u { justify-self:end; background:var(--brand); color:#fff } code { display:block; margin-top:20px; background:var(--night); color:#CFE9DD; border-radius:14px; padding:16px; font:13.5px/1.6 ui-monospace, Menlo, Consolas, monospace; overflow-x:auto; white-space:pre }
+/* platforms */
+.plats { border-top:1px solid var(--line) } .plat { display:grid; grid-template-columns:200px 1fr auto; gap:24px; align-items:center; padding:22px 0; border-bottom:1px solid var(--line) } .plat b { font:700 25px/1.1 "Source Serif 4", serif } .plat p { color:var(--mute) } .plat.you b::after { content:"You're here"; font:600 13px Figtree, sans-serif; background:var(--soft); color:var(--brand); border-radius:99px; padding:3px 10px; margin-left:10px; vertical-align:middle; white-space:nowrap }
+.faq { max-width:780px } details { border-bottom:1px solid var(--line) } summary { cursor:pointer; font-weight:600; font-size:19px; padding:20px 0; list-style:none; display:flex; justify-content:space-between; gap:20px } summary::-webkit-details-marker { display:none } summary::after { content:"+"; color:var(--mute); transition:rotate .2s var(--out) } details[open] summary::after { rotate:45deg } details p { color:var(--mute); padding-bottom:22px }
+footer { padding:clamp(90px, 12vw, 160px) 0 48px } footer h2 { font-size:clamp(40px, 7vw, 84px); max-width:13ch } footer .end { display:flex; flex-wrap:wrap; gap:12px 28px; margin-top:72px; padding-top:22px; border-top:1px solid var(--line); font-size:15px; color:var(--mute) }
+.js .rise { opacity:0; transform:translateY(22px); transition:opacity .6s var(--out), transform .7s var(--out) } .js .rise.in { opacity:1; transform:none }
+@media (max-width:900px) { nav .links { display:none } nav .btn { margin-left:auto } .hero .row, .five, .life { grid-template-columns:1fr; gap:32px } .board { grid-template-columns:1fr } .board > div + div { border-left:0; border-top:1px solid var(--line) } .story { display:block } .stage { display:none } .step { min-height:0; opacity:1; padding:0 0 56px } .step img { display:block; margin-top:22px; border-radius:12px; filter:drop-shadow(0 16px 26px rgba(16,50,35,.18)) } .a, .b { grid-column:1/-1 } .panel { padding:24px } .plat { grid-template-columns:1fr auto; gap:6px 16px } .plat p { grid-column:1/-1; grid-row:2 } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important } .js .rise { opacity:1; transform:none } }
 </style>
 </head>
 <body>
-<nav id="nav"><div class="wrap">
-  <a class="logo" href="#"><img src="icon.png" alt="">Bearing</a>
-  <div class="links"><a href="#plan">Plan</a><a href="#focus">Focus</a><a href="#coach">Coach</a><a href="#agents">Agents</a><a href="#faq">FAQ</a></div>
-  <a class="btn sm" href="/api/e?e=download&src=nav">Download</a>
-</div></nav>
-
+<nav><div class="wrap"><a class="logo" href="#"><img src="icon.png" alt="">Bearing</a><div class="links"><a href="#day">A day</a><a href="#life">Life check</a><a href="#ask">Siri and agents</a><a href="#get">Platforms</a><a href="#faq">Questions</a></div><a class="btn sm" data-get="nav" href="#get">Get Bearing</a></div></nav>
+<main>
 <header class="hero wrap">
-  <div class="pill">Free for Mac. No subscription, no trial.</div>
-  <h1>Spend your week on what actually matters.</h1>
-  <p class="lead">Bearing puts your calendar, tasks, and goals in one calm place, keeps you focused while you work, and gives you a coach that tells you honestly where your time went.</p>
-  <a class="btn" href="/api/e?e=download&src=hero"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>Download for Mac</a>
-  <p class="fine">macOS 14 or later · Apple silicon and Intel</p>
-  <div class="shot"><picture><source srcset="shots/Today-dark.jpg" media="(prefers-color-scheme: dark)"><img src="shots/Today.jpg" width="1600" height="1000" alt="Bearing's Today view: tasks on the left, the day's calendar in the middle, and progress, focus sessions, and notes on the right"></picture></div>
-  <div class="strip"><span><b>Google</b> and <b>Apple</b> Calendar</span><span><b>Todoist</b> sync</span><span>Works with <b>Claude</b>, <b>ChatGPT</b>, and <b>Cursor</b></span><span>Local AI with <b>Ollama</b></span></div>
+  <div class="row"><h1>Know where your day is going.</h1>
+    <div><p class="lead">Pick the one thing that matters, hold time for it, and get started. Bearing is a planner, a focus timer and an honest coach, on every device you use.</p>
+      <div class="cta"><a class="btn" data-get="hero" href="#get">Get Bearing</a><a class="btn alt" href="/app/">Open the web app</a></div><p class="fine">Free. No trial, no subscription, open source.</p></div></div>
+  <div class="demo" aria-label="Try Bearing">
+    <form id="add"><input type="text" id="say" autocomplete="off" aria-label="Type a task" placeholder="Try: call mom at 4pm p1 #family"><button class="btn">Add</button></form><div class="chips" id="chips" aria-live="polite"></div>
+    <div class="board"><div><h3>Drag one onto the day, or click it</h3><div id="tasks"></div></div><div><div class="day" id="daycol"></div></div>
+      <div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="2"/><g id="ticks"></g><g class="needle" id="needle"><path d="M100 26 L109 100 L91 100 Z" fill="var(--north)"/><path d="M100 174 L109 100 L91 100 Z" fill="#C8D3CB"/></g><circle cx="100" cy="100" r="7" fill="var(--ink)"/></svg><output id="when">9:00</output><p id="what">Outline chapter 7</p></div></div></div>
 </header>
 
-<main>
-<section id="plan" class="wrap feat reveal">
-  <div class="txt"><div class="eyebrow">Plan</div><h2>Your day on one screen.</h2>
-    <p>Tasks on the left, your calendar in the middle, progress on the right. Drag a task onto the calendar and it becomes time you've set aside for it.</p>
-    <ul><li>Your Google or Apple calendar, two-way</li><li>"Plan with Coach" fills the open gaps in your day for you</li><li>Pull tasks out of your mail and meetings in one click</li></ul></div>
-  <div class="shot"><img src="shots/Today.jpg" loading="lazy" alt="Today view"></div>
-</section>
+<section id="day" class="wrap"><div class="intro rise"><h2>One day with Bearing</h2><p>Small habits that work, built into the app so you don't have to remember them.</p></div>
+  <div class="story"><div id="steps">
+    <div class="step" data-s="0"><time>8:00</time><h3>Choose your one thing</h3><p>Bearing asks what would make today count, adds it to your list, and finds an open hour for it on your calendar.</p><img src="shots/Today.webp" loading="lazy" width="1600" height="1000" alt="Bearing's Day view with today's one thing at the top right"></div>
+    <div class="step" data-s="1"><time>10:30</time><h3>Focus, without the pull</h3><p>Music starts, and distracting apps and sites close. If something pops into your head, capture it in one line and carry on.</p><img src="shots/Focus.webp" loading="lazy" width="1600" height="1000" alt="Focus timer with a session summary"></div>
+    <div class="step" data-s="2"><time>14:00</time><h3>Ask an honest coach</h3><p>It knows your goals, your calendar and how your weeks really went. It suggests the change, you approve it, and your calendar moves.</p><img src="shots/Coach.webp" loading="lazy" width="1600" height="1000" alt="A conversation with the coach about next week"></div>
+    <div class="step" data-s="3"><time>21:00</time><h3>See where the time went</h3><p>Planned next to actual, hours for each goal, and how well you focused.</p><img src="shots/Insights.webp" loading="lazy" width="1600" height="1000" alt="Stats with focus hours per day and per class"></div>
+    <div class="step" data-s="4"><time>Sunday</time><h3>Review the week in a few minutes</h3><p>Two wins for every thing to improve. Check your goals, pick your top three, and Bearing holds time for each of them.</p><img src="shots/Review.webp" loading="lazy" width="1000" height="1010" alt="Weekly review asking for wins and things to improve"></div>
+  </div><div class="stage" id="stage" aria-hidden="true"><img src="shots/Today.webp" class="on" alt=""><img src="shots/Focus.webp" loading="lazy" alt=""><img src="shots/Coach.webp" loading="lazy" alt=""><img src="shots/Insights.webp" loading="lazy" alt=""><img src="shots/Review.webp" class="tall" loading="lazy" alt=""></div></div></section>
 
-<section class="wrap reveal">
-  <div class="center"><div class="eyebrow">Week and Month</div><h2>See the shape of your week.</h2><p>Zoom out to check you're making room for the things you said mattered, not just the meetings.</p></div>
-  <div class="pair"><div class="shot"><img src="shots/Week.jpg" loading="lazy" alt="Week view"></div><div class="shot"><img src="shots/Month.jpg" loading="lazy" alt="Month view"></div></div>
-</section>
+<section class="wrap"><div class="five rise"><div><h2>Don't feel like starting? Do five minutes.</h2><p>Starting is the hard part. Tell yourself it's only five minutes. When they're up, Bearing keeps counting, so you can carry on or stop there.</p></div><div><div class="clock" id="clock" role="timer">5:00</div><div class="bar"><i id="bar"></i></div><button class="btn" id="go">Start now, right here</button></div></div></section>
 
-<section id="focus" class="wrap feat flip reveal">
-  <div class="txt"><div class="eyebrow">Focus</div><h2>Start a session. Stay in it.</h2>
-    <p>Pick a task and press start. Bearing keeps time and scores each session so you learn when you actually do your best work.</p>
-    <ul><li>Focus quality for every session, not just minutes</li><li>Tied to your goals so time adds up somewhere</li><li>Start and stop it from the menu bar</li></ul></div>
-  <div class="shot"><img src="shots/Focus.jpg" loading="lazy" alt="Focus view"></div>
-</section>
+<section id="life" class="wrap"><div class="life"><div class="rise"><svg id="wheel" viewBox="0 0 440 420" role="group" aria-label="Life check. Drag a point, or use the arrow keys."></svg></div><div class="rise"><h2>Work isn't the whole map</h2><p>Once a month, score ten parts of your life from 0 to 10. Drag the points to try it. Bearing keeps your last check as an outline, and your coach uses it when you plan.</p><p class="say" id="low" aria-live="polite"></p></div></div></section>
 
-<section class="wrap feat reveal">
-  <div class="txt"><div class="eyebrow">Goals</div><h2>Goals with hours, not hopes.</h2>
-    <p>Give each goal a weekly budget of hours. Bearing tracks the time you really put in and tells you which ones are slipping before the week is over.</p></div>
-  <div class="shot"><img src="shots/Goals.jpg" loading="lazy" alt="Goals view"></div>
-</section>
+<section id="ask" class="wrap"><div class="intro rise"><h2>Say it once, from anywhere</h2><p>Ask Siri, build a Shortcut, or let your own AI agent plan with you.</p></div>
+  <div class="say-it"><div class="panel a rise"><h3>33 actions for Siri and Shortcuts</h3><p>The green ones work by voice as soon as you install. Try "Plan my day with Bearing".</p><div class="acts" id="acts"></div></div>
+    <div class="panel b rise"><h3>Your AI, your plan</h3><p>Bearing has its own MCP server for Claude, ChatGPT, Cursor and others. You decide what they can change.</p><div class="chat"><div class="u">What's left today?</div><div>Your lab report. You're free at 3:00.</div><div class="u">Put it there.</div><div>Done, 3:00 to 4:00.</div></div><p style="margin-top:20px"><a href="https://github.com/tapariapurv/bearing/blob/v2.8.0/MCP.md">Connect your agent</a></p></div></div></section>
 
-<section id="coach" class="wrap feat flip reveal">
-  <div class="txt"><div class="eyebrow">Coach</div><h2>A coach that's honest with you.</h2>
-    <p>Ask it anything about your week. It reads your calendar, tasks, and focus history, remembers what you've told it, and can move things around for you if you let it.</p>
-    <ul><li>Built in and free to use, no API key needed</li><li>Or bring your own: Claude, or a local model through Ollama</li><li>You choose what it can change, and it asks first by default</li></ul></div>
-  <div class="shot"><img src="shots/Coach.jpg" loading="lazy" alt="Coach chat"></div>
-</section>
+<section id="get" class="wrap"><div class="intro rise"><h2>On everything you own</h2><p>Sign in once and your plan stays in step everywhere.</p></div>
+  <div class="plats">
+    <div class="plat" data-os="mac"><b>Mac</b><p>The full app, with menu bar, widgets and blocking. macOS 14 or later, Apple silicon and Intel.</p><a class="btn sm" href="/api/e?e=download&src=mac">Download</a></div>
+    <div class="plat" data-os="windows"><b>Windows</b><p>Plan, focus, coach and review in its own window. Windows 10 or 11.</p><a class="btn sm" href="/api/e?e=download&os=windows&src=windows">Download</a></div>
+    <div class="plat" data-os="android"><b>Android</b><p>Share anything to Bearing, start from the home screen, and get a timer that rings. Android 8 or later, installed from an APK.</p><a class="btn sm" href="/api/e?e=download&os=android&src=android">Download</a></div>
+    <div class="plat" data-os="ios"><b>iPhone and iPad</b><p>Today, focus on the Lock Screen, widgets and Siri. Not in the App Store yet, so you build it with Xcode, or use the web app.</p><a class="btn sm alt" href="https://github.com/tapariapurv/bearing/blob/v2.8.0/README.md#iphone-ipad-and-apple-watch">How to install</a></div>
+    <div class="plat"><b>Apple Watch</b><p>Your one thing, quick capture and a five-minute start on your wrist. Comes with the iPhone app.</p><a class="btn sm alt" href="https://github.com/tapariapurv/bearing/blob/v2.8.0/README.md#iphone-ipad-and-apple-watch">How to install</a></div>
+    <div class="plat" data-os="web"><b>Web</b><p>Any browser, including Linux and Chromebooks. Install it from the browser menu to keep it handy.</p><a class="btn sm" href="/app/">Open</a></div>
+    <div class="plat"><b>Raycast</b><p>Add tasks, see your day and start focus from the keyboard. In review for the Raycast Store.</p><a class="btn sm alt" href="https://github.com/tapariapurv/bearing/tree/v2.8.0/raycast">See it</a></div>
+    <div class="plat"><b>Browser extension</b><p>Blocks distracting sites and YouTube Shorts while you focus. Chrome, Edge and Safari.</p><a class="btn sm alt" href="https://github.com/tapariapurv/bearing/tree/v2.8.0/extension">See it</a></div>
+  </div></section>
 
-<section class="wrap reveal">
-  <div class="center"><div class="eyebrow">Everything else</div><h2>The rest of your week, sorted.</h2></div>
-  <div class="pair"><div class="shot"><img src="shots/Projects.jpg" loading="lazy" alt="Projects page"></div><div class="shot"><img src="shots/Insights.jpg" loading="lazy" alt="Stats page"></div></div>
-  <div class="grid" style="margin-top:20px">
-    <div class="card"><div class="ico">🗂️</div><h3>Classes and projects</h3><p>Group tasks by class or project, give each a color and icon, and mark what's a priority.</p></div>
-    <div class="card"><div class="ico">📈</div><h3>Stats</h3><p>Where your hours went, how well you focused, and how each goal is trending.</p></div>
-    <div class="card"><div class="ico">📓</div><h3>Journal</h3><p>A short daily note. The coach reads it so it gets to know you over time.</p></div>
-    <div class="card"><div class="ico">✅</div><h3>Todoist sync</h3><p>Keep using Todoist. Tasks, labels, and projects stay in step both ways.</p></div>
-    <div class="card"><div class="ico">☁️</div><h3>Sync</h3><p>Sign in with Google and your data follows you to every Mac you use.</p></div>
-    <div class="card"><div class="ico">🔒</div><h3>Yours</h3><p>No ads, no tracking inside the app. Use it without an account if you prefer.</p></div>
-    <div class="card"><div class="ico">⌨️</div><h3>Type it like you'd say it</h3><p>"Draft 1 by next Tuesday for MakerWorks p1" gets its date, class, and priority. Understood on your Mac.</p></div>
-    <div class="card"><div class="ico">🔁</div><h3>Repeating tasks and events</h3><p>"Every Monday" tasks roll forward when you check them off. Repeating events count toward a goal once, onward, or always.</p></div>
-    <div class="card"><div class="ico">⬇️</div><h3>Updates itself</h3><p>New versions install quietly in the background. Or check any time from the Bearing menu.</p></div>
-  </div>
-</section>
-
-<section id="agents" class="wrap reveal">
-  <div class="mcp">
-    <div><div class="eyebrow">Agents and MCP</div><h2>Plan your day from Claude.</h2>
-      <p>Bearing has its own MCP server. Connect Claude, ChatGPT, Codex, Gemini, Cursor, Grok, or any MCP client and it can read your schedule, add tasks, block time, and log progress, all within the permissions you set.</p>
-      <p>Run it locally, or turn on the hosted server to reach it from anywhere. <a href="https://github.com/tapariapurv/bearing/blob/main/MCP.md" style="color:#7FD3AF">Setup for every app →</a></p>
-      <code>claude mcp add --transport http bearing \
-  https://bearing-planner.vercel.app/api/mcp \
-  --header "Authorization: Bearer …"</code></div>
-    <div class="chat"><div class="u">What's left on my plate today?</div><div class="a">Three tasks: finish the lab report, read chapter 5, and book the dentist. You have a free hour at 3pm.</div><div class="u">Put the lab report there.</div><div class="a">Done. "Write lab report" is on your calendar from 3:00 to 4:00.</div></div>
-  </div>
-</section>
-
-<section class="wrap feat reveal">
-  <div class="txt"><div class="eyebrow">Menu bar</div><h2>Today, one click away.</h2><p>Check what's next, see your goals, or tick off a task from the menu bar without opening the full app.</p></div>
-  <div class="menu"><img src="shots/Menu.png" loading="lazy" alt="Bearing in the menu bar"></div>
-</section>
-
-<section class="wrap reveal">
-  <div class="center"><div class="eyebrow">iPad, iPhone and Windows</div><h2>Your plan, wherever you are.</h2><p>The iPad and iPhone app shows today's plan next to your calendar and syncs with your Mac. On Windows or any other computer, open <a href="/app/">the web app</a> with your remote key and install it from the browser.</p></div>
-  <div class="shot" style="max-width:960px;margin:40px auto 0"><img src="shots/iPad.jpg" width="1600" height="1200" loading="lazy" alt="Bearing on iPad: today's plan beside the day calendar"></div>
-</section>
-
-<section class="wrap reveal">
-  <div class="free"><div class="eyebrow">Price</div><h2>Free. Really.</h2>
-    <p>Every feature, the coach included. No trial, no paywall, no card. Just download it and start planning.</p>
-    <a class="btn" href="/api/e?e=download&src=price">Download Bearing</a></div>
-</section>
-
-<section id="faq" class="wrap reveal">
-  <div class="center"><h2>Questions</h2></div>
-  <div class="faq">
-    <details><summary>Is it actually free?</summary><p>Yes. All of it, including the built-in coach. There's nothing to upgrade to.</p></details>
-    <details><summary>Do I need an account?</summary><p>No. You can use Bearing on one Mac without signing in. Sign in with Google if you want sync and the hosted MCP server.</p></details>
-    <details><summary>macOS says it can't check the app. What do I do?</summary><p>Open System Settings, go to Privacy &amp; Security, scroll down, and click Open Anyway next to Bearing. You only need to do this once.</p></details>
-    <details><summary>How do I get updates?</summary><p>Bearing checks for new versions on its own and installs them in the background, then uses them the next time it opens. You can also choose Check for Updates… in the Bearing menu. If you have a version older than 2.5, download the new one once.</p></details>
-    <details><summary>Which Macs does it run on?</summary><p>Any Mac on macOS 14 Sonoma or later, Apple silicon or Intel. macOS 26 adds the Liquid Glass look. iPhone and iPad need iOS 18, Apple Watch watchOS 10, and Windows 10 or 11.</p></details>
-    <details><summary>Does it work on Windows?</summary><p>Partly. The <a href="/app/">web app</a> runs in any browser and installs like an app in Edge or Chrome: see today's schedule, add tasks and tick them off. Paste the remote key from Settings › Agents › Remote on your Mac to connect it. A fuller Windows app is in progress.</p></details>
-    <details><summary>What does the coach see?</summary><p>Your calendar, tasks, goals, focus sessions, and journal, only when you ask it something. It can't change anything you haven't allowed, and you can switch to a local model so nothing leaves your Mac.</p></details>
-    <details><summary>What is MCP?</summary><p>The Model Context Protocol, a standard way for AI assistants to use apps. With it, Claude or another agent can work with your Bearing plan directly.</p></details>
-  </div>
-</section>
+<section id="faq" class="wrap"><div class="faq"><h2 style="margin-bottom:28px">Questions</h2>
+  <details><summary>Is it really free?</summary><p>Yes, all of it, including the built-in coach. There's nothing to upgrade to, and the code is open.</p></details>
+  <details><summary>Do I need an account?</summary><p>Not on a Mac. Sign in with Google there when you want your plan on other devices. Windows, Android and the web connect with a sign-in key from your Mac or iPhone, under Settings, Agents, Windows and the web.</p></details>
+  <details><summary>macOS says it can't check the app. What do I do?</summary><p>Open System Settings, go to Privacy &amp; Security, scroll down, and click Open Anyway next to Bearing. You only do this once.</p></details>
+  <details><summary>Why does Android warn me about the file?</summary><p>Bearing isn't in Google Play yet, so Android asks you to allow installs from your browser first. You can also open the web app in Chrome and choose Add to Home screen.</p></details>
+  <details><summary>What does the coach see?</summary><p>Your calendar, tasks, goals, focus sessions, reviews and journal, only when you ask it something. It asks before changing anything unless you say otherwise. On a Mac you can switch to a local model, and then nothing leaves your computer.</p></details>
+  <details><summary>Which calendars and task apps does it work with?</summary><p>Apple Calendar, Google Calendar and Todoist, both ways. Meeting notes come in from Granola and Wispr Flow.</p></details></div></section>
 </main>
-
-<footer class="wrap">
-  <h2>Give your week a direction.</h2>
-  <a class="btn" href="/api/e?e=download&src=footer">Download for Mac</a>
-  <div>Bearing · Made by Purv Taparia · <a href="https://github.com/tapariapurv/bearing">GitHub</a></div>
-</footer>
+<footer class="wrap"><h2>Pick one thing. Start there.</h2><div class="cta"><a class="btn" data-get="footer" href="#get">Get Bearing</a><a class="btn alt" href="/app/">Open the web app</a></div>
+  <div class="end"><span>Made by Purv Taparia</span><a href="https://github.com/tapariapurv/bearing">Source code</a><a href="https://github.com/tapariapurv/bearing/blob/main/PRIVACY.md">Privacy</a></div></footer>
 
 <script>
-const nav = document.getElementById('nav')
-addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true })
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { rootMargin: '0px 0px -10% 0px' })
-document.querySelectorAll('.reveal').forEach(el => io.observe(el))
+document.documentElement.classList.add('js')
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg', el = (t, a = {}, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p?.append(n); return n }
+// Which device is this?
+const ua = navigator.userAgent, os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'web'
+document.querySelector(`[data-os=${os}]`)?.classList.add('you')
+const label = { mac: 'Download for Mac', windows: 'Download for Windows', android: 'Download for Android' }[os]
+if (label) document.querySelectorAll('[data-get]').forEach(a => { a.href = `/api/e?e=download&os=${os}&src=${a.dataset.get}`; a.textContent = a.dataset.get === 'nav' ? 'Download' : label })
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' }); document.querySelectorAll('.rise').forEach(n => io.observe(n))
+// ---- Live planner ----
+const H0 = 9, H1 = 18, PX = 43, C = { book: '#38A3DB', run: '#2E9E74', news: '#E5409F', family: '#F59E0B' }, fmt = h => `${Math.floor(h)}:${h % 1 ? '30' : '00'}`
+let tasks = [['Draft the newsletter', 'news'], ['Easy run', 'run'], ['Write lab report', 'book']].map(([t, c]) => ({ t, c })), blocks = [{ t: 'Outline chapter 7', c: 'book', h: 9 }, { t: 'Lunch with Sam', c: 'family', h: 12 }]
+for (let i = 0; i < 12; i++) el('line', { x1: 100, y1: 14, x2: 100, y2: i % 3 ? 20 : 27, stroke: i % 3 ? '#B9C6BD' : '#15211C', 'stroke-width': 2.5, transform: `rotate(${i * 30} 100 100)` }, $('ticks'))
+const point = b => { $('needle').style.transform = `rotate(${(b.h % 12) * 30}deg)`; $('when').textContent = fmt(b.h); $('what').textContent = b.t }
+const free = h => h >= H0 && h + 1 <= H1 && !blocks.some(b => Math.abs(b.h - h) < 1), nextFree = from => { for (const s of [from, H0]) for (let h = s; h + 1 <= H1; h += .5) if (free(h)) return h; return null }
+function draw(fresh) {
+  $('daycol').innerHTML = Array.from({ length: H1 - H0 }, (_, i) => `<div class="hr" style="top:${i * PX}px">${H0 + i}:00</div>`).join('')
+  for (const b of blocks) { const d = document.createElement('div'); d.className = 'blk' + (b === fresh ? ' new' : ''); d.style.cssText = `--c:${C[b.c] || C.run};top:${(b.h - H0) * PX + 1}px;height:${PX - 3}px`; d.textContent = b.t; const s = document.createElement('small'); s.textContent = `${fmt(b.h)} to ${fmt(b.h + 1)}`; d.append(s); $('daycol').append(d) }
+  $('tasks').replaceChildren(...tasks.map(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'task'; b.style.setProperty('--c', C[k.c] || C.run); b.textContent = k.t; b.onclick = () => { if (!b.moved) place(k, null) }; b.onpointerdown = e => drag(e, b, k); return b }))
+  if (!tasks.length) $('tasks').innerHTML = '<p class="mute">All planned. Type another one above.</p>'
+}
+function place(k, h) { h = h !== null && free(h) ? h : nextFree(h ?? H0); if (h === null) { $('what').textContent = 'That day is full'; return } tasks = tasks.filter(x => x !== k); const b = { ...k, h }; blocks.push(b); draw(b); point(b) }
+function drag(e, b, k) {
+  if (e.button) return; const r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY; b.moved = false; b.setPointerCapture(e.pointerId); let ghost
+  const at = v => { const q = $('daycol').getBoundingClientRect(); return v.clientX > q.left - 20 && v.clientX < q.right + 20 && v.clientY > q.top - 20 && v.clientY < q.bottom + 20 ? Math.min(H1 - 1, Math.max(H0, H0 + Math.round((v.clientY - dy - q.top) / PX * 2) / 2)) : null }
+  b.onpointermove = v => { if (!b.moved && Math.hypot(v.clientX - x0, v.clientY - y0) < 5) return; if (!b.moved) { b.moved = true; b.style.width = r.width + 'px'; b.classList.add('drag') } b.style.left = v.clientX - dx + 'px'; b.style.top = v.clientY - dy + 'px'; const h = at(v); ghost?.remove(); ghost = null; if (h !== null) { ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.style.top = (h - H0) * PX + 'px'; $('daycol').append(ghost); $('needle').style.transform = `rotate(${(h % 12) * 30}deg)` } }
+  const end = v => { b.onpointermove = b.onpointerup = b.onpointercancel = null; if (!b.moved) return; const h = v.type === 'pointerup' ? at(v) : null; h === null ? (draw(), point(blocks.at(-1))) : place(k, h) }; b.onpointerup = b.onpointercancel = end
+}
+// A taste of the real parser: time, priority and #project.
+function parse(s) {
+  const out = { t: s, chips: [] }; const cut = (re, f) => { const m = out.t.match(re); if (m) { f(m); out.t = out.t.replace(m[0], ' ') } }
+  cut(/(?:\bat )?\b(\d{1,2})(?::(\d\d))?\s?(am|pm)\b|\bat (\d{1,2})(?::(\d\d))?\b/i, m => { let h = +(m[1] || m[4]) % 12; const mer = (m[3] || '').toLowerCase(); if (mer === 'pm' || (!mer && h < 7)) h += 12; if (!mer && +(m[1] || m[4]) === 12) h = 12; out.h = h + (+(m[2] || m[5] || 0) >= 30 ? .5 : 0); out.chips.push(fmt(out.h)) })
+  cut(/\bp([1-4])\b|\burgent\b/i, m => out.chips.push(`Priority ${m[1] || 1}`)); cut(/#(\w+)/, m => { out.chips.push(m[1][0].toUpperCase() + m[1].slice(1)); const c = Object.keys(C).find(k => k.startsWith(m[1].toLowerCase())); out.c = c || 'run' })
+  out.t = out.t.replace(/\s+/g, ' ').trim(); return out
+}
+const chips = l => $('chips').replaceChildren(...l.map(c => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = c; return s }))
+$('say').oninput = e => chips(parse(e.target.value).chips)
+$('add').onsubmit = e => { e.preventDefault(); const p = parse($('say').value); if (!p.t) return $('say').focus(); const k = { t: p.t, c: p.c || 'run' }; $('say').value = ''; chips([]); if (p.h !== undefined) place(k, p.h); else { tasks.unshift(k); draw() } }
+draw(); point(blocks[0])
+// ---- One day: the step in the middle of the screen picks the picture ----
+const steps = [...document.querySelectorAll('.step')], pics = $('stage').children, so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.s; steps.forEach((s, j) => s.classList.toggle('on', j === i)); [...pics].forEach((p, j) => p.classList.toggle('on', j === i)) } }), { rootMargin: '-50% 0px -50% 0px' }); steps.forEach(s => so.observe(s)); steps[0].classList.add('on')
+// ---- Five minutes, for real ----
+let t0, tick; $('go').onclick = () => { if (tick) { clearInterval(tick); tick = null; $('go').textContent = 'Start again'; return } t0 = Date.now(); $('go').textContent = 'Stop'; const f = () => { const s = (Date.now() - t0) / 1000, left = 300 - s, v = Math.floor(left > 0 ? Math.ceil(left) : s); $('clock').textContent = `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`; $('bar').style.transform = `scaleX(${Math.min(1, s / 300)})`; if (left <= 0) $('go').textContent = "You've started. Stop here?" }; f(); tick = setInterval(f, 250) }
+// ---- Life wheel ----
+const LIFE = ['Work', 'Money', 'Learning', 'Body', 'Mind', 'Rest', 'Partner', 'Family', 'Friends', 'Joy'], val = [8, 6, 8, 7, 7, 5, 8, 7, 4, 8], old = [6, 5, 6, 4, 5, 4, 7, 6, 5, 6], W = $('wheel'), R = 160, xy = (i, v) => { const a = i / 10 * 2 * Math.PI - Math.PI / 2; return [220 + Math.cos(a) * R * v, 210 + Math.sin(a) * R * v] }, poly = f => LIFE.map((_, i) => xy(i, f(i)).join()).join(' ')
+for (const v of [.25, .5, .75, 1]) el('polygon', { points: poly(() => v), fill: 'none', stroke: '#CBD6CE' }, W); el('polygon', { points: poly(i => old[i] / 10), fill: 'none', stroke: '#8FA096', 'stroke-width': 2, 'stroke-dasharray': '5 5' }, W)
+const area = el('polygon', { fill: 'rgba(46,158,116,.22)', stroke: '#1F7A58', 'stroke-width': 3, 'stroke-linejoin': 'round' }, W), txt = LIFE.map((l, i) => { const [x, y] = xy(i, 1.16), n = el('text', { x, y: y + 4, 'text-anchor': 'middle' }, W); n.textContent = l; return n })
+const knobs = LIFE.map((l, i) => { const k = el('circle', { r: 11, class: 'knob', fill: '#1F7A58', stroke: '#fff', 'stroke-width': 3, tabindex: 0, role: 'slider', 'aria-label': l, 'aria-valuemin': 0, 'aria-valuemax': 10 }, W), set = v => { val[i] = Math.min(10, Math.max(0, Math.round(v))); wheel() }
+  k.onpointerdown = e => { k.setPointerCapture(e.pointerId); k.onpointermove = m => { const b = W.getBoundingClientRect(), s = 440 / b.width, [ux, uy] = xy(i, 1), x = (m.clientX - b.left) * s - 220, y = (m.clientY - b.top) * s - 210; set((x * (ux - 220) + y * (uy - 210)) / (R * R) * 10) } }; k.onpointerup = k.onpointercancel = () => k.onpointermove = null
+  k.onkeydown = e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); set(val[i] + d) } }; return k })
+function wheel() { area.setAttribute('points', poly(i => val[i] / 10)); knobs.forEach((k, i) => { const [x, y] = xy(i, val[i] / 10); k.setAttribute('cx', x); k.setAttribute('cy', y); k.setAttribute('aria-valuenow', val[i]) }); const low = LIFE.map((l, i) => [l, val[i]]).filter(x => x[1] < 8).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]); txt.forEach((n, i) => n.setAttribute('class', low.includes(LIFE[i]) ? 'low' : '')); $('low').textContent = low.length ? `Give a little attention to ${low.length > 1 ? low.slice(0, -1).join(', ') + ' and ' + low.at(-1) : low[0]} next.` : 'Everything is in good shape. Enjoy it.' }
+wheel()
+$('acts').innerHTML = ['*Start focus', '*Just five minutes', '*Stop focus', '*Add a task', '*Complete a task', "*What's next", "*Set today's one thing", '*Ask your coach', '*Plan my day', '*Open a page', 'Pause or resume', 'Focus status', 'Focus time', 'Change due date', 'Set priority', 'Find tasks', 'Tasks due', 'Get schedule', 'Schedule a task', 'Add a time block', 'Find free time', 'Get my one thing', 'Finish my one thing', 'Goal progress', 'Set goal status', 'Save weekly review', "This week's priorities", 'Rate a life area', 'Get life check', 'Day score', 'Capture a note', 'Add to journal', 'Get journal entry'].map(a => a[0] === '*' ? `<span class="v">${a.slice(1)}</span>` : `<span>${a}</span>`).join('')
 </script>
 </body>
 </html>

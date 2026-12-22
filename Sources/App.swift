@@ -22,6 +22,8 @@ enum Page: String, CaseIterable, Identifiable {
     var seasonSetup = false
     var taskView = TaskView.all(Store.shared.data.prefs.system == .classes)
     var dailySync = false
+    var weekReview = false
+    var lifeCheck = false
     var reflect = false
     var checkIn: CheckIn?      // the check-in being answered or edited
     var showTasks = true       // left tasks panel
@@ -322,6 +324,8 @@ struct MenuBarView: View {
         s.data.goals = g + [Goal(title: "Home admin", color: 4, weeklyHours: 1, level: .support)]
         s.data.goals[2].level = .secondary
         s.data.plannedDay = now.dayKey
+        s.data.oneThing = OneThing(day: now.dayKey, title: "Outline chapter 7")
+        s.data.weekReviews = [WeekReview(id: now.adding(days: -2).dayKey, wins: ["Finished chapter 6", "Two good runs"], improve: ["Plan the newsletter earlier"], top: ["Outline chapter 7", "Lab report", "Issue one"])]
         s.data.reflections = [Reflection(id: now.adding(days: -1).dayKey, ratings: [GoalRating(goal: g[0].id, rating: "Solid progress")])]
         s.data.tasks = [TaskItem(todoistID: "1", title: "Outline chapter 7", project: "Book", goalID: g[0].id, due: now, priority: 4),
                         TaskItem(title: "Book physio appointment", goalID: g[1].id, due: now.adding(days: 1)),
@@ -410,7 +414,8 @@ extension Snapshot {
                 shot.arguments = ["-x", "-o", "-l\(w.windowNumber)", "\(dir)/Menu\(tab.rawValue)-\(dark ? "dark" : "light").png"]
                 try? shot.run(); shot.waitUntilExit(); w.close()
             }
-            for (name, v) in [("CheckIn", AnyView(CheckInForm(item: CheckIn(start: Date().addingTimeInterval(-900), seconds: 900)))),
+            Store.shared.data.lifeChecks = [LifeCheck(id: Date().adding(days: -40).dayKey, scores: ["Work": 6, "Money": 5, "Learning": 6, "Body": 4, "Mind": 5, "Rest": 4, "Partner": 7, "Family": 6, "Friends": 5, "Joy": 6]), LifeCheck(id: Date().adding(days: -1).dayKey, scores: ["Work": 8, "Money": 6, "Learning": 8, "Body": 7, "Mind": 7, "Rest": 5, "Partner": 8, "Family": 7, "Friends": 4, "Joy": 8])]
+            for (name, v) in [("Review", AnyView(WeekReviewView())), ("Life", AnyView(LifeCheckView())), ("CheckIn", AnyView(CheckInForm(item: CheckIn(start: Date().addingTimeInterval(-900), seconds: 900)))),
                               ("CheckInSettings", AnyView(Form { CheckInSettings() }.formStyle(.grouped).frame(width: 560, height: 260)))] {
                 let w = NSWindow(contentViewController: NSHostingController(rootView: v.bearingStyle().background(Color.surface)))
                 w.isReleasedWhenClosed = false; w.orderFrontRegardless()
@@ -607,7 +612,7 @@ extension Snapshot {
     var t1 = TaskItem(title: "a", areaID: cl.id); ad.link(&t1); var t2 = TaskItem(title: "b", goalID: gl.id); ad.link(&t2)
     check(t1.goalID == gl.id && t2.areaID == cl.id, "a class linked to a goal fills both sides of its tasks")
     #if os(macOS)
-    check(Agents.tools.count == 23 && Set(Agents.tools.map(\.scope)) == Set(Agents.scopes.map(\.key)), "every agent tool has a permission scope")
+    check(Agents.tools.count == 27 && Set(Agents.tools.map(\.scope)) == Set(Agents.scopes.map(\.key)), "every agent tool has a permission scope")
     let code = Agents.shared.issue(GoogleCalendar.challenge("v")), reused = Agents.shared.issue(GoogleCalendar.challenge("v"))
     check(Agents.shared.redeem(code, verifier: "x") == nil && Agents.shared.redeem(code, verifier: "v") == nil, "a sign-in code gets one try")
     check(Agents.shared.redeem(reused, verifier: "v") != nil, "two sign-ins at once both work")
@@ -619,6 +624,16 @@ extension Snapshot {
     check(typed.contains("\"title\":\"Zebra essay\"") && typed.contains(Date().adding(days: 1).dayKey), "agents can add a typed task")
     let timed = ag.coachRun("add_task", ["title": "Zebra call", "typed": true, "due": "2027-01-05", "time": "17:00"])
     check(timed.contains("2027-01-05") && timed.contains("17:00"), "agents can add a task with a time")
+    let rs = Store.shared, before = rs.data
+    rs.setOneThing("Zebra one"); rs.setOneThing("Zebra one")
+    check(rs.oneThing?.title == "Zebra one" && rs.data.tasks.filter { $0.title == "Zebra one" }.count == 1, "one thing adds its task once")
+    rs.finishOneThing(); check(rs.task(rs.oneThing?.taskID)?.done == true, "finishing the one thing checks its task off")
+    let nb0 = rs.data.blocks.count; rs.saveReview(wins: ["A", " "], improve: [], top: ["Zebra top"], schedule: true); rs.saveReview(wins: ["A"], improve: [], top: ["Zebra top"], schedule: true)
+    check(rs.lastReview?.wins == ["A"] && rs.data.blocks.count == nb0 + 1 && !rs.reviewDue, "a review saves once and holds time")
+    rs.saveLifeCheck(["Work": 3, "Joy": 12, "Nope": 1]); check(rs.lastLifeCheck?.scores == ["Work": 3, "Joy": 10] && rs.lastLifeCheck?.lowest == ["Work"], "life check scores are kept in range")
+    rs.data = before
+    let wf = Focus.shared; wf.begin(title: "Zebra", minutes: 5, warmUp: true); wf.tick(301)
+    check(wf.active && wf.mode == .stopwatch && wf.worked == 301, "a five-minute start keeps counting"); wf.finish(); rs.data = before
     Store.shared.data.tasks.removeAll { $0.title == "Zebra essay" || $0.title == "Zebra call" }
     check(!focusing && ag.coachRun("start_focus", ["title": "Zebra"]) == "Focusing on Zebra" && ag.coachRun("start_focus", [:]).contains("Already focusing")
           && ag.coachRun("stop_focus", [:]) == "Focus session ended" && !Focus.shared.active, "agents can start and stop focus")

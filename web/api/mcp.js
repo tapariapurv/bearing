@@ -70,6 +70,10 @@ export const TOOLS = [
   T('get_focus_stats', 'read', 'Focus sessions: hours, count, quality and distractions, per goal.', { days: { type: 'integer', description: 'Look back this many days, default 7' } }),
   T('search', 'read', 'Search tasks, goals, classes, projects and the journal.', { query: s('Words to find') }, ['query']),
   T('add_task', 'write', 'Add a task. It syncs to Todoist tagged with its class/project and sub-project.', { title: s('Task title'), area: s('Class or project name'), sub_project: s('Sub-project inside the class'), goal: s('Goal title'), due: s('YYYY-MM-DD'), time: s('HH:MM, 24-hour, when it is due at a time of day'), tz: TZ, priority: { type: 'integer', description: '1 normal to 4 urgent' }, notes: s('Details'), resources: { type: 'array', items: { type: 'string' } } }, ['title']),
+  T('get_rituals', 'read', 'Today\'s one thing, the last weekly review and the last life check (satisfaction per life area, 0 to 10).', { tz: TZ }),
+  T('set_one_thing', 'write', 'Set the one most important thing for today. Adds the task if it\'s new and holds time for it.', { title: s('The one thing'), tz: TZ }, ['title']),
+  T('save_week_review', 'write', 'Save this week\'s review and hold time for the top priorities, one a day from tomorrow.', { wins: { type: 'array', items: { type: 'string' } }, improve: { type: 'array', items: { type: 'string' } }, top: { type: 'array', items: { type: 'string' }, description: 'Up to three priorities' }, tz: TZ }, ['wins', 'top']),
+  T('save_life_check', 'write', `Save satisfaction scores for life areas: ${C.LIFE.join(', ')}.`, { scores: { type: 'object', description: 'Area name to a score from 0 to 10' }, tz: TZ }, ['scores']),
   T('add_area', 'write', 'Create a class or a standalone project.', { name: s('Name'), kind: { type: 'string', enum: ['class', 'project'] }, goal: s('Optional season goal it serves') }, ['name', 'kind']),
   T('add_sub_project', 'write', 'Create a sub-project inside a class.', { class: s('Class name'), name: s('Sub-project name') }, ['class', 'name']),
   T('time_block', 'write', 'Block time for a task.', { id: s('Task id'), start: s('YYYY-MM-DDTHH:MM in the user\'s time; default the next free slot'), minutes: { type: 'integer' } }, ['id']),
@@ -97,17 +101,28 @@ export function run(d, name, a = {}) {
   // Local "YYYY-MM-DD HH:mm" in the caller's zone when it passes offset (minutes, as Date.getTimezoneOffset), else ISO.
   const off = typeof a.offset === 'number' ? a.offset * 60000 : null, loc = x => tz ? inZone(tz, x) : off === null ? x : new Date(+new Date(x) - off).toISOString().slice(0, 16).replace('T', ' ')
   // A due day and optional time in the caller's zone. A new day alone keeps the old time; an empty time clears it.
+  // A wall-clock time in the caller's zone, as the real moment (asked twice so daylight saving days come out right).
+  const shift = t => Date.parse(inZone(tz, t).replace(' ', 'T') + 'Z') - t, moment = s => { const utc = Date.parse(s + 'Z'); return new Date(utc - shift(utc - shift(utc))) }
   const when = old => {
     const day = str('due') ?? (old && loc(old).slice(0, 10)); if (!day) return null
     C.parseDay(day)
     const time = str('time') ?? (old && tz ? loc(old).slice(11) : '')
     if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new Error(`Use HH:MM for time, not ${time}`)
     if (!tz) { if (time) throw new Error('time needs tz, like Asia/Kolkata'); return { due: C.parseDay(day) } }
-    const utc = Date.parse(`${day}T${time || '00:00'}Z`), shift = t => Date.parse(inZone(tz, t).replace(' ', 'T') + 'Z') - t
-    return { due: new Date(utc - shift(utc - shift(utc))), dueText: time && time !== '00:00' ? `${day}T${time}:00` : day }
+    return { due: moment(`${day}T${time || '00:00'}`), dueText: time && time !== '00:00' ? `${day}T${time}:00` : day }
   }
   const slot = b => ({ id: b.id, title: b.title, start: loc(b.start), end: loc(b.end), goal: C.goalTitle(d, b.goalID), kind: 'block' })
+  // The caller's day, its midnight, and free slots within their working hours: nextFree works in the server's zone, so it gets shifted copies.
+  const theirs = () => {
+    if (!tz) return {}
+    const day = loc(new Date()).slice(0, 10), wall = x => +new Date(loc(x).replace(' ', 'T')), real = w => moment(new Date(w - new Date(w).getTimezoneOffset() * 60000).toISOString().slice(0, 16))
+    return { day, midnight: real(+C.parseDay(day)), dueText: day, free: (m, from = new Date()) => { const w = C.nextFree({ prefs: d.prefs, blocks: d.blocks.map(b => ({ start: wall(b.start), end: wall(b.end) })) }, m, new Date(wall(from))); return w && real(+w) } }
+  }
   switch (name) {
+    case 'get_rituals': return C.rituals(d, theirs().day)
+    case 'set_one_thing': return C.setOneThing(d, str('title'), theirs())
+    case 'save_week_review': return C.saveReview(d, a, theirs())
+    case 'save_life_check': return C.saveLife(d, a.scores, theirs().day)
     case 'get_today': {
       const today = loc(new Date().toISOString()).slice(0, 10), mine = x => loc(new Date(x).toISOString()).slice(0, 10)
       return { today, focus: { active: false, title: '', paused: false, rest: false, focused_minutes: 0, phase_left_minutes: 0 },

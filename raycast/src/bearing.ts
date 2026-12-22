@@ -211,6 +211,12 @@ export const at = (s: string) => new Date(s.replace(" ", "T"));
 export const clock = (s: string) => at(s).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 export const key = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const lifeAreas = ["Work", "Money", "Learning", "Body", "Mind", "Rest", "Partner", "Family", "Friends", "Joy"];
+export type Rituals = {
+  one_thing?: { title: string; done: boolean };
+  week_review?: { date: string; wins: string[]; improve: string[]; top: string[] };
+  life_check?: { date: string; scores: Record<string, number>; lowest: string[] };
+};
 /** When a task is due, midnight if it has no time. */
 export const dueAt = (t: { due: string; time?: string }) => new Date(`${t.due}T${t.time ?? "00:00"}`);
 /** "17:00", or empty for midnight, which stands for no time. */

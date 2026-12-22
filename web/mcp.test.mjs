@@ -25,6 +25,22 @@ const late = run(d, 'add_task', { title: 'Late one', due: '2027-01-05', time: '2
 assert.ok(run(d, 'list_tasks', { due_before: '2027-01-05', tz: 'America/New_York' }).some(t => t.id === late.id && t.due === '2027-01-05'))
 assert.equal(run(d, 'add_task', { title: 'Plain', due: '2027-01-05' }).due, '2027-01-05')
 assert.throws(() => run(d, 'add_task', { title: 'Bad', due: '2027-01-05', time: '25:00', tz: 'UTC' }))
+// Rituals: the user's own day and working hours, wherever the server is
+const now = Date.now; let tick = now(); Date.now = () => tick++   // a clock that moves between reads must not shift the plan
+for (const tz of ['Asia/Kolkata', 'America/New_York']) {
+  const r = { prefs: {}, goals: [], areas: [], sessions: [], journal: [], outbox: [], blocks: [], tasks: [] }, day = new Date().toLocaleDateString('sv-SE', { timeZone: tz })
+  const hour = b => +new Date(b.start).toLocaleTimeString('sv-SE', { timeZone: tz }).slice(0, 2), date = b => new Date(b.start).toLocaleDateString('sv-SE', { timeZone: tz })
+  run(r, 'set_one_thing', { title: 'Thesis', tz }); run(r, 'set_one_thing', { title: 'Thesis', tz })
+  assert.equal(r.tasks.length, 1); assert.equal(r.oneThing.day, day); assert.equal(run(r, 'get_today', { tz }).due[0].due, day)
+  for (const b of r.blocks) assert.equal(date(b), day)
+  run(r, 'save_week_review', { wins: ['A', ' '], top: ['X', 'Y', 'Z', 'W'], tz }); run(r, 'save_week_review', { wins: ['A'], top: ['X', 'Y', 'Z'], tz })
+  const held = r.blocks.filter(b => 'XYZ'.includes(b.title))
+  assert.ok(r.blocks.every(b => /:(00|15|30|45):00Z$/.test(b.start)), JSON.stringify(r.blocks.map(b => b.start)))
+  assert.equal(held.length, 3); for (const b of held) assert.ok(hour(b) >= 9 && hour(b) < 19 && date(b) > day, `${tz} ${b.start}`)
+  assert.deepEqual(run(r, 'save_life_check', { scores: { Work: 3, Joy: 12, Nope: 1 }, tz }).scores, { Work: 3, Joy: 10 })
+  assert.deepEqual(run(r, 'get_rituals', { tz }).life_check.lowest, ['Work'])
+}
+Date.now = now
 console.log('ALL PASSED')
 // connect: a PKCE code round trip, and the token api/mcp.js accepts
 process.env.GOOGLE_SA = JSON.stringify({ private_key: 'test' })
