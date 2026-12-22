@@ -24,6 +24,8 @@ import Observation
     var pausedFor = 0.0
     var phaseLeft = 0.0        // pomodoro work/rest or countdown remaining
     var cycle = 1
+    var minutes: Int?          // this session's own length
+    var warmUp = false         // a five-minute start: counts up instead of ending
     var distractions = 0
     var start = Date()
     var exitAt: Date?          // strict blocking: the delayed way out
@@ -47,18 +49,19 @@ import Observation
         let total = phase == .rest ? restLength : workLength
         return total > 0 ? 1 - phaseLeft / total : 0
     }
-    var workLength: Double { Double(mode == .pomodoro ? prefs.workMinutes : prefs.countdownMinutes) * 60 }
+    var workLength: Double { Double(minutes ?? (mode == .pomodoro ? prefs.workMinutes : prefs.countdownMinutes)) * 60 }
     var restLength: Double { Double(cycle >= prefs.cycles ? prefs.longBreakMinutes : prefs.breakMinutes) * 60 }
 
-    func begin(title: String = "", goal: UUID? = nil, task: UUID? = nil, mode: TimerMode? = nil) {
+    func begin(title: String = "", goal: UUID? = nil, task: UUID? = nil, mode: TimerMode? = nil, minutes: Int? = nil, warmUp: Bool = false) {
         guard !active else { return }
         if !title.isEmpty { self.title = title }
         if goal != nil { goalID = goal }
         if task != nil { taskID = task }
-        self.mode = mode ?? prefs.timerMode
+        self.minutes = minutes.map { max(1, min(600, $0)) }; self.warmUp = warmUp
+        self.mode = minutes != nil ? .countdown : mode ?? prefs.timerMode
         worked = 0; pausedFor = 0; cycle = 1; distractions = 0; paused = false; exitAt = nil; finished = nil; activity = [:]
         start = Date(); last = Date(); phase = .work; phaseLeft = workLength
-        Store.shared.data.prefs.timerMode = self.mode
+        if minutes == nil { Store.shared.data.prefs.timerMode = self.mode }
         if !Store.isTesting {
             Blocker.shared.engage()
             FloatingTimer.show()
@@ -83,7 +86,10 @@ import Observation
         phaseLeft -= dt
         guard phaseLeft <= 0 else { return }
         chime()
-        if mode == .countdown { finish(); return }
+        if mode == .countdown {
+            guard warmUp else { finish(); return }
+            mode = .stopwatch; notify("Five minutes done", "You've started. Keep going, or stop here."); return
+        }
         if phase == .work { phase = .rest; phaseLeft = restLength; notify("Time for a break", "\(Int(restLength / 60)) minutes. Step away from the screen.") }
         else if cycle >= prefs.cycles { finish() }
         else { cycle += 1; phase = .work; phaseLeft = workLength; notify("Back to it", "Round \(cycle) of \(prefs.cycles).") }

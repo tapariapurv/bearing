@@ -179,6 +179,9 @@ struct AppData: Codable {
     var aboutSummary: String?  // older answers, compacted by the model
     var reflections: [Reflection]?
     var plannedDay: String?    // day key of the last daily sync
+    var oneThing: OneThing?    // today's pick; ignored once the day passes
+    var weekReviews: [WeekReview]?
+    var lifeChecks: [LifeCheck]?
     var memory: [String]?      // facts the coach chose to remember, newest last
 }
 
@@ -433,11 +436,11 @@ extension Color {
         addBlock(Block(title: t.title, start: start, end: start.addingTimeInterval(Double(minutes) * 60), goalID: t.goalID, taskID: t.id))
     }
     /// Next free slot today (or tomorrow morning) for one-click time blocking.
-    func nextFreeSlot(minutes: Int? = nil) -> Date {
+    func nextFreeSlot(minutes: Int? = nil, from base: Date = Date()) -> Date {
         let minutes = minutes ?? data.prefs.blockLength, from = data.prefs.dayStart ?? 9, to = data.prefs.dayEnd ?? 19
         let cal = Calendar.current
-        var t = cal.date(bySettingHour: cal.component(.hour, from: Date()) + 1, minute: 0, second: 0, of: Date()) ?? Date()
-        let busy = data.blocks.map { ($0.start, $0.end) } + CalendarService.shared.events(from: Date(), to: Date().adding(days: 3)).map { ($0.start, $0.end) }
+        var t = cal.date(bySettingHour: cal.component(.hour, from: base) + 1, minute: 0, second: 0, of: base) ?? base
+        let busy = data.blocks.map { ($0.start, $0.end) } + CalendarService.shared.events(from: base, to: base.adding(days: 3)).map { ($0.start, $0.end) }
         for _ in 0..<96 {
             let h = cal.component(.hour, from: t)
             if h < from || h >= to { t = cal.date(bySettingHour: from, minute: 0, second: 0, of: h < from ? t : t.adding(days: 1))!; continue }

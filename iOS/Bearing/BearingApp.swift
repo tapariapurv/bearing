@@ -61,6 +61,8 @@ struct PhoneRoot: View {
         .sheet(isPresented: $nav.seasonSetup) { SeasonSetup().bearingStyle() }
         .sheet(isPresented: $nav.dailySync) { DailySync().bearingStyle() }
         .sheet(isPresented: $nav.reflect) { ReflectView().bearingStyle() }
+        .sheet(isPresented: $nav.weekReview) { WeekReviewView().bearingStyle() }
+        .sheet(isPresented: $nav.lifeCheck) { LifeCheckView().bearingStyle() }
         .sheet(item: $nav.checkIn) { CheckInForm(item: $0).bearingStyle() }
         .onOpenURL { u in if let t = ["today": "Today", "tasks": "Tasks", "focus": "Focus", "coach": "Coach"][u.host ?? ""] { tab = t } }
         .onChange(of: "\(focus.phase)\(focus.paused)\(focus.title)\(focus.cycle)", initial: true) { LiveFocus.sync() }

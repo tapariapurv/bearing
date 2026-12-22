@@ -35,10 +35,17 @@ struct DailyLoop: View {
     var body: some View {
         let d = store.data, key = Date().dayKey
         let focused = d.sessions.contains { Calendar.current.isDateInToday($0.start) }
+        VStack(alignment: .leading, spacing: 10) {
+        OneThingCard()
         HStack(spacing: 8) {
             step("Plan", "calendar", d.plannedDay == key) { Nav.shared.dailySync = true }
             step("Focus", "scope", focused) { Nav.shared.page = .focus }
             step("Reflect", "moon.stars", d.reflections?.contains { $0.id == ReflectView.day.dayKey } == true) { Nav.shared.reflect = true }
+        }
+        HStack(spacing: 8) {
+            step("Weekly Review", "calendar.badge.checkmark", !store.reviewDue) { Nav.shared.weekReview = true }
+            step("Life Check", "chart.pie", (store.lastLifeCheck?.id ?? "") > Date().adding(days: -30).dayKey) { Nav.shared.lifeCheck = true }
+        }
         }
     }
     private func step(_ t: String, _ icon: String, _ done: Bool, _ act: @escaping () -> Void) -> some View {

@@ -1,0 +1,9 @@
+<resources>
+  <color name="bg">#F6F8F7</color>
+  <color name="brand">#2E9E74</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/bg</item><item name="android:colorAccent">#2E9E74</item><item name="android:windowLightStatusBar">true</item></style>
+  <string name="s_five">Just 5 minutes</string>
+  <string name="s_focus">Focus</string>
+  <string name="s_coach">Ask your coach</string>
+  <string name="s_today">Today</string>
+</resources>

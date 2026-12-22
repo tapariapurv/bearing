@@ -226,7 +226,7 @@ struct EventInfo: Hashable {
     func save(_ b: Block) -> String? {
         let g = GoogleCalendar.shared
         if b.eventID?.hasPrefix("g:") == true || (b.eventID == nil && g.isTarget) { g.push(b); return b.eventID }
-        guard granted, let cal = target else { return b.eventID }
+        guard !Store.isTesting, granted, let cal = target else { return b.eventID }   // tests never touch real calendars
         let e = b.eventID.flatMap { ek.event(withIdentifier: $0) } ?? {
             let n = EKEvent(eventStore: ek); n.calendar = cal; return n
         }()
@@ -500,7 +500,7 @@ struct AIActions: Decodable {
         if let a = d.aboutSummary, !a.isEmpty { o += "What you know about me: \(a)\n" }
         if let m = d.memory, !m.isEmpty { o += "Memory (what you've learned about me):\n"; for f in m { o += "- \(f)\n" } }
         if let qa = d.about, !qa.isEmpty { o += "My recent answers to your questions:\n"; for x in qa { o += "- \(x.q) \(x.a)\n" } }
-        o += loopContext
+        o += loopContext + Store.shared.ritualContext
         o += accountContext
         let ar = d.areas ?? []
         if !ar.isEmpty {

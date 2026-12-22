@@ -12,6 +12,8 @@ struct WidgetSnap: Codable {
     var planned = 0.0
     var due = 0
     var tasks: [String] = []
+    var oneThing: String?
+    var oneDone: Bool?
     var blocks: [Item] = []      // upcoming, soonest first
     #if os(macOS)
     static let group = "9556SWHS6Q.com.tapariapurv.bearing"   // team-prefixed: no provisioning profile needed on the Mac

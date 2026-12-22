@@ -31,13 +31,13 @@ function link(d, t) {
 const cmd = (d, type, args, extra = {}) => d.todoistToken && d.outbox.push({ uuid: uuid(), type, args, ...extra })
 export const relabel = (d, a) => d.tasks.filter(t => t.areaID === a.id && t.todoistID).forEach(t => cmd(d, 'item_update', { id: t.todoistID, labels: labels(d, t) }))
 
-export function addTask(d, { title, goalID, areaID, sub, due, notes = '', priority = 1 }) {
+export function addTask(d, { title, goalID, areaID, sub, due, dueText, notes = '', priority = 1 }) {
   const t = { id: uuid(), title, notes, project: '', priority, done: false }
   if (goalID) t.goalID = goalID; if (areaID) t.areaID = areaID; if (sub) t.sub = sub; if (due) t.due = iso(due)
   link(d, t)
   if (d.todoistToken) {
     t.todoistID = uuid(); const a = { content: title }, l = labels(d, t)
-    if (l.length) a.labels = l; if (due) a.due = { date: dayKey(due) }
+    if (l.length) a.labels = l; if (due) a.due = { date: dueText || dayKey(due) }
     cmd(d, 'item_add', a, { tempID: t.todoistID, taskID: t.id })
   }
   d.tasks.push(t); return t
@@ -47,7 +47,7 @@ export function updateTask(d, t, ch) {
   if (ch.title != null && ch.title !== t.title) a.content = t.title = ch.title
   if (ch.notes != null && ch.notes !== t.notes) a.description = t.notes = ch.notes
   if (ch.priority != null && ch.priority !== t.priority) a.priority = t.priority = ch.priority
-  if (ch.due !== undefined) { if (ch.due) { t.due = iso(ch.due); a.due = { date: dayKey(ch.due) } } else { delete t.due; a.due = null } }
+  if (ch.due !== undefined) { if (ch.due) { t.due = iso(ch.due); a.due = { date: ch.dueText || dayKey(ch.due) } } else { delete t.due; a.due = null } }
   if (ch.goalID !== undefined) ch.goalID ? t.goalID = ch.goalID : delete t.goalID
   if (ch.areaID !== undefined) ch.areaID ? t.areaID = ch.areaID : delete t.areaID
   if (ch.sub !== undefined) ch.sub ? t.sub = ch.sub : delete t.sub
@@ -82,3 +82,46 @@ export function writeJournal(d, k, text, replace) {
 }
 export const areaName = (d, id) => d.areas.find(a => a.id === id)?.name
 export const goalTitle = (d, id) => d.goals.find(g => g.id === id)?.title
+
+// One Thing, weekly review and life check: the same shapes as Rituals.swift.
+export const LIFE = ['Work', 'Money', 'Learning', 'Body', 'Mind', 'Rest', 'Partner', 'Family', 'Friends', 'Joy']
+export const oneThing = (d, k = dayKey()) => d.oneThing?.day === k ? d.oneThing : null
+export const latest = l => (l || []).reduce((a, b) => !a || b.id > a.id ? b : a, null)
+export const lowest = s => LIFE.filter(a => s[a] !== undefined && s[a] < 8).sort((a, b) => s[a] - s[b]).slice(0, 3)
+const openTask = (d, title) => d.tasks.find(t => !t.done && low(t.title) === low(title))
+const clean = l => (l || []).map(x => String(x).trim()).filter(Boolean)
+/** `at` carries the caller's day, its midnight and a free-slot finder when the server's clock isn't theirs. */
+export function setOneThing(d, raw, { day = dayKey(), midnight = parseDay(day), free = m => nextFree(d, m), dueText } = {}) {
+  const title = String(raw || '').trim(); if (!title) throw new Error('Say what it is first.')
+  const old = oneThing(d, day); if (old?.title === title) return old
+  if (old?.blockID) d.blocks = d.blocks.filter(b => b.id !== old.blockID || new Date(b.start) <= new Date())
+  const t = openTask(d, title) || addTask(d, { title, due: midnight, dueText }), m = d.prefs.blockMinutes || 60, end = +midnight + 864e5
+  let b = d.blocks.find(b => b.taskID === t.id && new Date(b.end) > new Date() && +new Date(b.start) < end)
+  if (!b) { const s = free(m); if (s && +s < end) b = addBlock(d, { title, start: s, minutes: m, goalID: t.goalID, taskID: t.id }) }
+  return d.oneThing = { day, title, taskID: t.id, ...(b && { blockID: b.id }) }
+}
+export function finishOneThing(d, done = true, day) {
+  const o = oneThing(d, day), t = o && d.tasks.find(t => t.id === o.taskID); if (!o) return
+  o.done = done; if (t && t.done !== done) setDone(d, t, done)
+}
+export function saveReview(d, { wins, improve, top }, { day = dayKey(), midnight = parseDay(day), free = (m, from) => nextFree(d, m, from), hold = true } = {}) {
+  const r = { id: day, wins: clean(wins), improve: clean(improve), top: clean(top).slice(0, 3) }, before = d.weekReviews?.find(x => x.id === day)?.top || []
+  d.weekReviews = [...(d.weekReviews || []).filter(x => x.id !== day), r]
+  if (hold) r.top.forEach((title, i) => {
+    if (before.includes(title)) return
+    const from = new Date(+midnight + (i + 1) * 864e5), t = openTask(d, title) || addTask(d, { title, due: from, dueText: dayKey(new Date(+parseDay(day) + (i + 1) * 864e5 + 432e5)) }), m = d.prefs.blockMinutes || 60, s = free(m, from)
+    if (s) addBlock(d, { title, start: s, minutes: m, goalID: t.goalID, taskID: t.id })
+  })
+  return r
+}
+export function saveLife(d, scores, day = dayKey()) {
+  const s = Object.fromEntries(Object.entries(scores || {}).filter(([k, v]) => LIFE.includes(k) && Number.isFinite(+v)).map(([k, v]) => [k, Math.min(10, Math.max(0, Math.round(+v)))]))
+  if (!Object.keys(s).length) throw new Error(`Use areas: ${LIFE.join(', ')}`)
+  const old = d.lifeChecks?.find(x => x.id === day), c = { id: day, scores: { ...old?.scores, ...s } }
+  d.lifeChecks = [...(d.lifeChecks || []).filter(x => x.id !== day), c]; return c
+}
+export function rituals(d, day) {
+  const o = oneThing(d, day), r = latest(d.weekReviews), c = latest(d.lifeChecks)
+  return { ...(o && { one_thing: { title: o.title, done: !!o.done || !!d.tasks.find(t => t.id === o.taskID)?.done } }), ...(r && { week_review: { date: r.id, wins: r.wins, improve: r.improve, top: r.top } }),
+    ...(c && { life_check: { date: c.id, scores: c.scores, lowest: lowest(c.scores) } }) }
+}

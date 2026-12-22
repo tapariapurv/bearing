@@ -18,6 +18,11 @@ Bearing is an independent project inspired by the goal-to-calendar workflow of p
 - **Blocking:** closes distracting apps and blocks websites during focus, with a delayed exit so you can't quit on impulse.
 - **Coach:** direct but kind AI coaching for goals, planning and reviews.
 - **Journal and Capture:** daily prompts, plus voice brain dumps of up to 90 minutes transcribed on your Mac. You can paste or import notes from tools like Wispr Flow.
+- **One thing:** choose what would make today count. Bearing adds it to your tasks and holds time for it.
+- **Just five minutes:** a five-minute start for when you don't feel like it. The timer keeps counting if you carry on.
+- **Weekly review:** wins, things to improve, goal status, and time held for your top three.
+- **Life check:** score ten areas of your life from 0 to 10 and see how the shape changes.
+- **Siri and Shortcuts:** 33 actions for focus, tasks, planning, goals, reviews, notes and the coach.
 - **Insights:** focus time by goal, session quality and recent sessions.
 
 ## Connect AI agents
@@ -26,7 +31,15 @@ Any MCP client can use Bearing, including Claude, ChatGPT, Codex, Gemini, Cursor
 
 ## Install
 
-Bearing runs on macOS 14 or later (Apple Silicon or Intel), iOS and iPadOS 18, watchOS 10, and Windows 10 or 11. macOS and iOS 26 get the Liquid Glass look. A browser extension (`extension/`, Chrome, Edge and Safari) blocks distracting sites and YouTube Shorts while you focus.
+Bearing runs on macOS 14 or later (Apple Silicon or Intel), iOS and iPadOS 18, watchOS 10, and Windows 10 or 11. macOS and iOS 26 get the Liquid Glass look. A browser extension (`extension/`, Chrome, Edge and Safari) blocks distracting sites and YouTube Shorts while you focus. A Raycast extension ([raycast/](raycast/README.md)) adds tasks, shows your day and runs focus sessions.
+
+**Windows:** download `Bearing-Windows.exe` from [Releases](https://github.com/tapariapurv/bearing/releases). **Android 8 or later:** download `Bearing.apk` and allow installs from your browser. **Anything else:** open the [web app](https://bearing-planner.vercel.app/app/). They connect with a sign-in key from Settings › Agents › Windows and the web on your Mac or iPhone.
+
+### iPhone, iPad and Apple Watch
+
+Bearing isn't in the App Store yet. With a Mac and Xcode, run `cd iOS && xcodegen`, open `Bearing.xcodeproj`, choose your own team under Signing & Capabilities, and run it on your phone. The Watch app installs with it. With a free Apple account, repeat this every 7 days.
+
+### Mac
 
 Download `Bearing.dmg` from [Releases](https://github.com/tapariapurv/bearing/releases) and drag Bearing to Applications. The app isn't notarized, so the first time you open it, go to System Settings > Privacy & Security and choose **Open Anyway**.
 
@@ -40,6 +53,7 @@ You only need the Xcode command line tools, not a paid developer account.
 ./build.sh --open   # build, install to /Applications, and launch
 ./build.sh --test   # run the tests
 ./build.sh --dmg    # build a disk image
+android/build.sh    # build the Android app (needs the Android SDK)
 ```
 
 ## Set up the coach
@@ -66,7 +80,6 @@ GOOGLE_SECRET=your-client-secret
 
 - Website blocking edits `/etc/hosts` through a small helper, which needs your admin password once. A browser using DNS over HTTPS can get around it.
 - Because the app is ad-hoc signed, macOS may ask for permissions again after you rebuild it.
-- Bearing runs on one Mac only, so there is no sync between devices.
 
 ## Music credits
 

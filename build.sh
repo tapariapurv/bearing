@@ -3,7 +3,7 @@
 # ./build.sh [--open] [--dmg] [--test]
 set -euo pipefail
 cd "$(dirname "$0")"
-V=2.7.1
+V=2.8.0
 A="/Applications/Bearing.app"
 B="build/Bearing"
 mkdir -p build
@@ -12,8 +12,10 @@ GOOGLE_ID=""; GOOGLE_SECRET=""
 [ -f google-client.local ] && . ./google-client.local
 echo "enum GoogleClient { static let id = \"$GOOGLE_ID\", secret = \"$GOOGLE_SECRET\" }" > build/GoogleClient.swift
 # macOS 14 and later; Liquid Glass shows on 26+. Release DMGs also carry an Intel slice for older Macs.
-SW="swiftc -O -parse-as-library -swift-version 5 Sources/*.swift iOS/Shared/Shared.swift build/GoogleClient.swift"
-$SW -target arm64-apple-macos14 -o "$B"
+SW="swiftc -O -parse-as-library -swift-version 5 -module-name Bearing Sources/*.swift iOS/Shared/Shared.swift build/GoogleClient.swift"
+# Siri and Shortcuts read their actions from metadata that Xcode normally makes; swiftc needs these flags for it.
+echo '["AnyResolverProviding","AppEntity","AppEnum","AppExtension","AppIntent","AppIntentsPackage","AppShortcutProviding","AppShortcutsProvider","AppUnionValue","AppUnionValueCasesProviding","DynamicOptionsProvider","EntityQuery","ExtensionPointDefining","IntentValueQuery","Resolver","TransientEntity","_AssistantIntentsProvider","_GenerativeFunctionExtractable","_IntentValueRepresentable"]' > build/protocols.json
+$SW -wmo -target arm64-apple-macos14 -o "$B" -emit-const-values-path build/Bearing.swiftconstvalues -Xfrontend -const-gather-protocols-file -Xfrontend build/protocols.json
 if [[ " $* " == *" --dmg "* ]]; then $SW -target x86_64-apple-macos14 -o "$B-x86"; lipo -create "$B" "$B-x86" -output "$B-u"; mv "$B-u" "$B"; rm "$B-x86"; fi
 
 rm -rf "$A"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
@@ -43,6 +45,12 @@ cat > "$A/Contents/Info.plist" <<EOF
 <key>NSAppleEventsUsageDescription</key><string>Bearing plays and pauses Spotify or Apple Music during focus sessions.</string>
 </dict></plist>
 EOF
+ls "$PWD"/Sources/*.swift "$PWD/iOS/Shared/Shared.swift" > build/sources.txt; echo "$PWD/build/Bearing.swiftconstvalues" > build/constvalues.txt
+sed -i '' -E "s#\"file\" *: *\"(Sources|iOS)/#\"file\": \"$PWD/\1/#" build/Bearing.swiftconstvalues   # the tool only matches full paths
+xcrun appintentsmetadataprocessor --output "$A/Contents/Resources" --toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" --module-name Bearing \
+  --sdk-root "$(xcrun --sdk macosx --show-sdk-path)" --xcode-version "$(xcodebuild -version | awk '/Build version/{print $3}')" --platform-family macOS --deployment-target 14.0 \
+  --target-triple arm64-apple-macos14 --source-file-list build/sources.txt --swift-const-vals-list build/constvalues.txt --force --quiet-warnings > build/appintents.log 2>&1 || { cat build/appintents.log; exit 1; }
+[ -f "$A/Contents/Resources/Metadata.appintents/extract.actionsdata" ] || { cat build/appintents.log; echo "No Shortcuts metadata"; exit 1; }
 # Desktop widgets: an Xcode-built extension inside the app, sharing a team-prefixed app group.
 (cd iOS && xcodegen generate -q && xcodebuild -project Bearing.xcodeproj -scheme BearingMacWidgets -configuration Release -derivedDataPath ../build/xc CODE_SIGNING_ALLOWED=NO ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO -quiet build) || exit 1
 mkdir -p "$A/Contents/PlugIns"; rm -rf "$A/Contents/PlugIns/BearingWidgets.appex"

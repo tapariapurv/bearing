@@ -1,0 +1,14 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="five" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/s_five">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tapariapurv.bearing" android:targetClass="com.tapariapurv.bearing.Main" android:data="bearing://five"/>
+  </shortcut>
+  <shortcut android:shortcutId="focus" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/s_focus">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tapariapurv.bearing" android:targetClass="com.tapariapurv.bearing.Main" android:data="bearing://Focus"/>
+  </shortcut>
+  <shortcut android:shortcutId="coach" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/s_coach">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tapariapurv.bearing" android:targetClass="com.tapariapurv.bearing.Main" android:data="bearing://Coach"/>
+  </shortcut>
+  <shortcut android:shortcutId="today" android:icon="@mipmap/icon" android:shortcutShortLabel="@string/s_today">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="com.tapariapurv.bearing" android:targetClass="com.tapariapurv.bearing.Main" android:data="bearing://Day"/>
+  </shortcut>
+</shortcuts>

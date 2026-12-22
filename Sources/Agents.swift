@@ -79,8 +79,54 @@ import UIKit
             }
         }
     }
+    // MARK: Sign in with Bearing (OAuth code + PKCE, used by the Raycast extension)
+    // bearing://connect asks the user, then sends a one-time code back to Raycast, which trades it for the token at POST /token.
+    private var grants: [String: (challenge: String, until: Date)] = [:]   // code → its PKCE challenge
+    /// Codes only ever go to Raycast itself, never to a web page or another app.
+    static func mayRedirect(_ u: URL?) -> Bool { u?.scheme == "raycast" && u?.host == "oauth" }
+    func issue(_ challenge: String) -> String {
+        grants = grants.filter { $0.value.until > Date() }
+        let c = Web.newKey(); grants[c] = (challenge, Date().addingTimeInterval(300)); return c
+    }
+    func redeem(_ code: String, verifier: String) -> String? {
+        guard let g = grants.removeValue(forKey: code) else { NSLog("Bearing sign-in: unknown or used code"); return nil }   // one try per code
+        guard g.until > Date(), GoogleCalendar.challenge(verifier) == g.challenge else { NSLog("Bearing sign-in: expired code or wrong verifier"); return nil }
+        return token
+    }
+    #if os(macOS)
+    func connect(_ u: URL) async {
+        let q = Dictionary((URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
+        guard let back = q["redirect_uri"].flatMap(URL.init(string:)), Self.mayRedirect(back), let ch = q["code_challenge"], !ch.isEmpty, q["code_challenge_method"] == "S256" else { return }
+        func send(_ k: String, _ v: String) {
+            var c = URLComponents(url: back, resolvingAgainstBaseURL: false)!
+            c.queryItems = (c.queryItems ?? []) + [.init(name: k, value: v), .init(name: "state", value: q["state"] ?? "")]
+            NSWorkspace.shared.open(c.url!)
+        }
+        func who() -> String? { Store.shared.data.prefs.profile?.email }
+        NSApp.activate()
+        if who() == nil {
+            let al = NSAlert(); al.messageText = "Sign in to connect Raycast"; al.informativeText = "Sign in to Bearing with Google first. Your browser will open."
+            al.addButton(withTitle: "Sign in with Google"); al.addButton(withTitle: "Cancel")
+            guard al.runModal() == .alertFirstButtonReturn else { return send("error", "access_denied") }
+            await GoogleCalendar.shared.connect(); NSApp.activate()
+        }
+        guard let email = who() else { return send("error", "access_denied") }
+        let al = NSAlert(); al.messageText = "Connect Raycast to Bearing?"
+        al.informativeText = "Signed in as \(email). Raycast will follow your permissions in Settings › Agents\(enabled ? "." : ", and this turns that connection on.")"
+        al.addButton(withTitle: "Connect"); al.addButton(withTitle: "Cancel")
+        guard al.runModal() == .alertFirstButtonReturn else { return send("error", "access_denied") }
+        if !enabled { enabled = true }
+        send("code", issue(ch))
+    }
+    #endif
     private var agentName = "Agent"
     func handle(_ request: String, auth: String, body: Data) async -> (Int, Data) {
+        if request.hasPrefix("POST /token ") {
+            let p = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+            if !enabled { NSLog("Bearing sign-in: agents are off") }
+            guard enabled, let t = redeem(p?["code"] as? String ?? "", verifier: p?["code_verifier"] as? String ?? "") else { return (401, Self.json(["error": "invalid_grant"])) }
+            return (200, Self.json(["access_token": t, "token_type": "Bearer", "scope": ""]))
+        }
         guard request.hasPrefix("POST /mcp") else { return request.hasPrefix("GET /mcp") ? (405, Data()) : (404, Data()) }
         guard enabled, auth == "Bearer " + token else { return (401, Data(#"{"error":"Bad or missing token. Copy it from Bearing › Settings › Agents."}"#.utf8)) }
         guard let m = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] else { return (200, Self.json(["jsonrpc": "2.0", "id": NSNull(), "error": ["code": -32700, "message": "Parse error"]])) }
@@ -113,6 +159,7 @@ import UIKit
             "area": s("Class or project name"), "sub_project": s("Sub-project name"), "goal": s("Goal title"), "query": s("Text in the title"),
             "due_before": s("YYYY-MM-DD, inclusive"), "include_done": ["type": "boolean"]], required: []),
         Tool(name: "get_schedule", scope: "read", about: "Time blocks (with ids) and calendar events, day by day.", props: ["date": s("YYYY-MM-DD, default today"), "days": ["type": "integer", "description": "1 to 14, default 1"]], required: []),
+        Tool(name: "get_today", scope: "read", about: "Today at a glance in one call: the focus session running now, today's schedule, and open tasks due today or overdue.", props: [:], required: []),
         Tool(name: "get_task", scope: "read", about: "One task with every field.", props: ["id": s("Task id")], required: ["id"]),
         Tool(name: "list_goals", scope: "read", about: "Season goals with why, metric, weekly hour target, status, notes and hours focused in the last 7 days.", props: [:], required: []),
         Tool(name: "get_journal", scope: "read", about: "Journal entries between two dates.", props: ["from": s("YYYY-MM-DD, default 7 days ago"), "to": s("YYYY-MM-DD, default today")], required: []),
@@ -126,10 +173,11 @@ import UIKit
         Tool(name: "delete_block", scope: "delete", about: "Remove a time block.", props: ["id": s("Block id from get_schedule")], required: ["id"]),
         Tool(name: "add_task", scope: "write", about: "Add a task. It syncs to Todoist tagged with its class/project and sub-project.", props: [
             "title": s("Task title"), "area": s("Class or project name"), "sub_project": s("Sub-project inside the class"), "goal": s("Goal title"),
-            "due": s("YYYY-MM-DD"), "priority": ["type": "integer", "description": "1 normal to 4 urgent"], "notes": s("Details"),
+            "typed": ["type": "boolean", "description": "Read dates, repeats, priority and class names out of the title, as Bearing's own add field does"],
+            "due": s("YYYY-MM-DD"), "time": s("HH:MM, 24-hour, when it is due at a time of day"), "priority": ["type": "integer", "description": "1 normal to 4 urgent"], "notes": s("Details"),
             "resources": ["type": "array", "items": ["type": "string"], "description": "Links, Google Drive links or file paths"]], required: ["title"]),
         Tool(name: "update_task", scope: "edit", about: "Change a task. Only the fields you pass change; pass an empty string to clear due or sub_project.", props: [
-            "id": s("Task id"), "title": s(""), "area": s("Class or project name"), "sub_project": s(""), "goal": s("Goal title"), "due": s("YYYY-MM-DD"),
+            "id": s("Task id"), "title": s(""), "area": s("Class or project name"), "sub_project": s(""), "goal": s("Goal title"), "due": s("YYYY-MM-DD; keeps the time of day unless you pass time"), "time": s("HH:MM, 24-hour; empty clears it"),
             "priority": ["type": "integer"], "notes": s(""), "add_resources": ["type": "array", "items": ["type": "string"]]], required: ["id"]),
         Tool(name: "complete_task", scope: "edit", about: "Mark a task done (or not done with done=false).", props: ["id": s("Task id"), "done": ["type": "boolean"]], required: ["id"]),
         Tool(name: "delete_task", scope: "delete", about: "Delete a task.", props: ["id": s("Task id")], required: ["id"]),
@@ -139,11 +187,18 @@ import UIKit
         Tool(name: "delete_area", scope: "delete", about: "Remove a class or project. Its tasks stay, unsorted.", props: ["name": s("Class or project name")], required: ["name"]),
         Tool(name: "time_block", scope: "write", about: "Block time on the calendar for a task.", props: [
             "id": s("Task id"), "start": s("YYYY-MM-DDTHH:MM; default the next free slot"), "minutes": ["type": "integer"]], required: ["id"]),
+        Tool(name: "get_rituals", scope: "read", about: "Today's one thing, the last weekly review and the last life check (satisfaction per life area, 0 to 10).", props: [:], required: []),
+        Tool(name: "set_one_thing", scope: "write", about: "Set the one most important thing for today. Adds the task if it's new and holds time for it.", props: ["title": s("The one thing")], required: ["title"]),
+        Tool(name: "save_week_review", scope: "write", about: "Save this week's review and hold time for the top priorities, one a day from tomorrow.", props: ["wins": ["type": "array", "items": ["type": "string"]], "improve": ["type": "array", "items": ["type": "string"]], "top": ["type": "array", "items": ["type": "string"], "description": "Up to three priorities"]], required: ["wins", "top"]),
+        Tool(name: "save_life_check", scope: "write", about: "Save satisfaction scores for life areas: \(LifeCheck.areas.joined(separator: ", ")).", props: ["scores": ["type": "object", "description": "Area name to a score from 0 to 10"]], required: ["scores"]),
+        Tool(name: "start_focus", scope: "write", about: "Start a focus session on this device, on a task or a free title.", props: ["minutes": ["type": "integer", "description": "Length; default is the user's usual timer. 5 is a five-minute start that keeps counting"], "id": s("Task id"), "title": s("What to focus on")], required: []),
+        Tool(name: "stop_focus", scope: "write", about: "End the focus session on this device (after the wait, if strict blocking is on).", props: [:], required: []),
     ]
 
     private func call(_ name: String, _ a: [String: Any]) async -> [String: Any] {
         func reply(_ text: String, error: Bool = false) -> [String: Any] {
-            log.insert(Entry(agent: agentName, tool: name, result: error ? "✕ " + text.prefix(80) : "✓"), at: 0); log = Array(log.prefix(100))
+            // Widgets poll get_today every minute; logging each one would push real activity out of the log.
+            if error || name != "get_today" { log.insert(Entry(agent: agentName, tool: name, result: error ? "✕ " + text.prefix(80) : "✓"), at: 0); log = Array(log.prefix(100)) }
             return ["content": [["type": "text", "text": text]], "isError": error]
         }
         guard let tool = Self.tools.first(where: { $0.name == name }) else { return reply("Unknown tool \(name)", error: true) }
@@ -188,10 +243,27 @@ import UIKit
         func goal(_ n: String) throws -> Goal { guard let g = st.goals.first(where: { $0.title.caseInsensitiveCompare(n) == .orderedSame || $0.id.uuidString == n }) else { throw Fail(description: "No goal named \(n).") }; return g }
         func task() throws -> TaskItem { guard let t = st.data.tasks.first(where: { $0.id.uuidString == str("id") }) else { throw Fail(description: "No task with that id.") }; return t }
         func day(_ s: String?) throws -> Date? { guard let s, !s.isEmpty else { return nil }; let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; guard let d = f.date(from: s) else { throw Fail(description: "Use YYYY-MM-DD, got \(s)") }; return d }
+        /// The due day and optional time. A new day alone keeps the old time; an empty time clears it.
+        func when(_ old: Date? = nil) throws -> Date? {
+            guard let d = str("due") == nil ? old?.startOfDay : try day(str("due")) else { return nil }
+            let cal = Calendar.current
+            guard let t = str("time") else {
+                guard let old else { return d }
+                return cal.date(bySettingHour: cal.component(.hour, from: old), minute: cal.component(.minute, from: old), second: 0, of: d)
+            }
+            if t.isEmpty { return d }
+            let p = t.split(separator: ":").compactMap { Int($0) }
+            guard p.count == 2, 0..<24 ~= p[0], 0..<60 ~= p[1] else { throw Fail(description: "Use HH:MM for time, got \(t)") }
+            return cal.date(bySettingHour: p[0], minute: p[1], second: 0, of: d)
+        }
         func out(_ o: Any) -> String { String(decoding: Self.json(o), as: UTF8.self) }
         func row(_ t: TaskItem) -> [String: Any] {
             var r: [String: Any] = ["id": t.id.uuidString, "title": t.title, "done": t.done, "priority": t.priority]
-            if let d = t.due { r["due"] = d.dayKey }
+            if let d = t.due {
+                r["due"] = d.dayKey
+                let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                if d != d.startOfDay { r["time"] = String(format: "%02d:%02d", c.hour!, c.minute!) }
+            }
             if let x = st.data.areas?.first(where: { $0.id == t.areaID }) { r["area"] = x.name; r["kind"] = x.isClass ? "class" : "project" }
             if let s = t.sub { r["sub_project"] = s }
             if let g = st.goal(t.goalID) { r["goal"] = g.title }
@@ -228,6 +300,12 @@ import UIKit
             let ev = CalendarService.shared.events(from: d, to: e).map { ["title": $0.title, "start": f.string(from: $0.start), "end": f.string(from: $0.end), "kind": "event"] }
             return out((b + ev).sorted { $0["start"]! < $1["start"]! })
         case "get_task": return out(row(try task()))
+        case "get_today":
+            let f = Focus.shared
+            func json(_ s: String) -> Any { (try? JSONSerialization.jsonObject(with: Data(s.utf8))) ?? [] }
+            let focus: [String: Any] = ["active": f.active, "title": f.title, "paused": f.paused, "rest": f.phase == .rest, "started": Int(f.start.timeIntervalSince1970),
+                        "focused_minutes": Int(f.worked / 60), "phase_left_minutes": Int((f.phaseLeft / 60).rounded(.up))]
+            return out(["today": Date().dayKey, "focus": focus, "schedule": json(try run("get_schedule", [:])), "due": json(try run("list_tasks", ["due_before": Date().dayKey]))])
         case "list_goals":
             let wk = Date().adding(days: -7)
             return out(st.goals.map { g -> [String: Any] in
@@ -283,7 +361,8 @@ import UIKit
             guard let title = str("title"), !title.isEmpty else { throw Fail(description: "title is required") }
             let ar = try str("area").map(area), sub = str("sub_project").flatMap { $0.isEmpty ? nil : $0 }
             if sub != nil, ar?.isClass != true { throw Fail(description: "sub_project needs a class in area") }
-            st.addTask(title, goal: try str("goal").map(goal)?.id, area: ar?.id, sub: sub, due: try day(str("due")))
+            let g = try str("goal").map(goal)?.id, due = try when()
+            if a["typed"] as? Bool == true { st.addTyped(title, goal: g, area: ar?.id, sub: sub, due: due) } else { st.addTask(title, goal: g, area: ar?.id, sub: sub, due: due) }
             var t = st.data.tasks[0]
             if let p = a["priority"] as? Int { t.priority = min(4, max(1, p)) }
             if let n = str("notes") { t.notes = n }
@@ -296,7 +375,7 @@ import UIKit
             if let v = str("area") { t.areaID = v.isEmpty ? nil : try area(v).id; if t.areaID == nil || st.data.areas?.first(where: { $0.id == t.areaID })?.isClass != true { t.sub = nil } }
             if let v = str("sub_project") { t.sub = v.isEmpty ? nil : v }
             if let v = str("goal") { t.goalID = v.isEmpty ? nil : try goal(v).id }
-            if let v = str("due") { t.due = try day(v) }
+            if str("due") != nil || str("time") != nil { t.due = try when(t.due) }
             if let p = a["priority"] as? Int { t.priority = min(4, max(1, p)) }
             if let n = str("notes") { t.notes = n }
             if let r = a["add_resources"] as? [String] { t.resources = (t.resources ?? []) + r }
@@ -323,6 +402,32 @@ import UIKit
             if let s = str("start"), !s.isEmpty { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; guard let d = f.date(from: s) else { throw Fail(description: "Use YYYY-MM-DDTHH:MM") }; start = d }
             st.block(task: t, at: start, minutes: m)
             return "Block \(st.data.blocks.last!.id.uuidString): blocked \(m) min for \(t.title) at \(start.formatted(.dateTime.weekday().hour().minute()))"
+        case "get_rituals":
+            var r: [String: Any] = [:]
+            if let x = st.oneThing { r["one_thing"] = ["title": x.title, "done": x.done == true || st.task(x.taskID)?.done == true] }
+            if let x = st.lastReview { r["week_review"] = ["date": x.id, "wins": x.wins, "improve": x.improve, "top": x.top] }
+            if let x = st.lastLifeCheck { r["life_check"] = ["date": x.id, "scores": x.scores, "lowest": x.lowest] }
+            return out(r)
+        case "set_one_thing":
+            guard let x = st.setOneThing(str("title") ?? "") else { throw Fail(description: "title is required") }
+            let b = st.data.blocks.first { $0.id == x.blockID }
+            return "Today's one thing is \(x.title)" + (b.map { ", at \($0.start.clock)" } ?? "")
+        case "save_week_review":
+            st.saveReview(wins: a["wins"] as? [String] ?? [], improve: a["improve"] as? [String] ?? [], top: a["top"] as? [String] ?? [], schedule: true); return "Weekly review saved"
+        case "save_life_check":
+            let v = (a["scores"] as? [String: Any] ?? [:]).compactMapValues { $0 as? Int }
+            guard v.keys.contains(where: LifeCheck.areas.contains) else { throw Fail(description: "Use areas: \(LifeCheck.areas.joined(separator: ", "))") }
+            st.saveLifeCheck(v); return "Life check saved"
+        case "start_focus":
+            let f = Focus.shared, m = a["minutes"] as? Int
+            guard !f.active else { throw Fail(description: "Already focusing\(f.title.isEmpty ? "" : " on \(f.title)")") }
+            if str("id") != nil { let t = try task(); f.begin(title: t.title, goal: t.goalID, task: t.id, minutes: m, warmUp: m == 5) } else { f.begin(title: str("title") ?? "", minutes: m, warmUp: m == 5) }
+            return "Focusing\(f.title.isEmpty ? "" : " on \(f.title)")"
+        case "stop_focus":
+            let f = Focus.shared
+            guard f.active else { throw Fail(description: "No focus session is running") }
+            f.requestStop()
+            return f.active ? "Strict blocking is on, so the session ends after the wait" : "Focus session ended"
         default: throw Fail(description: "Unknown tool")
         }
     }
