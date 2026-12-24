@@ -1,5 +1,5 @@
 # Builds the Windows installers (NSIS .exe and .msi) and the Linux app (AppImage and .deb), and attaches them to the release.
-name: Windows
+name: Windows and Linux
 on:
   release: { types: [published] }
   workflow_dispatch:
@@ -44,4 +44,7 @@ jobs:
         with: { name: linux, path: "windows/src-tauri/target/release/bundle/**/*.*" }
       - if: github.event_name == 'release'
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release upload "${{ github.event.release.tag_name }}" src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/deb/*.deb --clobber
+        run: |
+          cp src-tauri/target/release/bundle/appimage/*.AppImage Bearing-Linux.AppImage   # fixed names for download links
+          cp src-tauri/target/release/bundle/deb/*.deb Bearing-Linux.deb
+          gh release upload "${{ github.event.release.tag_name }}" Bearing-Linux.AppImage Bearing-Linux.deb src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/deb/*.deb --clobber

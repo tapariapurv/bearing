@@ -208,3 +208,25 @@ export function rituals(d, day) {
   return { ...(o && { one_thing: { title: o.title, done: !!o.done || !!d.tasks.find(t => t.id === o.taskID)?.done } }), ...(r && { week_review: { date: r.id, wins: r.wins, improve: r.improve, top: r.top } }),
     ...(c && { life_check: { date: c.id, scores: c.scores, lowest: lowest(c.scores) } }) }
 }
+
+// ---- Time zones ----
+/** Minutes a zone is ahead of UTC at a moment. */
+export function zoneOffset(zone, at = Date.now()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(at).map(x => [x.type, +x.value]))
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - at) / 60000)
+}
+/** The moment a clock in that zone shows this date and time (as Date.UTC milliseconds). */
+export const inZone = (wall, zone) => { const a = wall - zoneOffset(zone, wall) * 60000; return new Date(wall - zoneOffset(zone, a) * 60000) }
+const ZONES = { et: 'America/New_York', est: 'America/New_York', edt: 'America/New_York', ct: 'America/Chicago', cst: 'America/Chicago', cdt: 'America/Chicago', mst: 'America/Denver', mdt: 'America/Denver', pt: 'America/Los_Angeles', pst: 'America/Los_Angeles', pdt: 'America/Los_Angeles',
+  utc: 'UTC', gmt: 'UTC', bst: 'Europe/London', cet: 'Europe/Paris', cest: 'Europe/Paris', ist: 'Asia/Kolkata', india: 'Asia/Kolkata', kolkata: 'Asia/Kolkata', mumbai: 'Asia/Kolkata', delhi: 'Asia/Kolkata', jst: 'Asia/Tokyo', sgt: 'Asia/Singapore', aest: 'Australia/Sydney', 'san francisco': 'America/Los_Angeles', beijing: 'Asia/Shanghai' }
+/** "Call Ana 3pm London" → its title and the moment, on that day in London; null when it doesn't end that way. */
+export function zoned(text, day = new Date()) {
+  const m = /^(.+?)\s+(?:at\s+)?(\d{1,2})(?::([0-5]\d))?\s*(am|pm)?\s+(?:in\s+)?([a-z][a-z .'-]{1,24})$/i.exec(text.trim()); if (!m || (!m[3] && !m[4])) return null
+  let h = +m[2]; if (m[4] ? h < 1 || h > 12 : h > 23) return null; if (m[4]) h = h % 12 + (/pm/i.test(m[4]) ? 12 : 0)
+  const n = low(m[5]), zone = ZONES[n] || (Intl.supportedValuesOf?.('timeZone') || []).find(z => low(z.split('/').pop().replace(/_/g, ' ')) === n); if (!zone) return null
+  return { title: m[1], zone, start: inZone(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), h, +(m[3] || 0)), zone) }
+}
+/** Moves unfinished future blocks so they show the same clock time in the new zone. */
+export function shiftZone(d, from, to, now = Date.now()) {
+  for (const b of d.blocks) if (!b.done && +new Date(b.start) > now) for (const k of ['start', 'end']) { const x = +new Date(b[k]); b[k] = iso(inZone(x + zoneOffset(from, x) * 60000, to)) }
+}

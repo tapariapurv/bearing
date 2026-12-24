@@ -5,10 +5,15 @@
 body{font:14px system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);margin:0;width:300px;padding:16px}
 h1{font:600 22px Georgia,serif;margin:0 0 4px} .mute{color:var(--mute)} .card{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}
 button{font:inherit;border:0;border-radius:999px;padding:8px 14px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer} button.ghost{background:none;color:var(--mute)}
+input[type=time],textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;box-sizing:border-box} textarea{width:100%;height:96px;resize:vertical;margin-top:8px} select{width:100%;margin-top:8px} .days{display:flex;gap:4px;margin:8px 0} .days button{flex:1;padding:6px 0;background:var(--bg);color:var(--mute)} .days button[aria-pressed=true]{background:var(--brand);color:#fff} [hidden]{display:none!important}
 .row{display:flex;justify-content:space-between;padding:4px 0} label{display:flex;gap:8px;align-items:center;margin-top:12px}
 </style>
 <h1>Bearing Focus</h1><div id="status" class="mute"></div>
 <div style="margin-top:12px;display:flex;gap:6px" id="actions"></div>
 <label><input type="checkbox" id="shorts"> Always block YouTube Shorts</label>
+<div class="card"><label for="mode" style="margin:0"><b>Block these sites</b></label>
+<select id="mode"><option value="focus">While I focus</option><option value="schedule">On a schedule</option><option value="always">Always</option></select>
+<div id="plan" hidden><div class="days" id="days"></div><div class="row"><input type="time" id="from" aria-label="From"><span class="mute" style="align-self:center">to</span><input type="time" id="to" aria-label="To"></div></div>
+<textarea id="sites" aria-label="Sites to block, one per line" spellcheck="false"></textarea><div class="mute" id="also"></div></div>
 <div class="card"><b>Distracting sites today</b><div id="today"></div><div class="mute" id="week" style="margin-top:6px"></div></div>
 <script src="popup.js"></script>

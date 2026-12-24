@@ -31,9 +31,13 @@ Any MCP client can use Bearing, including Claude, ChatGPT, Codex, Gemini, Cursor
 
 ## Install
 
-Bearing runs on macOS 14 or later (Apple Silicon or Intel), iOS and iPadOS 18, watchOS 10, and Windows 10 or 11. macOS and iOS 26 get the Liquid Glass look. A browser extension (`extension/`, Chrome, Edge and Safari) blocks distracting sites and YouTube Shorts while you focus. A Raycast extension ([raycast/](raycast/README.md)) adds tasks, shows your day and runs focus sessions.
+Bearing runs on macOS 14 or later (Apple Silicon or Intel), iOS and iPadOS 18, watchOS 10, Windows 10 or 11, and Linux (x86-64, Ubuntu 22.04 or newer and similar). macOS and iOS 26 get the Liquid Glass look. The web, Windows, Linux and Android apps come in English, Spanish, French, German and Hindi, and run [plugins](PLUGINS.md). A Raycast extension ([raycast/](raycast/README.md)) adds tasks, shows your day and runs focus sessions.
 
-**Windows:** download `Bearing-Windows.exe` from [Releases](https://github.com/tapariapurv/bearing/releases). **Android 8 or later:** download `Bearing.apk` and allow installs from your browser. **Anything else:** open the [web app](https://bearing-planner.vercel.app/app/). They connect with a sign-in key from Settings › Agents › Windows and the web on your Mac or iPhone.
+**Windows:** download `Bearing-Windows.exe` from [Releases](https://github.com/tapariapurv/bearing/releases). **Linux:** download `Bearing-Linux.AppImage`, make it executable and open it, or install `Bearing-Linux.deb`. **Android 8 or later:** download `Bearing.apk` and allow installs from your browser. **Anything else:** open the [web app](https://bearing-planner.vercel.app/app/). They connect with a sign-in key from Settings › Agents › Windows and the web on your Mac or iPhone.
+
+### Browser extension
+
+Bearing Focus blocks distracting sites and YouTube Shorts while you focus, on a schedule or always. It works in Chrome, Edge, Brave, Arc, Opera, Vivaldi and other Chromium browsers: open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick the `extension/` folder. For Safari, run `extension/safari.sh`. It follows focus sessions from the Mac, Windows, Linux and web apps, and has its own timer.
 
 ### iPhone, iPad and Apple Watch
 

@@ -159,8 +159,10 @@ struct Prefs: Codable {
     var hours: [String: [Int]]?   // working hours by weekday, "0" is Sunday; [0, 0] is a day off
     var buffer: Int?, capacity: Int?, breakEvery: Int?, autoMove: Bool?   // minutes between blocks, minutes in a full day, break reminder
     var appearance: String?, accent: String?, zone: String?   // "light" or "dark", hex color, second time zone
+    var lang: String?, homeZone: String?, plugins: [PluginItem]?   // set and used by the web, Windows and Linux apps; kept here so syncing doesn't drop them
     var blockLength: Int { blockMinutes ?? 60 }
 }
+struct PluginItem: Codable, Hashable { var id: String; var code: String?, store: String? }
 struct Profile: Codable, Hashable {
     var name = "", email = ""
     var symbol: String?        // chosen avatar icon (SF Symbol); nil shows initials

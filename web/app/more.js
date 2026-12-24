@@ -1,9 +1,11 @@
 // Boards, matrix, timeline, year, weeks, habits and countdowns: one page, "Views".
-import { html, useState } from './vendor/preact.js'
+import { useState } from './vendor/preact.js'
+import { html, t as tr, lang, confirm, prompt } from './lang.js'
+import { Plugins } from './plugins.js'
 import * as C from '../core.js'
 import { data, save, toast, tint, ls, go, addDays, sameDay, complete, TaskEditor } from './app.js'
 
-const day = (d, o) => new Date(d).toLocaleDateString([], o || { month: 'short', day: 'numeric' })
+const day = (d, o) => new Date(d).toLocaleDateString(lang(), o || { month: 'short', day: 'numeric' })
 const monday = d => addDays(d, -((d.getDay() + 6) % 7))
 const midnight = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x }
 const days = (a, b) => Math.round((midnight(b) - midnight(a)) / 864e5)
@@ -30,7 +32,7 @@ function Board() {
   const drop = (e, c) => { const x = dragged(e); save(d => { const t = d.tasks.find(t => t.id === x); if (!t) return; if (c === last) { if (!t.done) C.setDone(d, t, true) } else { if (t.done) C.setDone(d, t, false); t.column = c } }) }
   const make = () => {
     const name = prompt('Name the board')?.trim(); if (!name) return
-    const cols = [...new Set((prompt('Columns, separated by commas. The last one marks tasks done.', 'To do, Doing, Review, Done') || '').split(',').map(s => s.trim()).filter(Boolean))]; if (cols.length < 2) return toast('A board needs at least two columns')
+    const cols = [...new Set((prompt('Columns, separated by commas. The last one marks tasks done.', tr('To do, Doing, Review, Done')) || '').split(',').map(s => s.trim()).filter(Boolean))]; if (cols.length < 2) return toast('A board needs at least two columns')
     const filter = (prompt('Show only some tasks? For example: #work p1 week. Leave empty for all.') || '').trim(), nb = { id: C.uuid(), name, columns: cols, ...(filter && { filter }) }
     save(d => { d.boards = [...(d.boards || []), nb] }); setId(nb.id)
   }
@@ -49,7 +51,7 @@ function Matrix() {
       const urgent = !!t.due && C.dayKey(t.due) <= C.dayKey(tom); if (urgent !== (q % 2 === 0)) ch.due = urgent ? later : midnight(k)
       C.updateTask(d, t, ch) }) }
   return html`<p class="sub small" style="margin-bottom:14px">Important means P1 or P2. Urgent means due by tomorrow. Dragging a task changes both to fit.</p>
-    <div class="quad">${QUAD.map(([n, s], q) => html`<div class="kcol" onDragOver=${over} onDrop=${e => drop(e, q)}><div class="khead">${n}<span class="mute">${s}</span></div>${open.filter(t => C.quadrant(t) === q).map(t => html`<${Card} t=${t} key=${t.id}/>`)}</div>`)}</div>`
+    <div class="quad">${QUAD.map(([n, s], q) => html`<div class="kcol" onDragOver=${over} onDrop=${e => drop(e, q)}><div class="khead">${tr(n)}<span class="mute">${tr(s)}</span></div>${open.filter(t => C.quadrant(t) === q).map(t => html`<${Card} t=${t} key=${t.id}/>`)}</div>`)}</div>`
 }
 
 function Nav({ label, back, now, next }) {
@@ -105,9 +107,9 @@ function Countdowns() {
     <form class="card row wrap" onSubmit=${add}><input class="grow" name="t" placeholder="Finals, launch day, a trip" style="min-width:180px"/><input name="d" type="date" style="width:auto"/><button class="primary">Add countdown</button></form>`
 }
 
-const TABS = { Board, Matrix, Timeline, Weeks, Year, Habits, Countdowns }
+const TABS = { Board, Matrix, Timeline, Weeks, Year, Habits, Countdowns, Plugins }
 export function Views() {
   const [tab, setTab] = useState(ls('view') in TABS ? ls('view') : 'Board'), T = TABS[tab]
   return html`<div class="page" style="max-width:1400px"><div class="row wrap" style="margin-bottom:18px"><h1 class="grow">Views</h1>
-    <div class="seg" style="overflow-x:auto;max-width:100%">${Object.keys(TABS).map(k => html`<button class=${k === tab ? 'on' : ''} onClick=${() => { ls('view', k); setTab(k) }}>${k}</button>`)}</div></div><${T} key=${tab}/></div>`
+    <div class="seg" style="overflow-x:auto;max-width:100%">${Object.keys(TABS).map(k => html`<button class=${k === tab ? 'on' : ''} onClick=${() => { ls('view', k); setTab(k) }}>${tr(k)}</button>`)}</div></div><${T} key=${tab}/></div>`
 }
