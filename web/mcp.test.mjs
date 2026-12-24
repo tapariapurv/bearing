@@ -56,3 +56,14 @@ assert.equal(r.body.error, 'invalid_grant') // tampered code
 r = await c.default({ method: 'POST', body: { grant_type: 'authorization_code', code: `${p}.${c.sign(p)}`, code_verifier: 'wrong' } }, res())
 assert.equal(r.body.error, 'invalid_grant') // wrong verifier
 console.log('CONNECT PASSED')
+
+// The coach over MCP: applying a reply's changes lands on the caller's clock, once, and the chat reads back.
+{
+  const C = await import('./core.js'), { ask } = await import('./api/mcp.js'), z = { tz: 'Asia/Kolkata' }
+  const c = C.fill({ chat: [{ id: 'M1', role: 'assistant', text: 'Ok.\n<visual>{"type":"stats","items":[{"label":"Done","value":4}]}</visual>\n<actions>{"changes":[{"action":"add","title":"Write","day":"2026-01-05","start":"09:00","minutes":30}],"tasks":[{"title":"Call Sam"}]}</actions>' }] })
+  const got = (await ask(c, {}, { visuals: 'dark', ...z })).messages[0]
+  assert.equal(got.text, 'Ok.\n\n![](visual:0)'); assert.equal(got.svgs.length, 1); assert.equal(got.actions.length, 2); assert.equal(got.applied, false)
+  run(c, 'apply_coach', { id: 'M1', ...z })
+  assert.equal(c.blocks[0].start, '2026-01-05T03:30:00Z'); assert.equal(c.tasks[0].title, 'Call Sam')
+  assert.throws(() => run(c, 'apply_coach', { id: 'M1', ...z }), /Already/)
+}

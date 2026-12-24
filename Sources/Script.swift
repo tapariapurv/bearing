@@ -32,11 +32,13 @@ import SwiftUI
             }
         }
         c.setObject(native, forKeyedSubscript: "native" as NSString)
-        c.evaluateScript(source("trackers").replacingOccurrences(of: "(?m)^export ", with: "", options: .regularExpression) + """
+        let plain = { (f: String) in source(f).replacingOccurrences(of: "(?m)^export ", with: "", options: .regularExpression) }
+        c.evaluateScript(plain("trackers") + "\nconst coach = (() => {" + plain("coach") + "\nreturn { PERSONA, VISUALS, BRIEF, history, parts, pictures } })()\n" + """
 
         const http = r => new Promise((ok, no) => native(JSON.stringify(r), ok, m => no(Error(m))))
         const api = { services: () => services, microsoftStart: id => microsoftStart(http, id), microsoftDone: (id, d) => microsoftDone(http, id, d), dirty, logTarget,
-          sync: (k, v, t, x) => sync(k, v, http, t, x), sendTime: (k, v, ref, s, t) => sendTime(k, v, http, ref, s, t) }
+          sync: (k, v, t, x) => sync(k, v, http, t, x), sendTime: (k, v, ref, s, t) => sendTime(k, v, http, ref, s, t),
+          coachText: () => [coach.PERSONA, coach.VISUALS, coach.BRIEF], coachHistory: (d, z) => coach.history(JSON.parse(d), Date.now(), z), coachParts: coach.parts, coachPictures: coach.pictures }
         const start = (f, a, ok, no) => { (async () => api[f](...JSON.parse(a)))().then(r => ok(JSON.stringify(r ?? null)), e => no(String(e.message || e))) }
         const now = (f, a) => JSON.stringify(api[f](...JSON.parse(a)) ?? null)
         """)

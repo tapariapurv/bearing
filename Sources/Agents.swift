@@ -155,6 +155,9 @@ import UIKit
     private static func s(_ d: String) -> [String: Any] { ["type": "string", "description": d] }
     static let tools: [Tool] = [
         Tool(name: "get_overview", scope: "read", about: "The system in use, season goals, classes with their sub-projects, projects, and open task counts.", props: [:], required: []),
+        Tool(name: "ask_coach", scope: "read", about: "Message the user's Bearing coach, which knows their goals, tasks, schedule and focus history. The exchange joins the coach chat in Bearing. Without a message it returns the recent chat; with brief it returns today's morning brief.", props: [
+            "message": s("What to say to the coach"), "brief": ["type": "boolean"], "visuals": s("light or dark adds the coach's charts as SVG")], required: []),
+        Tool(name: "apply_coach", scope: "edit", about: "Make the calendar and task changes the coach suggested in one of its messages. Only when the user agrees.", props: ["id": s("Message id from ask_coach")], required: ["id"]),
         Tool(name: "list_tasks", scope: "read", about: "List tasks, open ones by default.", props: [
             "area": s("Class or project name"), "sub_project": s("Sub-project name"), "goal": s("Goal title"), "query": s("Text in the title"),
             "due_before": s("YYYY-MM-DD, inclusive"), "include_done": ["type": "boolean"]], required: []),
@@ -207,7 +210,19 @@ import UIKit
         case .ask: if !confirm(tool, a) { return reply("The user declined this request.", error: true) }
         case .allow: break
         }
-        do { return reply(try run(name, a)) } catch { return reply("\(error)", error: true) }
+        do { return reply(name == "ask_coach" ? try await askCoach(a) : try run(name, a)) } catch { return reply(name == "ask_coach" ? error.localizedDescription : "\(error)", error: true) }
+    }
+    private func askCoach(_ a: [String: Any]) async throws -> String {
+        struct Pictures: Decodable { var text: String, svgs: [String] }
+        func show(_ m: ChatMsg, id: String? = nil) -> [String: Any] {
+            let (text, acts) = Coach.split(m.text), p: Pictures? = Script.now("coachPictures", text, a["visuals"] as? String ?? "")
+            return ["id": id ?? m.id.uuidString, "role": m.role, "text": p?.text ?? text, "svgs": p?.svgs ?? [], "actions": acts?.lines ?? [], "applied": m.applied == true]
+        }
+        let said = (a["message"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(4000), l: [[String: Any]]
+        if !said.isEmpty { l = [show(try await Coach.ask(String(said)))] }
+        else if a["brief"] as? Bool == true { l = [show(ChatMsg(role: "assistant", text: try await Coach.brief()), id: "brief")] }
+        else { l = Store.shared.data.chat.suffix(20).map { show($0) } }
+        return String(decoding: Self.json(["messages": l]), as: UTF8.self)
     }
     private func confirm(_ t: Tool, _ a: [String: Any]) -> Bool {
         #if os(iOS)
@@ -234,7 +249,7 @@ import UIKit
     }
     /// The tools the coach may use, one line each.
     var coachGuide: String {
-        Self.tools.filter { $0.scope != "read" && mode($0.scope) != .off }.map { "- \($0.name): \($0.about) Args: \($0.props.keys.sorted().joined(separator: ", "))" }.joined(separator: "\n")
+        Self.tools.filter { $0.scope != "read" && $0.name != "apply_coach" && mode($0.scope) != .off }.map { "- \($0.name): \($0.about) Args: \($0.props.keys.sorted().joined(separator: ", "))" }.joined(separator: "\n")
     }
     private func run(_ name: String, _ a: [String: Any]) throws -> String {
         let st = Store.shared
@@ -396,6 +411,11 @@ import UIKit
             if !(st.data.areas![i].subs ?? []).contains(n) { st.data.areas![i].subs = (x.subs ?? []) + [n] }
             return "Added \(n) to \(x.name)"
         case "delete_area": let x = try area(str("name") ?? ""); st.deleteArea(x.id); return "Removed \(x.name)"
+        case "apply_coach":
+            guard let i = st.data.chat.firstIndex(where: { $0.id.uuidString == str("id") && $0.role == "assistant" }), let x = Coach.split(st.data.chat[i].text).1 else { throw Fail(description: "That message has no changes to apply") }
+            guard st.data.chat[i].applied != true else { throw Fail(description: "Already applied") }
+            st.data.chat[i].applied = true; Coach.perform(x)
+            return x.lines.joined(separator: "\n")
         case "time_block":
             let t = try task(), m = a["minutes"] as? Int ?? st.data.prefs.blockLength
             var start = st.nextFreeSlot(minutes: m)

@@ -23,7 +23,7 @@ cp "$B" "$A/Contents/MacOS/Bearing"
 [ -d Resources/Music ] && cp -R Resources/Music "$A/Contents/Resources/"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$A/Contents/Resources/"
 [ -f Resources/Assets.car ] && cp Resources/Assets.car "$A/Contents/Resources/"
-cp web/app/{trackers,themes,pluginlib}.js web/app/plugin.html "$A/Contents/Resources/"
+cp web/app/{trackers,coach,themes,pluginlib}.js web/app/plugin.html "$A/Contents/Resources/"
 node tools/strings.mjs; cp -R build/strings/*.lproj "$A/Contents/Resources/"   # the interface in other languages
 cat > "$A/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

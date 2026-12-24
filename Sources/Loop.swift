@@ -36,6 +36,7 @@ struct DailyLoop: View {
         let d = store.data, key = Date().dayKey
         let focused = d.sessions.contains { Calendar.current.isDateInToday($0.start) }
         VStack(alignment: .leading, spacing: 10) {
+        MorningBriefCard()
         OneThingCard()
         HStack(spacing: 8) {
             step("Plan", "calendar", d.plannedDay == key) { Nav.shared.dailySync = true }

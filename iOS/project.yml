@@ -14,6 +14,8 @@ targets:
       - path: ../Icon/AppIcon.icon
       - path: ../web/app/trackers.js
         buildPhase: resources
+      - path: ../web/app/coach.js
+        buildPhase: resources
       - path: ../web/app/themes.js
         buildPhase: resources
       - path: ../web/app/pluginlib.js

@@ -254,7 +254,7 @@ struct AskCoachIntent: AppIntent {
     static let description = IntentDescription("Asks your coach anything. It knows your goals, calendar, tasks and focus history.", categoryName: "Coach")
     @Parameter(title: "Question", requestValueDialog: "What do you want to ask?") var question: String
     @MainActor func perform() async throws -> some Told {
-        let r = try await AI.complete(system: Coach.system, prompt: question + "\n\nAnswer in at most three short spoken sentences. No markdown, no actions.")
+        let r = try await AI.complete(system: Coach.system, prompt: question + "\n\nAnswer in at most three short spoken sentences. No markdown, no visuals, no actions.")
         let s = Coach.split(r).0; return .result(value: s, dialog: "\(s)")
     }
 }

@@ -4,6 +4,7 @@
 import crypto from 'node:crypto'
 import * as C from '../core.js'
 import { checkToken } from './connect.js'
+import * as Coach from '../app/coach.js'
 
 const DOC = 'https://firestore.googleapis.com/v1/projects/bearing-514007/databases/(default)/documents/users/'
 let cached = { token: '', exp: 0 }
@@ -66,6 +67,8 @@ export const TOOLS = [
   T('list_goals', 'read', 'Season goals with why, metric, weekly hour target, status, notes and hours focused in the last 7 days.'),
   T('get_today', 'read', 'Today at a glance: today\'s time blocks and open tasks due today or overdue. Focus runs on the user\'s devices, so it shows as inactive here.', { offset: { type: 'integer', description: 'Client Date.getTimezoneOffset(), so "today" is the user\'s day' } }),
   T('get_schedule', 'read', 'Time blocks with ids, day by day (calendar events stay on the user\'s devices).', { date: s('YYYY-MM-DD, default today'), days: { type: 'integer', description: '1 to 14' } }),
+  T('ask_coach', 'read', 'Message the user\'s Bearing coach, which knows their goals, tasks, schedule and focus history. The exchange joins the coach chat in Bearing. Without a message it returns the recent chat; with brief it returns today\'s morning brief.', { message: s('What to say to the coach'), brief: { type: 'boolean' }, visuals: s('"light" or "dark" adds the coach\'s charts as SVG'), tz: TZ }),
+  T('apply_coach', 'edit', 'Make the calendar and task changes the coach suggested in one of its messages. Only when the user agrees.', { id: s('Message id from ask_coach'), tz: TZ }, ['id']),
   T('get_journal', 'read', 'Journal entries between two dates.', { from: s('YYYY-MM-DD, default 7 days ago'), to: s('YYYY-MM-DD, default today') }),
   T('get_focus_stats', 'read', 'Focus sessions: hours, count, quality and distractions, per goal.', { days: { type: 'integer', description: 'Look back this many days, default 7' } }),
   T('search', 'read', 'Search tasks, goals, classes, projects and the journal.', { query: s('Words to find') }, ['query']),
@@ -219,6 +222,15 @@ export function run(d, name, a = {}) {
     case 'write_journal': { if (!str('text')) throw new Error('text is required'); const k = str('date') || C.dayKey(); C.parseDay(k); C.writeJournal(d, k, str('text'), a.replace); return `Saved the journal for ${k}` }
     case 'delete_area': { const x = C.area(d, str('name') || ''); d.areas = d.areas.filter(y => y !== x); return `Removed ${x.name}` }
     case 'delete_block': { const b = d.blocks.find(b => b.id === str('id')?.toUpperCase()); if (!b) throw new Error('No block with that id'); d.blocks = d.blocks.filter(x => x !== b); return `Removed ${b.title}` }
+    case 'apply_coach': {
+      const m = d.chat?.find(m => m.id === str('id') && m.role === 'assistant'), x = m && Coach.actions(m.text)
+      if (!x) throw new Error('That message has no changes to apply')
+      if (m.applied) throw new Error('Already applied')
+      if (x.tools?.length || x.notes?.length) throw new Error('Open Bearing on your Mac or iPhone to apply this one')
+      const now = loc(new Date()), today = (typeof now === 'string' ? now : now.toISOString()).slice(0, 10)
+      Coach.act(d, x, C, (day, time) => { const w = `${day || today}T${time}`; return tz ? moment(w) : new Date(+new Date(w + 'Z') + (off ?? 0)) })
+      m.applied = true; return Coach.lines(x).join('\n')
+    }
     case 'time_block': {
       const t = id(), m = a.minutes || d.prefs.blockMinutes || 60
       const raw = str('start'), start = raw ? new Date(off !== null && !/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? +new Date(raw + 'Z') + off : raw) : C.nextFree(d, m)
@@ -234,9 +246,34 @@ function link(d, x, gid) { // same as Store.link(area:goal:): set the link and f
   if (gid) for (const t of d.tasks) if (t.areaID === x.id && !t.goalID) t.goalID = gid
 }
 
+/** One message to the coach, or today's brief. The reply takes seconds, so it is written to a fresh copy of the data. */
+export async function ask(d, acct, a = {}, token) {
+  const now = Date.now(), z = typeof a.offset === 'number' ? a.offset : a.tz ? Math.round((now - Date.parse(inZone(a.tz, now).replace(' ', 'T') + 'Z')) / 9e5) * 15 : 0
+  const show = m => ({ id: m.id, role: m.role, ...Coach.pictures(m.text, a.visuals), actions: Coach.lines(Coach.actions(m.text)), applied: !!m.applied })
+  const said = typeof a.message === 'string' ? a.message.trim().slice(0, 4000) : '', key = new Date(now - z * 6e4).toISOString().slice(0, 10)
+  if (!said && !a.brief) return { messages: (d.chat || []).slice(-20).map(show) }
+  if (!said && d.brief?.id === key) return { messages: [show({ id: 'brief', role: 'assistant', text: d.brief.text })] }
+  const model = /^anthropic\/claude-(haiku|sonnet|opus)-5\.5$/.test(d.prefs.models?.bearing) ? d.prefs.models.bearing : 'anthropic/claude-sonnet-5.5'
+  const past = said ? (d.chat || []).slice(-19).map(m => ({ role: m.role, content: m.text })) : []
+  const r = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ model, max_tokens: 2048, messages: [{ role: 'system', content: Coach.system(d, now, z) + (said ? '\n\n' + Coach.ACTIONS : '') }, ...past, { role: 'user', content: said || Coach.BRIEF }] }) })
+  const text = r.ok && (await r.json()).choices?.[0]?.message?.content
+  if (!text) throw new Error(`The coach is unavailable right now (${r.status}).`)
+  const reply = { id: said ? C.uuid() : 'brief', role: 'assistant', text }
+  for (let n = 0; ; n++) {
+    const doc = await load(acct.email); if (!doc) throw new Error('Could not save the reply')
+    if (said) (doc.data.chat ||= []).push({ id: C.uuid(), role: 'user', text: said }, reply); else doc.data.brief = { id: key, text }
+    const m = doc.data.memory || []; for (const f of Coach.facts(text)) if (!m.some(y => y.toLowerCase() === f.toLowerCase())) m.push(f)
+    if (m.length) doc.data.memory = m.slice(-80)
+    try { await save(acct.email, doc.data, doc.updateTime); break } catch (e) { if (n > 2) throw e }
+  }
+  Object.assign(acct, await load(acct.email))
+  return { messages: [show(reply)] }
+}
+
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 // One JSON-RPC message in, one response out (or null for notifications and client responses).
-async function answer(m, d, acct) {
+async function answer(m, d, acct, token) {
   if (!m || typeof m !== 'object' || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return m?.id === undefined ? null : { jsonrpc: '2.0', id: m.id ?? null, error: { code: -32600, message: 'Invalid request' } }
   if (m.id === undefined) return null
   const ok = result => ({ jsonrpc: '2.0', id: m.id, result }), allowed = t => C.mode(d, t.scope) !== 'off'
@@ -250,7 +287,7 @@ async function answer(m, d, acct) {
       if (!t) return reply(`Unknown tool ${m.params?.name}`, true)
       if (!allowed(t)) return reply(`The user allows ${t.scope} only after asking, or not at all. Ask them to set ${t.scope} to Allow in Bearing › Settings › Agents.`, true)
       try {
-        const out = run(d, t.name, m.params.arguments || {})
+        const out = t.name === 'ask_coach' ? await ask(d, acct, m.params.arguments, token) : run(d, t.name, m.params.arguments || {})
         if (t.scope !== 'read') { await save(acct.email, d, acct.updateTime); Object.assign(acct, await load(acct.email)) } // fresh updateTime for the next write in a batch
         return reply(typeof out === 'string' ? out : JSON.stringify(out))
       } catch (e) { return reply(e.message, true) }
@@ -275,7 +312,7 @@ export default async function handler(req, res) {
   if (!acct) return res.setHeader('www-authenticate', 'Bearer realm="bearing", error="invalid_token"').status(401)
     .json({ jsonrpc: '2.0', id: msgs.find(m => m?.id !== undefined)?.id ?? null, error: { code: -32001, message: 'Bad token. Copy it from Bearing › Settings › Agents › Remote.' } })
   const out = []
-  for (const m of msgs) { const r = await answer(m, acct.data, acct); if (r) out.push(r) }
+  for (const m of msgs) { const r = await answer(m, acct.data, acct, req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY); if (r) out.push(r) }
   if (!out.length) return res.status(202).end()
   res.json(batch ? out : out[0])
 }

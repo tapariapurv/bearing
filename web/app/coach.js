@@ -24,6 +24,11 @@ export const BRIEF = `Write my morning brief for today, under 110 words, in this
 5. One short question or offer I can say yes to.
 No headings, no <actions> block.`
 
+export const ACTIONS = `You can act on the person's schedule. Only when they ask you to change, plan, reschedule, add or create something, end your reply with one block:
+<actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"...","area":"class or project name or null"}]}</actions>
+"tasks" are to-do items; "changes" are calendar blocks. Omit empty keys. Never overlap events. Keep the prose before it to one or two sentences; they will review and apply it.
+Memory: when you learn something lasting about me (a preference, constraint, routine, recurring struggle, deadline, what works for me), add it on its own line as <remember>one short fact</remember>. Skip anything already in Memory. Most replies need none.`
+
 // ---- Dates, in the person's own time zone. z is minutes behind UTC, as Date.getTimezoneOffset gives it. ----
 // ponytail: one offset for the whole history, so days near a clock change can be an hour off
 const DAY = 864e5
@@ -170,12 +175,42 @@ export function svg(v, { ink, sub, track, accent } = LIGHT, W = 640) {
       b += `<g><title>${esc(`${i.label}: ${val(i.value)}${i.target ? ' / ' + val(i.target) : ''}`)}</title>${T(0, y + 14, i.label)}${T(W, y + 14, val(i.value) + (i.target ? ' / ' + val(i.target) : ''), { fill: sub, end: 'end' })}<rect x="0" y="${y + 22}" width="${W}" height="8" rx="4" style="fill:${track}"/><rect x="0" y="${y + 22}" width="${Math.max(w, i.value ? 8 : 0)}" height="8" rx="4" style="fill:${accent}"/>${t ? `<rect x="${Math.min(t, W) - 2}" y="${y + 19}" width="2" height="14" rx="1" style="fill:${ink}"/>` : ''}</g>`; y += 44 }
   }
   if (v.type === 'line') {
-    const H = 130, max = Math.max(...v.items.map(i => i.value)) || 1, X = k => 8 + k * (W - 60) / (n - 1), Y = x => y + 8 + H - x / max * H, top = v.items.reduce((a, i, k) => i.value > v.items[a].value ? k : a, 0), step = Math.ceil(n / 7)
+    const H = 130, max = Math.max(...v.items.map(i => i.value)) || 1, X = k => 34 + k * (W - 94) / (n - 1), Y = x => y + 8 + H - x / max * H, top = v.items.reduce((a, i, k) => i.value > v.items[a].value ? k : a, 0), step = Math.ceil(n / 7)
     b += [0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${Y(max * f)}" y2="${Y(max * f)}" style="stroke:${track}"/>`).join('') + `<polyline points="${v.items.map((i, k) => `${X(k).toFixed(1)},${Y(i.value).toFixed(1)}`).join(' ')}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:${accent}"/>`
     v.items.forEach((i, k) => { b += `<g><title>${esc(`${i.label}: ${val(i.value)}`)}</title><circle cx="${X(k)}" cy="${Y(i.value)}" r="12" fill="transparent"/><circle cx="${X(k)}" cy="${Y(i.value)}" r="4" style="fill:${accent}"/></g>`
-      if (k === n - 1 || (k === top && k < n - 2)) b += T(X(k) + (k === n - 1 ? 10 : 0), Y(i.value) + (k === n - 1 ? 5 : -9), val(i.value), { size: 13, weight: 600, end: k === n - 1 ? '' : k ? 'middle' : '' })
-      if (k % step === 0) b += T(X(k), y + H + 30, cut(i.label, 11), { size: 12, fill: sub, end: k ? 'middle' : '' }) }); y += H + 38
+      if (k === n - 1 || (k === top && k < n - 2)) b += T(X(k) + (k === n - 1 ? 10 : 0), Y(i.value) + (k === n - 1 ? 5 : -9), val(i.value), { size: 13, weight: 600, end: k === n - 1 ? '' : 'middle' })
+      if (k % step === 0) b += T(X(k), y + H + 30, cut(i.label, 11), { size: 12, fill: sub, end: 'middle' }) }); y += H + 38
   }
   if (v.type === 'timeline') for (const i of v.items) { b += T(0, y + 23, i.end ? `${i.start}–${i.end}` : i.start, { size: 13, fill: sub }) + `<rect x="104" y="${y}" width="${W - 104}" height="36" rx="9" style="fill:${track}"/><rect x="104" y="${y}" width="4" height="36" rx="2" style="fill:${accent}"/>` + T(120, y + 23, cut(i.label + (i.note ? ' · ' + i.note : ''), 68), { weight: 500 }); y += 42 }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -4 ${W} ${y + 6}" width="${W}" height="${y + 6}" role="img" aria-label="${esc([v.title, ...v.items.map(i => `${i.start ? i.start + ' ' : ''}${i.label} ${i.value ?? ''}`)].join(', '))}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">${b}</svg>`
+}
+
+const DARK = { ink: '#f2f1ef', sub: '#a9a6a1', track: '#8884', accent: '#7f97ff' }
+/** For apps that show Markdown (Raycast): the reply, with each visual as ![title](visual:0) and its picture in svgs. No theme leaves the pictures out. */
+export function pictures(text, theme) {
+  const svgs = []
+  text = String(text).replace(/<remember>[^<]*(<\/remember>)?/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').replace(/<visual>([\s\S]*?)(<\/visual>|$)/g, (_, s) => {
+    const v = theme && visual(s); return v ? `\n\n![${v.title.replace(/[\[\]]/g, '')}](visual:${svgs.push(svg(v, theme === 'dark' ? DARK : LIGHT)) - 1})\n\n` : ''
+  })
+  return { text: text.replace(/\n{3,}/g, '\n\n').trim(), svgs }
+}
+
+// ---- What a reply asks to change ----
+export const facts = text => [...String(text).matchAll(/<remember>([^<]+)<\/remember>/g)].map(m => m[1].trim()).filter(x => x && x.length < 300)
+export function actions(text) {
+  const m = /<actions>([\s\S]*?)<\/actions>/.exec(text); if (!m) return null
+  try { return JSON.parse(m[1].slice(m[1].indexOf('{'), m[1].lastIndexOf('}') + 1)) } catch { return null }
+}
+export const lines = x => [...(x?.changes || []).map(c => `${({ add: 'Add', move: 'Move', remove: 'Remove' })[c.action] || 'Add'} ${c.title}${c.day ? ` · ${c.day}` : ''}${c.start ? ` ${c.start}` : ''}`), ...(x?.tasks || []).map(t => `New task: ${t.title}`)]
+/** Makes the changes. C is core.js; when(day, "HH:mm") is that moment in the person's time zone. */
+export function act(d, x, C, when) {
+  const goalBy = t => C.goals(d).find(g => g.title === t)?.id
+  for (const c of x.changes || []) {
+    const id = c.blockId?.toUpperCase()
+    if (c.action === 'remove') { d.blocks = d.blocks.filter(b => b.id !== id); continue }
+    const s = when(c.day, /^\d{1,2}:\d\d$/.test(c.start) ? c.start.padStart(5, '0') : '09:00'), b = c.action === 'move' && d.blocks.find(b => b.id === id)
+    if (b) { const len = new Date(b.end) - new Date(b.start); b.start = C.iso(s); b.end = C.iso(+s + (c.minutes ? c.minutes * 60000 : len)) }
+    else if (c.action !== 'move') { const t = d.tasks.find(t => !t.done && t.title === c.title); C.addBlock(d, { title: c.title, start: s, minutes: c.minutes || 60, goalID: goalBy(c.goal) || t?.goalID, taskID: t?.id }) }
+  }
+  for (const t of x.tasks || []) C.addTask(d, { title: t.title, goalID: goalBy(t.goal), areaID: d.areas.find(a => a.name.toLowerCase() === (t.area || '').toLowerCase())?.id })
 }

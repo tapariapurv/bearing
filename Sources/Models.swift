@@ -90,6 +90,12 @@ struct JournalEntry: Codable, Identifiable, Hashable {
     var prompt = ""
     var text = ""
 }
+/// The coach's brief for one day.
+struct MorningBrief: Codable {
+    var id: String             // day key
+    var text: String
+    var hidden: Bool?
+}
 struct ChatMsg: Codable, Identifiable, Hashable {
     var id = UUID()
     var role: String           // user | assistant
@@ -155,6 +161,7 @@ struct Prefs: Codable {
     var system: AppSystem?     // nil is GPS
     var labelSync: Bool?, blockMinutes: Int?, dayStart: Int?, dayEnd: Int?, defaultGroup: TaskGrouping?, defaultSort: TaskSort?
     var coachNotes: String?    // the person's own instructions for the coach
+    var morningBrief: Bool?    // nil = on
     var onboarded: Bool?       // false while onboarding runs; nil for people from before it existed
     var emailTasks: Bool?, emailGoals: Bool?, emailNews: Bool?   // email opt-ins read by the server: tasks and goals default off, news on
     var agentAccess: [String: String]?, agentKey: String?, webKey: String?   // agent permissions per scope, the hosted MCP server's secret, the web app's secret
@@ -209,6 +216,7 @@ struct AppData: Codable {
     var lifeChecks: [LifeCheck]?
     var memory: [String]?      // facts the coach chose to remember, newest last
     var habits: [Habit]?, countdowns: [Countdown]?, boards: [TaskBoard]?
+    var brief: MorningBrief?
     var dropped: [String]?     // links of imported tasks deleted here, so they don't come back
 }
 

@@ -7,7 +7,7 @@ import * as C from '../core.js'
 import { THEMES } from './themes.js'
 import { Views, Meta, tick, upcoming } from './more.js'
 import { Place, watchPlaces } from './places.js'
-import { system, parts, svg, BRIEF } from './coach.js'
+import { system, parts, svg, act, BRIEF, ACTIONS } from './coach.js'
 import { Connections, toLog, sendLog } from './connect.js'
 export { auth, notify, data, save, toast, BASE, tint, ls, go, addDays, sameDay, complete, TaskEditor }
 
@@ -82,10 +82,6 @@ const go = d => { jump = d; location.hash = 'Day' }
 const editArea = (id, f) => save(d => f(d.areas.find(a => a.id === id)))
 
 // ---- AI: Claude through /api/ai, with the same context and memory the Mac app uses ----
-const actionGuide = `You can act on the person's schedule. Only when they ask you to change, plan, reschedule, add or create something, end your reply with one block:
-<actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"...","area":"class or project name or null"}]}</actions>
-"tasks" are to-do items; "changes" are calendar blocks. Omit empty keys. Never overlap events. Keep the prose before it to one or two sentences; they will review and apply it.
-Memory: when you learn something lasting about me (a preference, constraint, routine, recurring struggle, deadline, what works for me), add it on its own line as <remember>one short fact</remember>. Skip anything already in Memory. Most replies need none.`
 async function ai(messages, onTok, aiSessionId) {
   const r = await fetch(BASE + '/api/ai', { method: 'POST', headers: auth(), body: JSON.stringify({ model: data.prefs.models?.bearing || 'anthropic/claude-sonnet-5.5', messages, stream: !!onTok, max_tokens: 2048, ...(aiSessionId && { aiSessionId }) }) })
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error?.message || j.error || `The coach is unavailable (${r.status}).`) }
@@ -109,17 +105,7 @@ function learn(text) {
   const f = [...text.matchAll(/<remember>([^<]+)<\/remember>/g)].map(m => m[1].trim()).filter(Boolean)
   if (f.length) save(d => { const m = d.memory || []; for (const x of f) if (!m.some(y => y.toLowerCase() === x.toLowerCase())) m.push(x); d.memory = m.slice(-80) })
 }
-function perform(d, x) {
-  const goalBy = t => C.goals(d).find(g => g.title === t)?.id
-  for (const c of x.changes || []) {
-    if (c.action === 'remove') { d.blocks = d.blocks.filter(b => b.id !== c.blockId?.toUpperCase()); continue }
-    const [h, mi] = (c.start || '09:00').split(':').map(Number), s = C.parseDay(c.day || C.dayKey()); s.setHours(h, mi || 0)
-    const b = c.action === 'move' && d.blocks.find(b => b.id === c.blockId?.toUpperCase())
-    if (b) { const len = new Date(b.end) - new Date(b.start); b.start = C.iso(s); b.end = C.iso(+s + (c.minutes ? c.minutes * 60000 : len)) }
-    else if (c.action !== 'move') { const t = d.tasks.find(t => !t.done && t.title === c.title); C.addBlock(d, { title: c.title, start: s, minutes: c.minutes || 60, goalID: goalBy(c.goal) || t?.goalID, taskID: t?.id }) }
-  }
-  for (const t of x.tasks || []) C.addTask(d, { title: t.title, goalID: goalBy(t.goal), areaID: d.areas.find(a => a.name.toLowerCase() === (t.area || '').toLowerCase())?.id })
-}
+const perform = (d, x) => act(d, x, C, (day, time) => { const s = C.parseDay(day || C.dayKey()), [h, m] = time.split(':').map(Number); s.setHours(h, m); return s })
 
 // ---- Notifications while a tab is open ----
 const sw = null
@@ -457,7 +443,7 @@ function Brief() {
     ai([{ role: 'system', content: system(data) }, { role: 'user', content: BRIEF + tongue() }]).then(text => text && save(d => { d.brief = { id: k, text } })).catch(() => {}).finally(() => { briefing = false; rerender() })
   }, [k])
   if (off || b?.hidden || !b && !briefing) return null
-  const chat = () => { save(d => { d.chat ||= []; if (!d.chat.some(m => m.text === b.text)) d.chat.push({ id: C.uuid(), role: 'assistant', text: b.text }) }); go('Coach') }
+  const chat = () => { save(d => { d.chat ||= []; if (!d.chat.some(m => m.text === b.text)) d.chat.push({ id: C.uuid(), role: 'assistant', text: b.text }) }); location.hash = 'Coach' }
   return html`<div class="card one brief"><span class="small mute">Morning brief</span>${b ? html`<${Reply} text=${b.text}/><div class="row"><button onClick=${chat}>Reply</button><button class="ghost" onClick=${() => save(d => { d.brief.hidden = true })}>Hide</button></div>` : html`<p class="mute">Your coach is writing it…</p>`}</div>`
 }
 const STARTERS = ['What am I doing wrong?', 'Show my week in charts', 'Plan my day', 'What should I drop?']
@@ -469,7 +455,7 @@ function Coach() {
     const reply = { id: C.uuid(), role: 'assistant', text: '' }
     data.chat ||= []; data.chat.push({ id: C.uuid(), role: 'user', text }, reply); rerender()
     try {
-      const msgs = [{ role: 'system', content: system(data) + '\n\n' + actionGuide }, ...data.chat.slice(-21, -1).map(m => ({ role: m.role, content: split(m.text)[0] || m.text }))]
+      const msgs = [{ role: 'system', content: system(data) + '\n\n' + ACTIONS }, ...data.chat.slice(-21, -1).map(m => ({ role: m.role, content: split(m.text)[0] || m.text }))]
       await ai(msgs, tok => { reply.text += tok; rerender() }, data.chat[0]?.id)
       learn(reply.text)
     } catch (e) { reply.text = e.message }

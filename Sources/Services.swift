@@ -426,7 +426,7 @@ struct AIActions: Decodable {
         let text = text.replacingOccurrences(of: "<remember>[^<]*(</remember>)?", with: "", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
         guard let a = text.range(of: "<actions>") else {
             // Small local models often skip the tags and send bare JSON.
-            guard let i = text.firstIndex(of: "{"), var x = extractJSON(AIActions.self, from: String(text[i...])) else { return (text, nil) }
+            guard !text.contains("<visual>"), let i = text.firstIndex(of: "{"), var x = extractJSON(AIActions.self, from: String(text[i...])) else { return (text, nil) }
             x.raw = String(text[i...]); guard !x.lines.isEmpty else { return (text, nil) }
             return (text[..<i].replacingOccurrences(of: "```json", with: "").replacingOccurrences(of: "```", with: "").trimmingCharacters(in: .whitespacesAndNewlines), x)
         }
@@ -487,12 +487,42 @@ struct AIActions: Decodable {
         var seen = Set(existing.map { $0.lowercased().filter(\.isLetter) })
         return ts.filter { !$0.title.isEmpty && seen.insert($0.title.lowercased().filter(\.isLetter)).inserted }
     }
-    static let persona = """
-    You are the Bearing coach: a direct but kind productivity coach. Name problems plainly, propose one specific change, and ask for approval. \
-    Principles: Goal, Plan, System: productivity means moving toward goals that matter, enjoyably and efficiently. Fewer goals, done better; \
-    help the person choose what to drop, because trying to do everything is impossible. Turn intentions into time on the calendar \
-    ("I will do X at time Y"). Protect deep work. Make work more enjoyable where possible. Use the person's real data below; never invent facts about them. Keep replies short.
-    """
+    /// Who the coach is, how it draws visuals and what a morning brief holds: shared with the web app.
+    private static let shared: [String] = Script.now("coachText") ?? ["You are the Bearing coach: warm, honest and specific.", "", "Write my morning brief for today, under 110 words."]
+    static var persona: String { shared[0] }
+    static var visuals: String { shared[1] }
+    /// What the person has done and the patterns in it.
+    static var history: String {
+        guard let d = try? Store.encoder.encode(Store.shared.data) else { return "" }
+        return Script.now("coachHistory", String(decoding: d, as: UTF8.self), -TimeZone.current.secondsFromGMT() / 60) ?? ""
+    }
+    /// Sends a message, or continues the chat, and streams the reply into it.
+    static func ask(_ text: String) async throws -> ChatMsg {
+        let store = Store.shared
+        store.data.chat.append(ChatMsg(role: "user", text: text))
+        let history = Array(store.data.chat.suffix(20))   // recent turns only; the context carries the rest
+        let reply = ChatMsg(role: "assistant", text: "")
+        store.data.chat.append(reply)
+        await MeetingLink.refresh()
+        do {
+            try await AI.stream(system: system + "\n\n" + visuals + "\n\n" + actionGuide + "\n" + memoryGuide, messages: history) { tok in
+                if let i = store.data.chat.firstIndex(where: { $0.id == reply.id }) { store.data.chat[i].text += tok }
+            }
+        } catch { store.data.chat.removeAll { $0.id == reply.id && $0.text.isEmpty }; throw error }
+        let done = store.data.chat.first { $0.id == reply.id } ?? reply
+        learn(from: done.text); return done
+    }
+    /// Today's morning brief, written once and kept.
+    static func brief() async throws -> String {
+        let key = Date().dayKey
+        if let b = Store.shared.data.brief, b.id == key { return b.text }
+        await MeetingLink.refresh()
+        let l = Lang.all.first { $0.1 == Lang.shown }.map { $0.1 == "en" ? "" : "\nWrite it in \($0.0)." } ?? ""
+        let text = try await AI.complete(system: system + "\n\n" + visuals, prompt: shared[2] + l)
+        guard !text.isEmpty else { throw AIError(errorDescription: "The coach sent an empty reply. Try again.") }
+        Store.shared.data.brief = MorningBrief(id: key, text: text)
+        return text
+    }
     static var context: String {
         let s = Store.shared, d = s.data, now = Date()
         var o = "Today is \(now.formatted(date: .complete, time: .shortened)).\nCompass (what matters most): \(d.compass.isEmpty ? "not set" : d.compass)\n"
@@ -536,7 +566,7 @@ struct AIActions: Decodable {
         }
         let c = d.captures.sorted { $0.date > $1.date }.prefix(5)
         if !c.isEmpty { o += "Recent notes and brain dumps:\n"; for e in c { o += "\(e.date.dayKey) \(e.title): \(e.text.prefix(800))\n" } }
-        return o
+        return o + history
     }
     static var system: String {
         let n = Store.shared.data.prefs.coachNotes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

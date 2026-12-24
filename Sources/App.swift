@@ -365,7 +365,19 @@ struct MenuBarView: View {
                        ChatMsg(role: "user", text: "Give it Thursday. And the book?"),
                        ChatMsg(role: "assistant", text: "Done: Newsletter, Thursday 2 to 4pm. The book is your strongest goal: 9 of 10 hours this week, and your best focus is before 11am. Keep those mornings free of meetings and you'll hit 60,000 words by mid-January.", applied: true),
                        ChatMsg(role: "user", text: "What about running?"),
-                       ChatMsg(role: "assistant", text: "One run is planned against a 4-hour target. I'd add a 90-minute long run on Saturday morning and an easy 45 on Wednesday. Want me to block them?")]
+                       ChatMsg(role: "assistant", text: "One run is planned against a 4-hour target. I'd add a 90-minute long run on Saturday morning and an easy 45 on Wednesday. Want me to block them?"),
+                       ChatMsg(role: "user", text: "Show my week in charts"),
+                       ChatMsg(role: "assistant", text: """
+                       ## Writing is on track, running isn't
+                       <visual>{"type":"bars","title":"Focused against planned","unit":"h","items":[{"label":"Ship the book draft","value":9,"target":10},{"label":"Run a half marathon","value":0.8,"target":4},{"label":"Launch the newsletter","value":1,"target":3}]}</visual>
+                       <visual>{"type":"line","title":"Focus by week","unit":"h","items":[{"label":"Week 1","value":6},{"label":"Week 2","value":8.5},{"label":"Week 3","value":7},{"label":"Week 4","value":10.8}]}</visual>
+                       - **Move first:** put the long run on Saturday, before anything else can take the slot.
+                       """)]
+        s.data.brief = MorningBrief(id: now.dayKey, text: """
+        Good morning, Alex. **Chapter 7 is the one thing today**, and you have a clear run at it.
+        <visual>{"type":"timeline","title":"Today","items":[{"start":"09:00","end":"10:30","label":"Outline chapter 7","note":"Your best hours"},{"start":"13:00","end":"14:00","label":"Newsletter: first draft"}]}</visual>
+        The newsletter has slipped three weeks. Send a rough draft today, even a short one.
+        """)
         s.data.journal = [JournalEntry(id: now.dayKey, prompt: Prompts.today(now), text: "Good morning of writing. The chapter finally has a shape.")]
         s.data.captures = [Capture(title: "Morning walk brain dump", text: "I keep coming back to the idea that the book needs a stronger opening…")]
         s.data.prefs.soundLevels = ["Rain": 0.5, "Brown noise": 0.3]
@@ -440,6 +452,10 @@ extension Snapshot {
     let (aiShown, acts) = Coach.split("Done.\n<actions>{\"tasks\":[{\"title\":\"Call Sam\"}],\"changes\":[{\"action\":\"add\",\"title\":\"Write\",\"day\":\"2026-01-05\",\"start\":\"09:00\"}]}</actions>")
     check(aiShown == "Done." && acts?.tasks?.first?.title == "Call Sam" && acts?.changes?.count == 1 && Coach.split("Hi").1 == nil, "AI actions parse")
     check(Coach.split("Sure.\n<remember>Has class at 9am</remember>").0 == "Sure.", "memory tags hidden")
+    // The shared coach code runs here: patterns from this data, and a reply with a visual in it
+    let rp: [ReplyPart] = Script.now("coachParts", "Hi.\n<visual>{\"type\":\"bars\",\"title\":\"Focus\",\"unit\":\"h\",\"items\":[{\"label\":\"Thesis\",\"value\":3.5,\"target\":8}]}</visual>\n- One") ?? []
+    check(!Coach.history.isEmpty && Coach.persona.contains("Know the person") && rp.map(\.k) == ["p", "v", "li"] && rp[1].v?.items.first?.number == 3.5, "shared coach code")
+    check(Coach.split("See.\n<visual>{\"type\":\"stats\",\"items\":[]}</visual>").1 == nil, "a visual is not an action")
     var nb = Block(title: "Gym"); nb.done = false
     check(ReflectView.missed([nb, Block(title: "Read")]) == ["Gym"], "reflection collects not-done blocks")
     // Todoist merge
@@ -612,7 +628,7 @@ extension Snapshot {
     var t1 = TaskItem(title: "a", areaID: cl.id); ad.link(&t1); var t2 = TaskItem(title: "b", goalID: gl.id); ad.link(&t2)
     check(t1.goalID == gl.id && t2.areaID == cl.id, "a class linked to a goal fills both sides of its tasks")
     #if os(macOS)
-    check(Agents.tools.count == 27 && Set(Agents.tools.map(\.scope)) == Set(Agents.scopes.map(\.key)), "every agent tool has a permission scope")
+    check(Agents.tools.count == 29 && Set(Agents.tools.map(\.scope)) == Set(Agents.scopes.map(\.key)), "every agent tool has a permission scope")
     let code = Agents.shared.issue(GoogleCalendar.challenge("v")), reused = Agents.shared.issue(GoogleCalendar.challenge("v"))
     check(Agents.shared.redeem(code, verifier: "x") == nil && Agents.shared.redeem(code, verifier: "v") == nil, "a sign-in code gets one try")
     check(Agents.shared.redeem(reused, verifier: "v") != nil, "two sign-ins at once both work")

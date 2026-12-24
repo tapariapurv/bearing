@@ -952,10 +952,6 @@ Add your key in Settings › AI after setup. The coach uses Bearing AI until the
 Pick a few goals for the season. Each morning your coach turns them and your tasks into time blocks.
 Start a block to focus. Bearing blocks distracting sites and records the hours you really put in.
 Planned versus actual, side by side. A short check-in each night, and a weekly review with fixes.
-Plan my afternoon
-Reschedule what I didn't finish
-Which goal should I drop?
-Write a one-page plan for my top goal
 All caught up
 Need a date or a decision
 This event
@@ -1144,3 +1140,12 @@ What's worrying you? What part of it is in your control?
 What are you grateful for that you usually overlook?
 What would the person you want to be in five years do today?
 Where did your time go this week, and does that match what you value?
+Morning brief
+Reply
+Hide
+Your coach is writing it…
+What am I doing wrong?
+Show my week in charts
+Plan my day
+What should I drop?
+Write a morning brief on Today

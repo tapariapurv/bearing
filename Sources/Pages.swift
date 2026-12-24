@@ -153,7 +153,7 @@ struct CoachBrief: View {
     @State private var error: String?
     var body: some View {
         Card(title: title) {
-            if !text.isEmpty { Text(text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+            if !text.isEmpty { CoachReply(text: text) }
             ErrorText(text: error)
             HStack {
                 Button(L(busy ? "Thinking…" : (text.isEmpty ? button : "Ask Again"))) { run() }.disabled(busy)
@@ -927,7 +927,7 @@ struct CoachPage: View {
     @State private var transcribing = false
     @State private var showMemory = false
     @State private var extracted: Extracted?
-    private let starters = ["Plan my afternoon", "Reschedule what I didn't finish", "Which goal should I drop?", "Write a one-page plan for my top goal"]
+    private let starters = ["What am I doing wrong?", "Show my week in charts", "Plan my day", "What should I drop?"]
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 2) {
@@ -967,6 +967,7 @@ struct CoachPage: View {
                         }
                     }.padding(20).frame(maxWidth: 780, alignment: .leading).frame(maxWidth: .infinity)
                 }
+                .onAppear { DispatchQueue.main.async { if let id = store.data.chat.last?.id { proxy.scrollTo(id, anchor: .bottom) } } }
                 .onChange(of: store.data.chat.last?.text) { if let id = store.data.chat.last?.id { proxy.scrollTo(id, anchor: .bottom) } }
             }
             ErrorText(text: error).padding(.horizontal, 20)
@@ -986,29 +987,15 @@ struct CoachPage: View {
         let t = nav.coachDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, !busy else { return }
         nav.coachDraft = ""; error = nil; busy = true
-        store.data.chat.append(ChatMsg(role: "user", text: t))
-        let history = Array(store.data.chat.suffix(12))   // recent turns only; the context carries the rest
-        let reply = ChatMsg(role: "assistant", text: "")
-        store.data.chat.append(reply)
         Task {
-            await MeetingLink.refresh()
-            do {
-                try await AI.stream(system: Coach.system + "\n\n" + Coach.actionGuide + "\n" + Coach.memoryGuide, messages: history) { tok in
-                    if let i = store.data.chat.firstIndex(where: { $0.id == reply.id }) { store.data.chat[i].text += tok }
-                }
-                Coach.learn(from: store.data.chat.first { $0.id == reply.id }?.text ?? "")
-            } catch {
-                self.error = error.localizedDescription
-                store.data.chat.removeAll { $0.id == reply.id && $0.text.isEmpty }
-            }
+            do { _ = try await Coach.ask(t) } catch { self.error = error.localizedDescription }
             busy = false
         }
     }
     private func reply(_ m: ChatMsg) -> some View {
         let (text, actions) = Coach.split(m.text)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(text.isEmpty ? "…" : (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text))
-                .textSelection(.enabled).lineSpacing(3)
+            CoachReply(text: text)
             if let actions, !actions.lines.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(actions.lines, id: \.self) { Label($0, systemImage: "calendar.badge.plus").font(.app(.callout)) }
@@ -1343,6 +1330,7 @@ struct AISettings: View {
             Section {
                 TextEditor(text: Binding(get: { s.data.prefs.coachNotes ?? "" }, set: { s.data.prefs.coachNotes = $0.isEmpty ? nil : $0 })).font(.app(.callout)).frame(minHeight: 80)
             } header: { Text("Instructions for the coach") } footer: { Text("How it should talk to you and what it should always keep in mind. Sent with every request.").font(.app(.caption)).foregroundStyle(.secondary) }
+            Toggle("Write a morning brief on Today", isOn: Binding(get: { s.data.prefs.morningBrief ?? true }, set: { s.data.prefs.morningBrief = $0 }))
             Section {
                 Button("Go Through Onboarding Again") { s.data.prefs.onboarded = false }
                 Button("Start Fresh", role: .destructive) { reset = true }
