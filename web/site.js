@@ -5,9 +5,9 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms =
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`
 
 // ---- Which device is this? ----
-const ua = navigator.userAgent, os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'web'
+const ua = navigator.userAgent, os = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux x86_64/.test(ua) ? 'linux' : 'web'
 document.querySelector(`[data-os=${os}]`)?.classList.add('you')
-const label = { mac: 'Download for Mac', windows: 'Download for Windows', android: 'Download for Android' }[os]
+const label = { mac: 'Download for Mac', windows: 'Download for Windows', android: 'Download for Android', linux: 'Download for Linux' }[os]
 if (label) all('[data-get]').forEach(a => { a.href = `/api/e?e=download&os=${os}&src=${a.dataset.get}`; a.textContent = a.dataset.get === 'nav' ? 'Download' : label })
 
 // ---- Reveal once, and know what is on screen ----

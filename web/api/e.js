@@ -4,7 +4,7 @@ import { PostHog } from 'posthog-node'
 import { who, hash } from '../mail.js'
 import { mailState, setMailState } from './mcp.js'
 
-const REL = 'https://github.com/tapariapurv/bearing/releases/latest/download/', FILES = { mac: 'Bearing.dmg', windows: 'Bearing-Windows.exe', android: 'Bearing.apk' }
+const REL = 'https://github.com/tapariapurv/bearing/releases/latest/download/', FILES = { mac: 'Bearing.dmg', windows: 'Bearing-Windows.exe', android: 'Bearing.apk', linux: 'Bearing-Linux.AppImage' }
 const PAGES = ['today', 'tasks', 'week', 'focus', 'goals', 'coach']
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
 
