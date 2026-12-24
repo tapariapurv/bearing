@@ -11,6 +11,7 @@ import android.webkit.*;
 public class Main extends Activity {
   static final String HOST = "bearing-planner.vercel.app", APP = "https://" + HOST + "/app/";
   WebView web;
+  Runnable asked;   // answers the page once you have allowed or refused location
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -19,7 +20,13 @@ public class Main extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false);
     web.addJavascriptInterface(new Bridge(), "BearingAndroid");
-    web.setWebChromeClient(new WebChromeClient());
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+        if (!HOST.equals(Uri.parse(origin).getHost())) cb.invoke(origin, false, false);
+        else if (Place.may(Main.this, "ACCESS_FINE_LOCATION")) cb.invoke(origin, true, false);
+        else { asked = () -> cb.invoke(origin, Place.may(Main.this, "ACCESS_FINE_LOCATION"), false); ask(2, "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"); }
+      }
+    });
     web.setWebViewClient(new WebViewClient() {
       @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {   // only Bearing opens in here
         Uri u = r.getUrl();
@@ -43,6 +50,21 @@ public class Main extends Activity {
     if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::back);
     if (b == null || web.restoreState(b) == null) web.loadUrl(APP + route(getIntent()));
   }
+  void ask(int code, String... p) { for (int i = 0; i < p.length; i++) p[i] = "android.permission." + p[i]; requestPermissions(p, code); }
+  /** Place reminders need location, then "all the time" so they ring while Bearing is closed. Android asks for these one by one. */
+  void askPlaces() {
+    if (Place.list(this).length() == 0) return;
+    if (Build.VERSION.SDK_INT >= 33 && !Place.may(this, "POST_NOTIFICATIONS") && once("notify")) ask(3, "POST_NOTIFICATIONS");
+    else if (!Place.may(this, "ACCESS_FINE_LOCATION")) { if (once("fine")) ask(3, "ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"); }
+    else if (Build.VERSION.SDK_INT >= 29 && !Place.may(this, "ACCESS_BACKGROUND_LOCATION") && once("always")) {
+      android.widget.Toast.makeText(this, "Choose \"Allow all the time\" to be reminded while Bearing is closed", android.widget.Toast.LENGTH_LONG).show(); ask(3, "ACCESS_BACKGROUND_LOCATION");
+    }
+  }
+  boolean once(String k) { SharedPreferences p = Place.prefs(this); boolean first = !p.contains(k); p.edit().putBoolean(k, true).apply(); return first; }
+  @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+    if (code == 2 && asked != null) { asked.run(); asked = null; }
+    if (code == 3) { Place.watch(this); askPlaces(); }
+  }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String r = route(i); if (!r.isEmpty()) web.loadUrl(APP + r); }
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
   @Override public void onBackPressed() { back(); }
@@ -59,6 +81,10 @@ public class Main extends Activity {
   }
 
   class Bridge {
+    /** The open tasks that wait for a place: [{id, title, name, lat, lon}]. */
+    @JavascriptInterface public void places(String json) {
+      runOnUiThread(() -> { try { Place.set(Main.this, json); askPlaces(); } catch (org.json.JSONException e) { } });
+    }
     /** Rings when a focus session is up; 0 cancels. */
     @JavascriptInterface public void timer(String at, String title) {
       long t; try { t = Long.parseLong(at); } catch (NumberFormatException e) { return; }

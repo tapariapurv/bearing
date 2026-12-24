@@ -4,8 +4,11 @@
 import { render, useState, useEffect, useRef } from './vendor/preact.js'
 import { fill, html, t as tr, lang, setLang, LANGS, confirm, prompt } from './lang.js'
 import * as C from '../core.js'
+import { THEMES } from './themes.js'
 import { Views, Meta, tick, upcoming } from './more.js'
-export { data, save, toast, BASE, tint, ls, go, addDays, sameDay, complete, TaskEditor }
+import { Place, watchPlaces } from './places.js'
+import { Connections, toLog, sendLog } from './connect.js'
+export { auth, notify, data, save, toast, BASE, tint, ls, go, addDays, sameDay, complete, TaskEditor }
 
 const MODES = [['Day', 'Day'], ['Week', 'Week'], ['Month', 'Month'], ['Views', 'Views'], ['Focus', 'Focus'], ['Projects', 'Projects'], ['Goals', 'Goals'], ['Coach', 'Coach'], ['Journal', 'Journal'], ['Insights', 'Stats']]
 const PAL = ['#38BDF8', '#EF4444', '#14B8A6', '#E5409F', '#3FAE86', '#84CC16', '#F59E0B', '#64748B']
@@ -141,6 +144,7 @@ async function notify(title, body) {
 }
 setInterval(() => {
   if (!data?.blocks) return
+  watchPlaces()
   const now = Date.now(), seen = ls('seen') || {}
   for (const b of data.blocks) { const s = +new Date(b.start); if (s > now - 60000 && s <= now + 60000 && !seen[b.id]) { seen[b.id] = 1; notify(`Starting: ${b.title}`, `${clock(b.start)} – ${clock(b.end)}`) } }
   for (const t of data.tasks) { if (t.done || !t.reminders) continue // a ringing reminder repeats each minute for half an hour, until the task is done or opened
@@ -152,10 +156,14 @@ setInterval(() => {
 }, 20000)
 
 // ---- Themes: light, dark or the system's, with any accent color ----
+const night = matchMedia('(prefers-color-scheme: dark)'), isDark = () => data?.prefs?.appearance ? data.prefs.appearance === 'dark' : night.matches
+night.addEventListener('change', () => { look(); rerender() })
 function look() {
   setLang(data?.prefs?.lang)
   const p = data?.prefs || {}, r = document.documentElement; p.appearance ? r.dataset.look = p.appearance : delete r.dataset.look
   p.accent ? r.style.setProperty('--accent', p.accent) : r.style.removeProperty('--accent'); r.toggleAttribute('data-accent', !!p.accent)
+  const t = p.theme?.[isDark() ? 'dark' : 'light']; r.toggleAttribute('data-theme', !!t)
+  for (const k of ['bg', 'card', 'ink']) t ? r.style.setProperty('--t-' + k, t[k]) : r.style.removeProperty('--t-' + k)
 }
 
 // ---- Shell ----
@@ -229,7 +237,7 @@ function TaskEditor({ t, close }) {
   const split = () => { const now = new Date(), n = C.splitTask(structuredClone(data), t, now).length; if (!n) return toast('Its planned time is already booked, or nothing is free'); save(d => { C.splitTask(d, C.task(d, t.id), now) }); toast(`Booked in ${n} piece${n === 1 ? '' : 's'}`); close() }
   const guess = !t.estimate && C.suggestMinutes(data, t.title, t.areaID), subs = t.subtasks || [], rem = t.reminders || [], local = d => `${C.dayKey(d)}T${clock(d)}`
   useEffect(() => { const s = ls('seen') || {}; for (const r of rem) if (new Date(r) <= new Date()) s['hush' + t.id + r] = 1; ls('seen', s) }, [])
-  const list = (k, l) => ch(k, l)
+  const list = (k, l) => ch(k, l), [sending, setSending] = useState(false), log = toLog(t)
   return html`<div class="modal" onClick=${e => e.target === e.currentTarget && close()}><div>
     <input class="plain" style="font-size:20px;font-weight:700" value=${t.title} onChange=${e => ch('title', e.target.value)}/>
     <div class="field"><span>Due</span><input type="date" value=${t.due ? C.dayKey(t.due) : ''} onChange=${e => ch('due', C.parseDay(e.target.value))}/></div>
@@ -238,6 +246,7 @@ function TaskEditor({ t, close }) {
     <div class="field"><span>Tags</span><input placeholder="deep, errands" value=${(t.tags || []).join(', ')} onChange=${e => ch('tags', [...new Set(e.target.value.split(/[,\s]+/).map(x => x.replace(/^#+/, '')).filter(Boolean))])}/></div>
     <div class="field" style="align-items:flex-start"><span>Reminders<div class="small mute">On the web these need Bearing open in a tab</div></span><div style="text-align:right">${rem.map(r => html`<div class="small">${day2(r)} <button class="ghost" style="padding:0 6px" aria-label="Remove reminder" onClick=${() => list('reminders', rem.filter(x => x !== r))}>×</button></div>`)}
       <input type="datetime-local" aria-label="Add a reminder" min=${local(new Date())} onChange=${e => { if (!e.target.value) return; const r = C.iso(e.target.value); e.target.value = ''; if (!rem.includes(r)) list('reminders', [...rem, r].sort()) }}/></div></div>
+    <${Place} t=${t}/>
     ${rem.length > 0 && html`<div class="field"><span>Keep ringing until I open or finish it</span><input type="checkbox" class="switch" checked=${!!t.nag} onChange=${e => ch('nag', e.target.checked)}/></div>`}
     <div class="field"><span>Class or project</span><select value=${t.areaID || ''} onChange=${e => save(d => C.updateTask(d, C.task(d, t.id), { areaID: e.target.value || null, sub: null }))}><option value="">None</option>${areas().map(x => html`<option value=${x.id}>${x.name}</option>`)}</select></div>
     ${a?.subs?.length > 0 && html`<div class="field"><span>Sub-project</span><select value=${t.sub || ''} onChange=${e => ch('sub', e.target.value || null)}><option value="">None</option>${a.subs.map(s => html`<option>${s}</option>`)}</select></div>`}
@@ -248,6 +257,7 @@ function TaskEditor({ t, close }) {
     <textarea style="margin-top:12px;min-height:80px" placeholder="Notes" onChange=${e => ch('notes', e.target.value)}>${t.notes}</textarea>
     ${t.resources?.map(r => html`<div class="row small">${/^https?:/i.test(r) ? html`<a class="grow" href=${r} target="_blank" rel="noopener">${r}</a>` : html`<span class="grow mute" title="A file on your Mac">${r}</span>`}<button class="ghost" style="padding:0 8px" aria-label="Remove link" onClick=${() => ch('resources', t.resources.filter(x => x !== r))}>×</button></div>`)}
     <form onSubmit=${e => { e.preventDefault(); const v = e.target.l.value.trim(); if (v) ch('resources', [...new Set([...(t.resources || []), v])]); e.target.reset() }}><input name="l" type="url" placeholder="+ Attach a link (image, file or page)" autocomplete="off"/></form>
+    ${log && html`<button disabled=${sending} onClick=${() => { setSending(true); sendLog(t, log).then(() => toast(fill('Sent to {0}', log.kind)), e => toast(e.message)).then(() => setSending(false)) }}>${sending ? tr('Sending…') : fill('Log {0} to {1}', dur(log.seconds), log.kind)}</button>`}
     <div class="row" style="margin-top:18px"><button onClick=${block}>Block time</button><button onClick=${split} title="Spread the planned time over free gaps">Split</button><button class="ghost" onClick=${() => { if (confirm(`Delete "${t.title}"?`)) { save(d => C.deleteTask(d, C.task(d, t.id))); close() } }}>Delete</button><span class="grow"/><button class="primary" onClick=${close}>Done</button></div></div></div>`
 }
 const day2 = r => `${new Date(r).toLocaleDateString(lang(), { month: 'short', day: 'numeric' })} ${clock(r)}`
@@ -493,13 +503,26 @@ function Insights() {
       return html`<div class="prow row" style=${`--c:${areaTint(a)}`}><span class="gicon">${aicon(a)}</span><span class="grow">${a.name}</span><span class="small mute">${dn.filter(t => t.areaID === a.id).length} done · ${ts.filter(t => !t.done).length} open · ${dur(sec(a.id))}</span></div>` })}</div>
     <h2>Goals</h2><div class="card">${C.goals(data).map(g => { const h = C.focused(data, g.id, since) / 3600, tgt = (g.weeklyHours || 0) * span / 7; return html`<div style=${`--c:${goalTint(g)};padding:6px 0`}><div class="row"><span class="grow">${g.title}</span><span class="small mute">${h.toFixed(1)} / ${tgt.toFixed(0)} h</span></div><div class="bar" style="margin:8px 0"><i style=${`width:${Math.min(100, h / (tgt || 1) * 100)}%`}/></div></div>` })}</div></div>`
 }
+// A theme is three colors for light and three for dark; everything else is mixed from them.
+const STOCK = { light: { bg: '#F3F6F4', card: '#FFFFFF', ink: '#18181B' }, dark: { bg: '#0C0F0E', card: '#18181D', ink: '#F4F4F5' } }
+const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0)
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((a, b) => b - a); return (x + .05) / (y + .05) }
+function ThemeEditor() {
+  const [side, setSide] = useState(isDark() ? 'dark' : 'light'), th = data.prefs.theme, now = th?.[side] || STOCK[side], theme = (t, accent) => save(d => { d.prefs.theme = t; if (accent !== undefined) d.prefs.accent = accent })
+  const put = (k, v) => /^#[0-9a-f]{6}$/i.test(v) && theme({ ...STOCK, ...th, name: 'Custom', [side]: { ...now, [k]: v.toUpperCase() } })
+  const weak = Math.min(contrast(now.ink, now.bg), contrast(now.ink, now.card)) < 4.5
+  return html`<div class="field"><span>Color theme</span><span class="row wrap" style="gap:8px;justify-content:flex-end">${[null, ...THEMES].map(t => { const c = (t || STOCK)[side]; return html`<button class="themechip" aria-pressed=${(th?.name || '') === (t?.name || '')} style=${`background:${c.card};color:${c.ink};border-color:${c.bg}`} onClick=${() => theme(t && { name: t.name, light: t.light, dark: t.dark }, t?.accent ?? null)}><i style=${`background:${t?.accent || '#2E9E74'}`}/>${tr(t?.name || 'Bearing')}</button>` })}</span></div>
+    <div class="field"><span>Make your own<div class="small mute">${weak ? tr('This text is hard to read on these colors') : tr('Colors for light and dark are kept apart')}</div></span><span class="row wrap" style="gap:12px;justify-content:flex-end"><select aria-label="Colors for" value=${side} onChange=${e => setSide(e.target.value)}><option value="light">${tr('Light')}</option><option value="dark">${tr('Dark')}</option></select>
+      ${[['bg', 'Page'], ['card', 'Card'], ['ink', 'Text']].map(([k, l]) => html`<label class="small row" style="gap:6px">${tr(l)}<input type="color" value=${now[k]} onChange=${e => put(k, e.target.value)}/></label>`)}
+      <label class="small row" style="gap:6px">${tr('Accent')}<input type="color" value=${data.prefs.accent || '#2E9E74'} onChange=${e => save(d => { d.prefs.accent = e.target.value.toUpperCase() })}/></label></span></div>`
+}
 function Settings() {
   const p = data.prefs, set = (k, v) => save(d => { d.prefs[k] = v }), [n, setN] = useState(ls('notify') !== false && globalThis.Notification?.permission === 'granted')
   const token = p.agentKey && `bk_${btoa(user.email).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}_${p.agentKey}`, url = 'https://bearing-planner.vercel.app/api/mcp'
   const key = () => [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('')
   const copy = t => navigator.clipboard.writeText(t).then(() => toast('Copied'))
   const num = (k, l, def, min, max, step = 1) => html`<div class="field"><span>${tr(l)}</span><input type="number" min=${min} max=${max} step=${step} value=${p[k] ?? def} onChange=${e => set(k, +e.target.value)}/></div>`
-  return html`<div class="page"><h1>Settings</h1><p class="sub">Voice capture, local models, Calendar and Todoist sync run in the Mac and iPhone apps.</p>
+  return html`<div class="page"><h1>Settings</h1><p class="sub">Voice capture, local models and Calendar sync run in the Mac and iPhone apps.</p>
     <h2>Coach</h2><div class="card"><div class="field"><span>Model</span><select value=${p.models?.bearing || 'anthropic/claude-sonnet-5.5'} onChange=${e => set('models', { ...(p.models || {}), bearing: e.target.value })}>
       ${[['anthropic/claude-sonnet-5.5', 'Sonnet 5.5 (balanced)'], ['anthropic/claude-haiku-5.5', 'Haiku 5.5 (fastest)'], ['anthropic/claude-opus-5.5', 'Opus 5.5 (deepest)']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div></div>
     <h2>Notifications</h2><div class="card"><div class="field"><span>Remind me when blocks start and focus ends (while a Bearing tab is open)</span>
@@ -518,7 +541,9 @@ function Settings() {
       <textarea rows="5" aria-label="Distracting sites" value=${(p.blockSites || []).join('\n')} onChange=${e => set('blockSites', [...new Set(e.target.value.split(/[\s,]+/).map(x => x.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')).filter(x => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(x)))])}/></div>
     <h2>Appearance</h2><div class="card"><div class="field"><span>Language</span><select value=${p.lang || ''} onChange=${e => set('lang', e.target.value || null)}><option value="">${tr('Match the system')}</option>${LANGS.map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div><div class="field"><span>Theme</span><select value=${p.appearance || ''} onChange=${e => set('appearance', e.target.value || null)}>${[['', 'Match the system'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => html`<option value=${v}>${tr(l)}</option>`)}</select></div>
       <div class="field"><span>Accent color</span><span class="row" style="gap:8px">${['', ...PAL].map((c, i) => html`<button class="swatch" aria-pressed=${(p.accent || '') === c} aria-label=${c ? PALN[i - 1] : 'Bearing green'} style=${`background:${c || '#2E9E74'}`} onClick=${() => set('accent', c || null)}/>`)}</span></div>
+      <${ThemeEditor}/>
       <div class="field"><span>Second time zone on the calendar</span><select value=${p.zone || ''} onChange=${e => set('zone', e.target.value || null)}><option value="">None</option>${(Intl.supportedValuesOf?.('timeZone') || ['UTC']).map(z => html`<option>${z}</option>`)}</select></div></div>
+    <${Connections}/>
     <h2>Agent permissions</h2><div class="card">${C.SCOPES.map(s => html`<div class="field"><span>${tr(s.title)}<div class="small mute">${tr(s.detail)}</div></span>
       <select value=${C.mode(data, s.key)} onChange=${e => set('agentAccess', { ...(p.agentAccess || {}), [s.key]: e.target.value })}>${[['off', 'Off'], ['ask', 'Ask each time'], ['allow', 'Allow']].map(([v, l]) => html`<option value=${v}>${tr(l)}</option>`)}</select></div>`)}</div>
     <h2>Remote MCP server</h2><div class="card">${token ? html`<p class="small mute">Any agent, server or device can connect. "Ask each time" counts as Off here, since nobody is there to ask.</p>

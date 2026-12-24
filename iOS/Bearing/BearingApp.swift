@@ -22,7 +22,7 @@ import UserNotifications
             }
             .task {
                 guard !Store.isTesting else { return }
-                Todoist.shared.start()
+                Todoist.shared.start(); Apps.shared.start()
                 if GoogleCalendar.shared.connected { GoogleCalendar.shared.start() }
                 if CalendarService.shared.granted { await CalendarService.shared.request() }
                 _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
@@ -91,7 +91,7 @@ struct PhoneRoot: View {
                         // iPad: every page has its own place in the sidebar instead of hiding under More.
                         TabSection("Plan and reflect") {
                             ForEach(more, id: \.0) { p in
-                                Tab(p.1, systemImage: p.2, value: p.1) { NavigationStack { PageView(page: p.0).navigationTitle(p.1).background(Color.chrome) } }
+                                Tab(L(p.1), systemImage: p.2, value: p.1) { NavigationStack { PageView(page: p.0).navigationTitle(L(p.1)).background(Color.chrome) } }
                                     .defaultVisibility(.hidden, for: .tabBar)
                             }
                         }
@@ -102,7 +102,7 @@ struct PhoneRoot: View {
                         NavigationStack {
                             List {
                                 Section {
-                                    ForEach(more, id: \.0) { p in NavigationLink { PageView(page: p.0).foldSafe().navigationTitle(p.1).background(Color.chrome) } label: { Label(p.1, systemImage: p.2) } }
+                                    ForEach(more, id: \.0) { p in NavigationLink { PageView(page: p.0).foldSafe().navigationTitle(L(p.1)).background(Color.chrome) } label: { Label(L(p.1), systemImage: p.2) } }
                                 }
                                 Section { NavigationLink { SettingsView().navigationTitle("Settings") } label: { Label("Settings", systemImage: "gear") } }
                             }.navigationTitle("More")

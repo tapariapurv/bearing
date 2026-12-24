@@ -31,7 +31,7 @@ extension EnvironmentValues { @Entry var fillRow = false }
 
 extension View {
     func bearingStyle() -> some View {
-        tint(.brand).preferredColorScheme(Store.shared.data.prefs.appearance.map { $0 == "dark" ? .dark : .light }).buttonStyle(QuietButton()).toggleStyle(SwitchToggle()).font(.app(.body))
+        tint(.brand).preferredColorScheme(Store.shared.data.prefs.appearance.map { $0 == "dark" ? .dark : .light }).buttonStyle(QuietButton()).toggleStyle(SwitchToggle()).font(.app(.body)).foregroundStyle(Color.text ?? .primary)
     }
     func field() -> some View { modifier(FieldStyle()) }
 }
@@ -106,7 +106,9 @@ struct ChipToggle: ToggleStyle {
 
 struct Opt<T: Hashable>: Hashable {
     var title: String, value: T, color: Color?
-    init(_ title: String, _ value: T, _ color: Color? = nil) { self.title = title; self.value = value; self.color = color }
+    init(_ title: String.LocalizationValue, _ value: T, _ color: Color? = nil) { self.init(verbatim: String(localized: title), value, color) }
+    @_disfavoredOverload init(_ title: String, _ value: T, _ color: Color? = nil) { self.init(verbatim: title, value, color) }
+    init(verbatim title: String, _ value: T, _ color: Color? = nil) { self.title = title; self.value = value; self.color = color }
 }
 
 struct Segments<T: Hashable>: View {
@@ -153,7 +155,7 @@ struct Dropdown<T: Hashable>: View {
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Color.primary.opacity(0.07), in: .capsule).contentShape(.capsule)
             }
-            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).accessibilityLabel(label)
+            .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).accessibilityLabel(L(label))
         }
     }
 }
@@ -164,15 +166,15 @@ struct Step<V: Numeric & Comparable>: View {
     var range: ClosedRange<V>
     var step: V
     @Environment(\.fillRow) private var fill
-    init(_ label: String, value: Binding<V>, in range: ClosedRange<V>, step: V = 1) { self.label = label; _value = value; self.range = range; self.step = step }
+    init(_ label: String.LocalizationValue, value: Binding<V>, in range: ClosedRange<V>, step: V = 1) { self.label = String(localized: label); _value = value; self.range = range; self.step = step }
     var body: some View {
         HStack(spacing: 10) {
             Text(label).monospacedDigit().lineLimit(1).fixedSize()
             if fill { Spacer(minLength: 8) }
             HStack(spacing: 0) {
-                button("minus", "Decrease \(label)", value > range.lowerBound) { value = max(range.lowerBound, value - step) }
+                button("minus", String(localized: "Decrease \(label)"), value > range.lowerBound) { value = max(range.lowerBound, value - step) }
                 Color.primary.opacity(0.12).frame(width: 1, height: 12)
-                button("plus", "Increase \(label)", value < range.upperBound) { value = min(range.upperBound, value + step) }
+                button("plus", String(localized: "Increase \(label)"), value < range.upperBound) { value = min(range.upperBound, value + step) }
             }
             .background(Color.primary.opacity(0.07), in: .capsule)
         }
@@ -215,7 +217,7 @@ struct SidebarRow<Icon: View>: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 icon
-                Text(title).font(.system(size: 13, weight: selected ? .semibold : .regular)).lineLimit(1)
+                Text(L(title)).font(.system(size: 13, weight: selected ? .semibold : .regular)).lineLimit(1)
                     .foregroundStyle(selected ? Color.brand.ink : .primary)
                 Spacer(minLength: 0)
             }

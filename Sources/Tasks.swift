@@ -60,17 +60,17 @@ extension TaskView {
     @MainActor private func bucket(_ t: TaskItem, _ s: Store, _ areas: [Area]) -> TaskBucket {
         let today = Date().startOfDay
         switch group {
-        case .none: return TaskBucket(title: "Tasks", rank: 0)
+        case .none: return TaskBucket(title: L("Tasks"), rank: 0)
         case .due:
-            guard let d = t.due else { return TaskBucket(title: "No date", rank: 5) }
-            return d < today ? TaskBucket(title: "Overdue", rank: 0) : d < today.adding(days: 1) ? TaskBucket(title: "Today", rank: 1, due: today)
-                : d < today.adding(days: 2) ? TaskBucket(title: "Tomorrow", rank: 2, due: today.adding(days: 1)) : d < today.adding(days: 7) ? TaskBucket(title: "Next 7 days", rank: 3) : TaskBucket(title: "Later", rank: 4)
+            guard let d = t.due else { return TaskBucket(title: L("No date"), rank: 5) }
+            return d < today ? TaskBucket(title: L("Overdue"), rank: 0) : d < today.adding(days: 1) ? TaskBucket(title: L("Today"), rank: 1, due: today)
+                : d < today.adding(days: 2) ? TaskBucket(title: L("Tomorrow"), rank: 2, due: today.adding(days: 1)) : d < today.adding(days: 7) ? TaskBucket(title: L("Next 7 days"), rank: 3) : TaskBucket(title: L("Later"), rank: 4)
         case .priority: return TaskBucket(title: "P\(5 - t.priority)", rank: 4 - t.priority)
         case .goal:
-            guard let i = s.goals.firstIndex(where: { $0.id == t.goalID }) else { return TaskBucket(title: "Inbox", rank: 999) }
+            guard let i = s.goals.firstIndex(where: { $0.id == t.goalID }) else { return TaskBucket(title: L("Inbox"), rank: 999) }
             return TaskBucket(title: s.goals[i].title, rank: i, goal: t.goalID)
         case .area:
-            guard let i = areas.firstIndex(where: { $0.id == t.areaID }) else { return TaskBucket(title: "Unsorted", rank: 5000) }
+            guard let i = areas.firstIndex(where: { $0.id == t.areaID }) else { return TaskBucket(title: L("Unsorted"), rank: 5000) }
             let a = areas[i]
             return TaskBucket(title: a.name + (t.sub.map { " › " + $0 } ?? ""), rank: (a.isClass ? 0 : 1000) + i, area: a.id, sub: t.sub)
         }
@@ -160,7 +160,7 @@ struct TasksPage: View {
             }
             Divider()
             HStack {
-                Text(store.data.todoistToken ? todoist.status + (todoist.lastSync.map { " · \($0.clock)" } ?? "") : "Connect Todoist in Settings to sync.").font(.app(.caption)).foregroundStyle(.secondary)
+                Text(store.data.todoistToken ? L(todoist.status) + (todoist.lastSync.map { " · \($0.clock)" } ?? "") : L("Connect Todoist in Settings to sync.")).font(.app(.caption)).foregroundStyle(.secondary)
                 Spacer()
                 if store.data.todoistToken { Button("Sync Now") { todoist.nudge() }.controlSize(.small) }
             }.padding(.horizontal, 12).padding(.vertical, 6)
@@ -215,7 +215,7 @@ struct ViewChips: View {
         ForEach([all] + (store.data.views ?? [])) { v in
             let on = nav.taskView.id == v.id || (v.name == all.name && nav.taskView.name == all.name && store.data.views?.contains { $0.id == nav.taskView.id } != true)
             Button { nav.taskView = v } label: {
-                Label(v.name, systemImage: v.icon).font(.app(.callout)).padding(.horizontal, 10).padding(.vertical, 5)
+                Label(L(v.name), systemImage: v.icon).font(.app(.callout)).padding(.horizontal, 10).padding(.vertical, 5)
                     .background(on ? Color.primary.opacity(0.1) : Color.primary.opacity(0.04), in: .capsule)
             }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
         }

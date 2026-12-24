@@ -108,14 +108,14 @@ struct TabletopGlance: View {
                 Text(focus.display).font(.system(size: 96, weight: .semibold, design: .serif)).monospacedDigit()
                     .minimumScaleFactor(0.4).lineLimit(1).foregroundStyle(focus.paused ? Color.secondary : tint.ink).contentTransition(.numericText())
                 if focus.mode != .stopwatch { GoalBar(value: focus.progress, color: focus.phase == .rest ? goalPalette[4] : tint).frame(maxWidth: 420) }
-                if focus.mode == .pomodoro { Text("Round \(focus.cycle) of \(store.data.prefs.cycles)\(focus.paused ? " · Paused" : "")").font(.app(.callout)).foregroundStyle(.secondary) }
+                if focus.mode == .pomodoro { (Text("Round \(focus.cycle) of \(store.data.prefs.cycles)") + Text(verbatim: focus.paused ? " · " + L("Paused") : "")).font(.app(.callout)).foregroundStyle(.secondary) }
             } else {
                 TimelineView(.everyMinute) { t in
                     VStack(spacing: 4) {
                         Text(t.date.formatted(.dateTime.weekday(.wide).month().day())).font(.overline).tracking(0.8).foregroundStyle(.secondary)
                         Text(t.date.formatted(date: .omitted, time: .shortened)).font(.system(size: 88, weight: .semibold, design: .serif)).monospacedDigit().minimumScaleFactor(0.4).lineLimit(1)
                         if let b = store.blocks(on: t.date).first(where: { $0.end > t.date }) {
-                            Text("\(b.start <= t.date ? "Now" : "Next") · \(b.title) · \(b.start.clock)").font(.app(.callout)).foregroundStyle(.secondary).lineLimit(1)
+                            Text("\(L(b.start <= t.date ? "Now" : "Next")) · \(b.title) · \(b.start.clock)").font(.app(.callout)).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
                 }
@@ -134,7 +134,7 @@ struct TabletopControls: View {
         VStack(spacing: 20) {
             TimerButtons().buttonStyle(.bordered).controlSize(.extraLarge)
             if focus.phase == .work { Button("I got distracted", systemImage: "bolt.slash") { focus.noteDistraction() }.foregroundStyle(.secondary) }
-            if focus.distractions > 0 { Text("\(focus.distractions) distraction\(focus.distractions == 1 ? "" : "s") noted").font(.app(.caption)).foregroundStyle(.secondary) }
+            if focus.distractions > 0 { Text(focus.distractions == 1 ? "1 distraction noted" : "\(focus.distractions) distractions noted").font(.app(.caption)).foregroundStyle(.secondary) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.chrome)
     }

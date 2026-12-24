@@ -46,8 +46,8 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
 
     func connect() async {
         let id = GoogleClient.id
-        guard let server = try? Loopback() else { status = "Couldn't open a local port for sign-in."; return }
-        status = "Finish signing in with Google in your browser…"
+        guard let server = try? Loopback() else { status = L("Couldn't open a local port for sign-in."); return }
+        status = L("Finish signing in with Google in your browser…")
         let verifier = random(), state = random()
         final class Port: @unchecked Sendable { var value: UInt16 = 0 }
         let port = Port()
@@ -55,18 +55,18 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
             port.value = p
             var u = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
             u.queryItems = [.init(name: "client_id", value: id), .init(name: "redirect_uri", value: "http://127.0.0.1:\(p)/"), .init(name: "response_type", value: "code"),
-                            .init(name: "scope", value: "openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/datastore"),
+                            .init(name: "scope", value: "openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/tasks"),
                             .init(name: "access_type", value: "offline"), .init(name: "prompt", value: "consent"), .init(name: "state", value: state),
                             .init(name: "code_challenge", value: GoogleCalendar.challenge(verifier)), .init(name: "code_challenge_method", value: "S256")]
             Task { @MainActor in Loopback.open(u.url!) }
         }
         Loopback.close()
-        guard let got else { status = "Sign-in timed out. Try again."; return }
-        guard got["state"] == state, let code = got["code"] else { status = "Google sign-in didn't finish: \(got["error"] ?? "state mismatch")."; return }
+        guard let got else { status = L("Sign-in timed out. Try again."); return }
+        guard got["state"] == state, let code = got["code"] else { status = String(localized: "Google sign-in didn't finish: \(got["error"] ?? "state mismatch")."); return }
         do {
             let j = try await tokenCall(["code": code, "client_id": id, "client_secret": GoogleClient.secret, "code_verifier": verifier,
                                          "grant_type": "authorization_code", "redirect_uri": "http://127.0.0.1:\(port.value)/"])
-            guard let refresh = j["refresh_token"] as? String else { status = "Google didn't return a refresh token. Try again."; return }
+            guard let refresh = j["refresh_token"] as? String else { status = L("Google didn't return a refresh token. Try again."); return }
             Keychain.set("google.refresh", refresh)
             connected = true
             if let u = URL(string: "https://openidconnect.googleapis.com/v1/userinfo") {
@@ -110,7 +110,7 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
             return access
         } catch let e as GoogleError where e.code == 400 || e.code == 401 {
             connected = false
-            status = "Google sign-in expired. Connect again."
+            status = L("Google sign-in expired. Connect again.")
             throw e
         }
     }
@@ -209,7 +209,7 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
             }
             events = all
             reconcile(fetched: fetched, from: from, to: to)
-            status = "Connected · \(calendars.count) calendar\(calendars.count == 1 ? "" : "s")"
+            status = calendars.count == 1 ? L("Connected · 1 calendar") : String(localized: "Connected · \(calendars.count) calendars")
         } catch { if connected { status = error.localizedDescription } }
     }
 

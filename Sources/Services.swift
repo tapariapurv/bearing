@@ -281,7 +281,10 @@ enum AIProvider: String, Codable, CaseIterable, Identifiable {
     }
     nonisolated static func newKey() -> String { (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").lowercased() }
 }
-struct AIError: LocalizedError { var errorDescription: String? }
+struct AIError: LocalizedError {
+    var errorDescription: String?
+    init(errorDescription: String?) { self.errorDescription = errorDescription.map(L) }
+}
 
 @MainActor enum AI {
     static var provider: AIProvider { Store.shared.data.prefs.provider }
@@ -307,7 +310,7 @@ struct AIError: LocalizedError { var errorDescription: String? }
         if p == .bearing {
             guard Store.shared.data.prefs.profile?.email != nil else { throw AIError(errorDescription: "Sign in with Google in Settings → Accounts to use Bearing AI.") }
             if Store.shared.data.prefs.webKey == nil { Store.shared.data.prefs.webKey = Web.newKey(); await Sync.push() }
-        } else if !p.isLocal && Keychain.get("ai." + p.rawValue).isEmpty { throw AIError(errorDescription: "Add your \(p.name) API key in Settings → AI, or switch to free local Ollama.") }
+        } else if !p.isLocal && Keychain.get("ai." + p.rawValue).isEmpty { throw AIError(errorDescription: String(localized: "Add your \(p.name) API key in Settings → AI, or switch to free local Ollama.")) }
         guard var r = request(anth ? "/messages" : "/chat/completions", p) else { throw AIError(errorDescription: "That server address isn't valid.") }
         r.httpMethod = "POST"; r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         var msgs: [[String: String]] = messages.map { ["role": $0.role, "content": $0.text] }

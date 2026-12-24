@@ -43,10 +43,13 @@ struct TaskItem: Codable, Identifiable, Hashable {
     var estimate: Int?         // planned minutes
     var starts: Date?          // first day on the timeline
     var reminders: [Date]?, nag: Bool?   // nag: ring every minute until it's opened or done
-    var place: TaskPlace?      // iPhone: remind on arrival
+    var place: TaskPlace?      // remind on arrival
     var logged: Int?           // focus seconds already sent to Jira, GitLab and the like
+    var origin: TaskOrigin?    // the item in another app this task is matched with
 }
 struct Subtask: Codable, Identifiable, Hashable { var id = UUID(), title = "", done = false }
+/// How the other app's item looked at the last sync, so each side's changes can be told apart. Written by web/app/trackers.js.
+struct TaskOrigin: Codable, Hashable { var kind = "", url = "", ref = "", title = "", due: String?, done = false }
 struct TaskPlace: Codable, Hashable { var name = "", lat = 0.0, lon = 0.0 }
 struct Habit: Codable, Identifiable, Hashable { var id = UUID(), name = "", days: [String] = [] }
 struct Countdown: Codable, Identifiable, Hashable { var id = UUID(), title = "", date = Date() }
@@ -159,8 +162,14 @@ struct Prefs: Codable {
     var hours: [String: [Int]]?   // working hours by weekday, "0" is Sunday; [0, 0] is a day off
     var buffer: Int?, capacity: Int?, breakEvery: Int?, autoMove: Bool?   // minutes between blocks, minutes in a full day, break reminder
     var appearance: String?, accent: String?, zone: String?   // "light" or "dark", hex color, second time zone
-    var lang: String?, homeZone: String?, plugins: [PluginItem]?   // set and used by the web, Windows and Linux apps; kept here so syncing doesn't drop them
+    var lang: String?, homeZone: String?, plugins: [PluginItem]?, theme: Theme?   // homeZone is used by the web, Windows and Linux apps
     var blockLength: Int { blockMinutes ?? 60 }
+}
+/// Page, card and text colors for light and dark. The presets are in web/app/themes.js.
+struct Theme: Codable, Hashable {
+    struct Side: Codable, Hashable { var bg = "", card = "", ink = "" }
+    var name = "Custom", accent: String?, light = Side(), dark = Side()
+    static let presets: [Theme] = { let s = Script.source("themes"); return s.firstIndex(of: "[").flatMap { try? JSONDecoder().decode([Theme].self, from: Data(s[$0...].utf8)) } ?? [] }()
 }
 struct PluginItem: Codable, Hashable { var id: String; var code: String?, store: String? }
 struct Profile: Codable, Hashable {
@@ -200,6 +209,7 @@ struct AppData: Codable {
     var lifeChecks: [LifeCheck]?
     var memory: [String]?      // facts the coach chose to remember, newest last
     var habits: [Habit]?, countdowns: [Countdown]?, boards: [TaskBoard]?
+    var dropped: [String]?     // links of imported tasks deleted here, so they don't come back
 }
 
 extension Date {
@@ -231,9 +241,16 @@ extension Color {
     nonisolated(unsafe) static var accentHex: String?   // the chosen accent, copied from Prefs
     /// Pastel green (#E3F2EC) for selected rows, chips and soft fills.
     static var brandSoft: Color { accentHex.flatMap(Color.init(hex:))?.opacity(0.16) ?? dyn(0xE3F2EC, 0x1A3329) }
-    static let page = dyn(0xFFFFFF, 0x161618)
-    static let chrome = dyn(0xF3F6F4, 0x0C0F0E)   // window background behind the floating panels
-    static let surface = dyn(0xFFFFFF, 0x1B1C22)
+    static var page: Color { themed(\.card) ?? dyn(0xFFFFFF, 0x161618) }
+    static var chrome: Color { themed(\.bg) ?? dyn(0xF3F6F4, 0x0C0F0E) }   // window background behind the floating panels
+    static var surface: Color { themed(\.card) ?? dyn(0xFFFFFF, 0x1B1C22) }
+    static var text: Color? { themed(\.ink) }
+    nonisolated(unsafe) static var theme: Theme?   // the chosen theme, copied from Prefs
+    private static func themed(_ k: KeyPath<Theme.Side, String>) -> Color? {
+        func v(_ s: String) -> UInt32? { let h = s.replacingOccurrences(of: "#", with: ""); return h.count == 6 ? UInt32(h, radix: 16) : nil }
+        guard let t = theme, let l = v(t.light[keyPath: k]), let d = v(t.dark[keyPath: k]) else { return nil }
+        return dyn(l, d)
+    }
     /// Soft fill behind colored content, and readable text to put on it.
     var wash: Color { opacity(0.16) }
     init?(hex: String) {
@@ -259,7 +276,7 @@ extension Color {
     }()
     nonisolated static var isDemo: Bool { isTesting }
     nonisolated static var isTesting: Bool { CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--selftest") || CommandLine.arguments.contains("--coachtest") }
-    var data = AppData() { didSet { Color.accentHex = data.prefs.accent; scheduleSave(); Sync.changed() } }
+    var data = AppData() { didSet { Color.accentHex = data.prefs.accent; Color.theme = data.prefs.theme; Lang.use(data.prefs.lang); scheduleSave(); Sync.changed() } }
     var undos: [[(id: UUID, was: Block?)]] = []   // schedule changes, newest last
     @ObservationIgnored var changing = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
@@ -367,6 +384,7 @@ extension Color {
         return .object(["date": f.string(from: d)])
     }
     func deleteTask(_ t: TaskItem) {
+        if let o = t.origin { data.dropped = ((data.dropped ?? []) + [o.url]).suffix(1000) }
         data.tasks.removeAll { $0.id == t.id }
         if let tid = t.todoistID { data.outbox.append(TodoistCommand(type: "item_delete", args: ["id": .string(tid)])); Todoist.shared.nudge() }
     }

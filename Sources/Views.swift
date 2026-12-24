@@ -1,13 +1,11 @@
 import SwiftUI
 import UserNotifications
 import UniformTypeIdentifiers
-#if os(iOS)
 import CoreLocation
-#endif
 
 /// Boards, matrix, timeline, weeks, year, habits and countdowns. The web app has the same page in web/app/more.js.
 struct ViewsPage: View {
-    enum Tab: String, CaseIterable { case board = "Board", matrix = "Matrix", timeline = "Timeline", weeks = "Weeks", year = "Year", habits = "Habits", countdowns = "Countdowns" }
+    enum Tab: String, CaseIterable { case board = "Board", matrix = "Matrix", timeline = "Timeline", weeks = "Weeks", year = "Year", habits = "Habits", countdowns = "Countdowns", plugins = "Plugins" }
     @AppStorage("viewsTab") private var tab = Tab.board
     @State private var editing: TaskItem?
     var body: some View {
@@ -15,7 +13,7 @@ struct ViewsPage: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(Tab.allCases, id: \.self) { t in
-                        Button(t.rawValue) { tab = t }.buttonStyle(.plain).font(.app(.callout).weight(.medium)).padding(.horizontal, 12).padding(.vertical, 6)
+                        Button(L(t.rawValue)) { tab = t }.buttonStyle(.plain).font(.app(.callout).weight(.medium)).padding(.horizontal, 12).padding(.vertical, 6)
                             .foregroundStyle(t == tab ? Color.brand : .secondary).background(t == tab ? Color.brandSoft : .clear, in: .capsule).contentShape(.capsule)
                             .accessibilityAddTraits(t == tab ? .isSelected : [])
                     }
@@ -31,6 +29,7 @@ struct ViewsPage: View {
                 case .year: YearView()
                 case .habits: HabitsView()
                 case .countdowns: CountdownsView()
+                case .plugins: PluginsView()
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }.sheet(item: $editing) { TaskEditor(task: $0) }
@@ -59,7 +58,7 @@ private struct Column: View {
     var move: (TaskItem) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack { Text(name).font(.app(.callout).weight(.semibold)); Spacer(); Text(note.isEmpty ? "\(tasks.count)" : note).font(.app(.caption)).foregroundStyle(.secondary) }
+            HStack { Text(L(name)).font(.app(.callout).weight(.semibold)); Spacer(); Text(note.isEmpty ? "\(tasks.count)" : note).font(.app(.caption)).foregroundStyle(.secondary) }
             ScrollView { LazyVStack(spacing: 8) { ForEach(tasks) { PlanCard(t: $0, edit: $edit) } } }
         }.padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.primary.opacity(0.035), in: .rect(cornerRadius: 16)).contentShape(.rect)
@@ -120,7 +119,7 @@ private struct BoardView: View {
 private struct MatrixView: View {
     @Binding var edit: TaskItem?
     @State private var store = Store.shared
-    private static let squares = [("Do first", "Important, urgent"), ("Schedule", "Important"), ("Delegate", "Urgent"), ("Drop", "Neither")]
+    private static let squares = [("Do first", L("Important, urgent")), ("Schedule", L("Important")), ("Delegate", L("Urgent")), ("Drop", L("Neither"))]
     var body: some View {
         let open = store.data.tasks.filter { !$0.done }
         VStack(alignment: .leading, spacing: 12) {
@@ -142,7 +141,7 @@ private struct Stepper3: View {
     var label: String, back: () -> Void, now: () -> Void, next: () -> Void
     var body: some View {
         HStack(spacing: 6) {
-            Text(label).font(.app(size: 15, weight: .semibold)); Spacer()
+            Text(L(label)).font(.app(size: 15, weight: .semibold)); Spacer()
             Button(action: back) { Image(systemName: "chevron.left") }.accessibilityLabel("Earlier")
             Button("Today", action: now)
             Button(action: next) { Image(systemName: "chevron.right") }.accessibilityLabel("Later")
@@ -313,7 +312,7 @@ private struct CountdownsView: View {
                             HStack { Text(c.title).font(.app(.callout).weight(.medium)).lineLimit(1); Spacer()
                                 Button { store.data.countdowns?.removeAll { $0.id == c.id } } label: { Image(systemName: "xmark").font(.caption) }.buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Delete \(c.title)") }
                             Text("\(abs(n))").font(.app(size: 40, weight: .bold)).monospacedDigit().foregroundStyle(Color.brand)
-                            Text((n == 0 ? "Today" : "day\(abs(n) == 1 ? "" : "s") \(n < 0 ? "ago" : "to go")") + " · " + c.date.formatted(date: .abbreviated, time: .omitted)).font(.app(.caption)).foregroundStyle(.secondary)
+                            Text(L(n == 0 ? "Today" : "day\(abs(n) == 1 ? "" : "s") \(n < 0 ? "ago" : "to go")") + " · " + c.date.formatted(date: .abbreviated, time: .omitted)).font(.app(.caption)).foregroundStyle(.secondary)
                         }.padding(14).background(Color.primary.opacity(0.035), in: .rect(cornerRadius: 16))
                     }
                 }
@@ -343,7 +342,7 @@ struct DayExtras: View {
             Button { store.tick(h) } label: { HStack { Image(systemName: on ? "checkmark.circle.fill" : "circle").foregroundStyle(on ? Color.brand : .secondary); Text(h.name); Spacer(); Text("\(h.streak())").foregroundStyle(.secondary).monospacedDigit() }.font(.app(.callout)).contentShape(.rect) }
                 .buttonStyle(.plain).accessibilityLabel("\(h.name), \(h.streak()) day streak").accessibilityAddTraits(on ? .isSelected : [])
         }
-        if let c = next { let n = gap(Date(), c.date); Text(n == 0 ? "\(c.title) is today" : "\(n) day\(n == 1 ? "" : "s") to \(c.title)").font(.app(.caption)).foregroundStyle(.secondary) }
+        if let c = next { let n = gap(Date(), c.date); Text(n == 0 ? "\(c.title) is today" : n == 1 ? "1 day to \(c.title)" : "\(n) days to \(c.title)").font(.app(.caption)).foregroundStyle(.secondary) }
     }
 }
 
@@ -361,7 +360,7 @@ struct PlanFields: View {
             LabeledContent("Planned minutes") { TextField("None", value: Binding(get: { task.estimate }, set: { task.estimate = $0.flatMap { $0 > 0 ? min($0, 6000) : nil } }), format: .number).multilineTextAlignment(.trailing).labelsHidden() }
             if task.estimate == nil, let m = store.suggestMinutes(task.title, area: task.areaID) { Button("Similar tasks took \(m)m. Use that") { task.estimate = m } }
             if (task.estimate ?? 0) > 0 {
-                Button("Split into free time") { store.updateTask(task); let n = store.split(task); note = n == 0 ? "It's already fully booked, or there's no free time in the next two weeks." : "Booked \(n) block\(n == 1 ? "" : "s")." }
+                Button("Split into free time") { store.updateTask(task); let n = store.split(task); note = n == 0 ? L("It's already fully booked, or there's no free time in the next two weeks.") : n == 1 ? L("Booked 1 block.") : String(localized: "Booked \(n) blocks.") }
             }
             Toggle("Start date", isOn: Binding(get: { task.starts != nil }, set: { task.starts = $0 ? Date().startOfDay : nil }))
             if task.starts != nil { DatePicker("Starts", selection: Binding(get: { task.starts ?? Date() }, set: { task.starts = $0.startOfDay }), displayedComponents: .date) }
@@ -392,29 +391,26 @@ struct PlanFields: View {
                 UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
             }
             if task.reminders != nil { Toggle("Keep ringing until I open it", isOn: Binding(get: { task.nag ?? false }, set: { task.nag = $0 ? true : nil })) }
-            #if os(iOS)
             if let p = task.place { HStack { Label(p.name, systemImage: "mappin.and.ellipse"); Spacer(); Button("Remove") { task.place = nil } } }
             else {
                 TextField("Remind me at an address", text: $place).onSubmit {
                     let q = place.trimmingCharacters(in: .whitespaces); guard !q.isEmpty else { return }
-                    Self.location.requestWhenInUseAuthorization()
+                    Places.manager.requestWhenInUseAuthorization()
                     Task {
-                        if let c = try? await CLGeocoder().geocodeAddressString(q).first?.location?.coordinate { task.place = TaskPlace(name: q, lat: c.latitude, lon: c.longitude); place = "" } else { note = "That address wasn't found." }
+                        if let c = try? await CLGeocoder().geocodeAddressString(q).first?.location?.coordinate { task.place = TaskPlace(name: q, lat: c.latitude, lon: c.longitude); place = "" } else { note = L("That address wasn't found.") }
                     }
                 }
             }
-            #endif
         }
-        if let (k, link) = Outsider.logTarget(task), store.unlogged(task) >= 60 {
+        if let x = Apps.shared.target(task) {
             let secs = store.unlogged(task)
-            Section { Button(logging ? "Sending…" : "Log \(hm(Double(secs))) to \(k.rawValue)") {
-                let v = k.saved; guard let w = k.worklog(link, seconds: secs, title: task.title, v) else { return }
+            Section { Button(logging ? "Sending…" : "Log \(hm(Double(secs))) to \(x.kind)") {
                 logging = true
                 Task {
                     do {
-                        try await k.call(w.url, v, body: w.body); task.logged = (task.logged ?? 0) + secs / 60 * 60
+                        try await Apps.shared.log(task, x, seconds: secs); task.logged = (task.logged ?? 0) + secs / 60 * 60
                         if let i = store.data.tasks.firstIndex(where: { $0.id == task.id }) { store.data.tasks[i].logged = task.logged }   // kept even if the editor is cancelled
-                        note = "Logged to \(k.rawValue)."
+                        note = String(localized: "Logged to \(x.kind).")
                     } catch { note = error.localizedDescription }
                     logging = false
                 }
@@ -422,7 +418,6 @@ struct PlanFields: View {
         }
     }
     #if os(iOS)
-    @MainActor private static let location = CLLocationManager()
     #endif
 }
 
@@ -441,8 +436,11 @@ struct PlanSettings: View {
     var body: some View {
         @Bindable var s = store
         Section("Look") {
+            Dropdown("Language", selection: $s.data.prefs.lang, options: [Opt("Match the system", String?.none)] + Lang.all.map { l in Opt(verbatim: l.0, String?.some(l.1)) })
+            if let l = store.data.prefs.lang, l != Lang.shown { Text("Close and open Bearing to finish switching the language.").font(.app(.caption)).foregroundStyle(.secondary) }
             Dropdown("Appearance", selection: $s.data.prefs.appearance, options: [Opt("System", String?.none), Opt("Light", "light"), Opt("Dark", "dark")])
-            Dropdown("Accent", selection: $s.data.prefs.accent, options: Self.accents.map { Opt($0.0, $0.1, $0.1.flatMap(Color.init(hex:))) } + (custom.map { [Opt("Custom", String?.some($0))] } ?? []))
+            Dropdown("Accent", selection: $s.data.prefs.accent, options: Self.accents.map { Opt(L($0.0), $0.1, $0.1.flatMap(Color.init(hex:))) } + (custom.map { [Opt("Custom", String?.some($0))] } ?? []))
+            ThemeRows()
             Dropdown("Second time zone", selection: $s.data.prefs.zone, options: [Opt("None", String?.none)] + TimeZone.knownTimeZoneIdentifiers.map { Opt($0.replacingOccurrences(of: "_", with: " "), String?.some($0)) })
         }
         Section {
@@ -477,5 +475,40 @@ private struct HoursRow: View {
                 Dropdown("To", selection: Binding(get: { h[1] }, set: { hours = [min(h[0], $0 - 1), $0] }), options: (1...24).map { Opt("\($0):00", $0) }).labelsHidden()
             }
         }
+    }
+}
+
+/// Picks a color theme, or makes one: page, card and text, apart for light and dark.
+private struct ThemeRows: View {
+    @State private var store = Store.shared
+    @Environment(\.colorScheme) private var scheme
+    @State private var dark: Bool?
+    private static let stock = Theme(name: "Custom", light: .init(bg: "#F3F6F4", card: "#FFFFFF", ink: "#18181B"), dark: .init(bg: "#0C0F0E", card: "#18181D", ink: "#F4F4F5"))
+    var body: some View {
+        let th = store.data.prefs.theme, side: WritableKeyPath<Theme, Theme.Side> = dark ?? (scheme == .dark) ? \.dark : \.light, now = (th ?? Self.stock)[keyPath: side]
+        Dropdown("Color theme", selection: Binding(get: { th?.name ?? "" }, set: { n in
+            guard n != "Custom" || th == nil else { return }
+            var t = Theme.presets.first { $0.name == n } ?? (n == "Custom" ? Self.stock : nil)
+            if let a = t?.accent { store.data.prefs.accent = a }; t?.accent = nil; store.data.prefs.theme = t
+        }), options: [Opt("Bearing", "")] + Theme.presets.map { t in Opt(L(t.name), t.name, Color(hex: t[keyPath: side].bg)) } + [Opt("Custom", "Custom")])
+        if th != nil {
+            DisclosureGroup("Make your own") {
+                Picker("Colors for", selection: Binding(get: { dark ?? (scheme == .dark) }, set: { dark = $0 })) { Text("Light").tag(false); Text("Dark").tag(true) }.pickerStyle(.segmented)
+                pick("Page", side.appending(path: \.bg)); pick("Card", side.appending(path: \.card)); pick("Text", side.appending(path: \.ink))
+                if min(Self.contrast(now.ink, now.bg), Self.contrast(now.ink, now.card)) < 4.5 { Label("This text is hard to read on these colors", systemImage: "exclamationmark.triangle").font(.app(.caption)).foregroundStyle(.secondary) }
+            }
+        }
+    }
+    private func pick(_ name: LocalizedStringKey, _ k: WritableKeyPath<Theme, String>) -> some View {
+        ColorPicker(name, selection: Binding(get: { Color(hex: (store.data.prefs.theme ?? Self.stock)[keyPath: k]) ?? .gray }, set: { c in
+            var t = store.data.prefs.theme ?? Self.stock; t[keyPath: k] = c.hexString; t.name = "Custom"; store.data.prefs.theme = t
+        }), supportsOpacity: false)
+    }
+    static func contrast(_ a: String, _ b: String) -> Double {
+        func lum(_ h: String) -> Double {
+            guard let r = Color(hex: h)?.resolve(in: EnvironmentValues()) else { return 0 }
+            return 0.2126 * Double(r.linearRed) + 0.7152 * Double(r.linearGreen) + 0.0722 * Double(r.linearBlue)
+        }
+        let x = lum(a), y = lum(b); return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 }

@@ -111,12 +111,12 @@ private struct Ritual<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(title).font(.heading); Text(sub).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L(title)).font(.heading); Text(L(sub)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ScrollView { content.frame(maxWidth: .infinity, alignment: .leading).padding(2) }
             HStack {
                 Button(back == nil ? "Cancel" : "Back") { if let back { back() } else { dismiss() } }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(save, action: act).buttonStyle(PillButton()).controlSize(.large).keyboardShortcut(.defaultAction)
+                Button(L(save), action: act).buttonStyle(PillButton()).controlSize(.large).keyboardShortcut(.defaultAction)
             }
         }
         .padding(24)
@@ -165,8 +165,8 @@ struct WeekReviewView: View {
     }
     private func lines(_ t: String, _ l: Binding<[String]>, _ hint: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(t).font(.app(.callout).weight(.semibold))
-            ForEach(l.wrappedValue.indices, id: \.self) { i in TextField(hint, text: l[i]).field() }
+            Text(L(t)).font(.app(.callout).weight(.semibold))
+            ForEach(l.wrappedValue.indices, id: \.self) { i in TextField(L(hint), text: l[i]).field() }
             Button("Add Another") { l.wrappedValue.append("") }.font(.app(.callout))
         }
     }
@@ -183,8 +183,8 @@ struct LifeCheckView: View {
                 LifeWheel(now: scores, before: store.data.lifeChecks?.filter { $0.id < Date().dayKey }.max { $0.id < $1.id }?.scores).frame(height: 230)
                 ForEach(LifeCheck.areas, id: \.self) { a in
                     HStack {
-                        Text(a).frame(width: 74, alignment: .leading)
-                        Slider(value: Binding(get: { Double(scores[a] ?? 5) }, set: { scores[a] = Int($0.rounded()) }), in: 0...10).accessibilityLabel(a).accessibilityValue("\(scores[a] ?? 5) out of 10")
+                        Text(L(a)).frame(width: 74, alignment: .leading)
+                        Slider(value: Binding(get: { Double(scores[a] ?? 5) }, set: { scores[a] = Int($0.rounded()) }), in: 0...10).accessibilityLabel(L(a)).accessibilityValue("\(scores[a] ?? 5) out of 10")
                         Text("\(scores[a] ?? 5)").monospacedDigit().frame(width: 24, alignment: .trailing)
                     }
                 }
@@ -207,7 +207,7 @@ struct LifeWheel: View {
             if let before { c.stroke(shape { Double(before[LifeCheck.areas[$0]] ?? 0) / 10 }, with: .color(.secondary), style: .init(lineWidth: 1.5, dash: [4, 3])) }
             let p = shape { Double(now[LifeCheck.areas[$0]] ?? 0) / 10 }
             c.fill(p, with: .color(.brand.opacity(0.25))); c.stroke(p, with: .color(.brand), lineWidth: 2)
-            for (i, a) in LifeCheck.areas.enumerated() { c.draw(Text(a).font(.caption2).foregroundStyle(.secondary), at: at(i, 1.14)) }
+            for (i, a) in LifeCheck.areas.enumerated() { c.draw(Text(L(a)).font(.caption2).foregroundStyle(.secondary), at: at(i, 1.14)) }
         }.accessibilityHidden(true)
     }
 }

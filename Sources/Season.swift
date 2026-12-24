@@ -23,10 +23,10 @@ struct ChoiceRow: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(title).font(.app(.body).weight(.medium))
-                        if let badge { Text(badge).font(.app(.caption2).weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1).background(Color.primary.opacity(0.07), in: .capsule) }
+                        Text(L(title)).font(.app(.body).weight(.medium))
+                        if let badge { Text(L(badge)).font(.app(.caption2).weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1).background(Color.primary.opacity(0.07), in: .capsule) }
                     }
-                    if let detail { Text(detail).font(.app(.caption)).foregroundStyle(.secondary) }
+                    if let detail { Text(L(detail)).font(.app(.caption)).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 4)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle").foregroundStyle(selected ? Color.brand : Color.primary.opacity(0.2))
@@ -169,8 +169,8 @@ struct SeasonSetup: View {
     }
     private func header(_ title: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.heading)
-            Text(sub).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L(title)).font(.heading)
+            Text(L(sub)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
     private var lengthStep: some View {
@@ -218,13 +218,13 @@ struct SeasonSetup: View {
         let q = questions[qIndex]
         VStack(alignment: .leading, spacing: 16) {
             Text("Question \(qIndex + 1) of \(questions.count)").font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
-            Text(q.question).font(.heading).fixedSize(horizontal: false, vertical: true)
+            Text(L(q.question)).font(.heading).fixedSize(horizontal: false, vertical: true)
             ChoiceList(options: q.options, answer: $answers[qIndex]).id(qIndex)
         }
     }
     private var doneStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            header("Your season is ready", "\(weeks) weeks, starting today. Your coach will use this to plan your days and keep you honest.")
+            header("Your season is ready", String(localized: "\(weeks) weeks, starting today. Your coach will use this to plan your days and keep you honest."))
             ForEach(goals.filter { $0.tier == .core }) { g in HStack { GoalIcon(goal: g); Text(g.title).font(.app(.body).weight(.medium)) } }
             let answered = zip(questions, answers).filter { !$0.1.isEmpty }
             if !answered.isEmpty { Text("\(answered.count) answers saved for your coach.").font(.app(.caption)).foregroundStyle(.secondary) }

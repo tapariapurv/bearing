@@ -50,9 +50,9 @@ struct DailyLoop: View {
     }
     private func step(_ t: String, _ icon: String, _ done: Bool, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            Label(t, systemImage: done ? "checkmark.circle.fill" : icon).font(.app(.callout).weight(.medium)).lineLimit(1).fixedSize()
+            Label(L(t), systemImage: done ? "checkmark.circle.fill" : icon).font(.app(.callout).weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(done ? Color.secondary : Color.primary)
-        }.accessibilityValue(done ? "Done" : "Not done")
+        }.accessibilityValue(L(done ? "Done" : "Not done"))
     }
 }
 
@@ -151,7 +151,7 @@ struct DailySync: View {
         let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
         let next = f.date(from: String(format: "%02d:%02d", now.hour! + (now.minute! >= 30 ? 1 : 0), now.minute! >= 30 ? 0 : 30))!
         let start = max(next, ends.max() ?? next)
-        changes.append(PlanChange(action: "add", title: t.title, goal: store.goal(t.goalID)?.title, day: Date().dayKey, start: f.string(from: start), minutes: 60, reason: "Added by you"))
+        changes.append(PlanChange(action: "add", title: t.title, goal: store.goal(t.goalID)?.title, day: Date().dayKey, start: f.string(from: start), minutes: 60, reason: L("Added by you")))
         tab = 0
     }
     private func done() { store.data.plannedDay = Date().dayKey; dismiss() }
@@ -211,7 +211,7 @@ struct ReflectView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("One question from your coach").font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
             if let q = ask {
-                Text(q.question).font(.heading).fixedSize(horizontal: false, vertical: true)
+                Text(L(q.question)).font(.heading).fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 6) { ForEach(q.options, id: \.self) { o in ChoiceRow(title: o, selected: answer == o) { answer = o } } }
                 TextField("Or answer in your own words", text: $answer, axis: .vertical).field().lineLimit(1...3)
             } else { ProgressView().frame(maxWidth: .infinity, minHeight: 120) }

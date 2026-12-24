@@ -116,7 +116,7 @@ struct FocusSummary: View {
         }
     }
     private func legend(_ t: String, _ s: Double, _ c: Color) -> some View {
-        HStack(spacing: 5) { Circle().fill(c).frame(width: 6, height: 6); Text("\(t) \(hm(s))").foregroundStyle(.secondary) }
+        HStack(spacing: 5) { Circle().fill(c).frame(width: 6, height: 6); Text(verbatim: "\(L(t)) \(hm(s))").foregroundStyle(.secondary) }
     }
 }
 

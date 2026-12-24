@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             if let i = args.firstIndex(of: "--snapshot"), i + 2 < args.count { Snapshot.run(dir: args[i + 1], dark: args[i + 2] == "dark"); return }
             Blocker.shared.clearStale()
-            Todoist.shared.start(); Agents.shared.start(); FocusBeacon.shared.start(); CheckIns.shared.start(); Reminders.sync(); WidgetBridge.publish()
+            Todoist.shared.start(); Agents.shared.start(); FocusBeacon.shared.start(); CheckIns.shared.start(); Apps.shared.start(); Reminders.sync(); WidgetBridge.publish()
             Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in Task { CheckIns.shared.tick(); await Sync.pull() } }   // brings in web and remote-agent changes
             if GoogleCalendar.shared.connected { GoogleCalendar.shared.start(); Task { await Sync.pull() } }
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -598,8 +598,8 @@ extension Snapshot {
     check(Tracker.breakdown(act, intention: "Watch the YouTube lecture", distracting: ["b"]).onTask == 70, "a site named in the intention stays on task")
     check(Tracker.site(in: "Funny cats - YouTube") == "youtube" && Tracker.site(in: "Pull request") == nil, "distracting sites are found in window titles")
     check(Account.call(spent: 10, planned: 20, pace: 10, weekly: 2, lowDays: 0).ok, "on pace is ok")
-    check(Account.call(spent: 1, planned: 2, pace: 20, weekly: 2, lowDays: 0).verdict.hasPrefix("You aren't putting"), "unplanned goal is called out")
-    check(Account.call(spent: 2, planned: 20, pace: 20, weekly: 2, lowDays: 0).verdict.hasPrefix("You plan it, then skip"), "skipped plans are called out")
+    check(Account.call(spent: 1, planned: 2, pace: 20, weekly: 2, lowDays: 0).verdict == String(localized: "You aren't putting it on the calendar. \("2h") planned against the \("20h") it needs."), "unplanned goal is called out")
+    check(Account.call(spent: 2, planned: 20, pace: 20, weekly: 2, lowDays: 0).verdict == String(localized: "You plan it, then skip it. Only \("2h") of \("20h") planned happened."), "skipped plans are called out")
     check(Account.imbalance([("Book", .core, 2), ("Admin", .support, 9)])?.hasPrefix("Admin") == true && Account.imbalance([("Book", .core, 9), ("Admin", .support, 2)]) == nil, "support beating core is flagged")
     check(Coach.fallbackQuestions([Goal(title: "Run")]).allSatisfy { (2...4).contains($0.options.count) }, "fallback season questions have 2 to 4 options")
     check(Coach.presets.allSatisfy { $0.options.count == 4 }, "coach preset questions have 4 options")
@@ -657,15 +657,33 @@ extension Snapshot {
         pl.data.sessions = [Session(title: "=SUM(A1), \"x\"", start: mon, seconds: 1500)]
         check(pl.timesheet.contains(",25,\"'=SUM(A1), \"\"x\"\"\","), "timesheet quotes text and defuses formulas")
         check(Habit(name: "", days: [mon.adding(days: -2), mon.adding(days: -1)].map(\.dayKey)).streak(mon) == 2, "habit streak")
-        func got(_ t: Outsider, _ json: String, _ v: [String: String] = [:]) -> [Outside] { t.parse(try! JSONSerialization.jsonObject(with: Data(json.utf8)), v) }
-        let jira = got(.jira, #"{"issues":[{"key":"AB-1","fields":{"summary":"Fix","duedate":"2031-03-03"}}]}"#, ["host": "x.atlassian.net"])
-        check(jira == [Outside(title: "Fix", url: "https://x.atlassian.net/browse/AB-1", due: mon)] && pl.bringIn(jira) == 1 && pl.bringIn(jira) == 0, "imports once, with its date")
-        check(got(.github, #"[{"title":"A","html_url":"https://g/1"}]"#).count == 1 && got(.trello, #"[{"name":"A","url":"u","dueComplete":true},{"name":"B","url":"v"}]"#).map(\.title) == ["B"]
-            && got(.notion, #"{"results":[{"url":"u","properties":{"N":{"type":"title","title":[{"plain_text":"Hi"}]},"D":{"type":"date","date":{"start":"2031-03-03"}}}}]}"#) == [Outside(title: "Hi", url: "u", due: mon)]
-            && got(.clickup, #"{"tasks":[{"name":"C","url":"u","due_date":"\#(Int(mon.timeIntervalSince1970 * 1000))"}]}"#).first?.due == mon
-            && got(.fathom, #"{"items":[{"title":"M","url":"m","action_items":[{"description":"Do","completed":false,"recording_playback_url":"p"},{"description":"No","completed":true}]}]}"#).map(\.title) == ["Do"], "reads other services' replies")
-        let kv = ["host": "gl.example", "key": "k"]
-        check(Outsider.gitlab.worklog("https://gl.example/a/b/-/issues/7", seconds: 1500, title: "", kv)?.url == "https://gl.example/api/v4/projects/a%2Fb/issues/7/add_spent_time" && Outsider.gitlab.worklog("https://evil.example/a/b/-/issues/7", seconds: 1500, title: "", kv) == nil, "work logs go only to the saved server")
+        check(pl.bringIn([Outside(title: "Fix", url: "u1")]) == 1 && pl.bringIn([Outside(title: "Fix", url: "u1")]) == 0, "reminders come in once")
+        // One round with a made-up GitLab: an issue comes in, its new title and a tick here cross over.
+        var calls: [String] = [], issue = "Fix"
+        Script.fetch = { r in calls.append("\(r["method"] ?? "") \(r["body"] ?? "")"); return .init(status: 200, text: (r["method"] as? String) == "GET" ? #"[{"title":"\#(issue)","web_url":"https://gl.example/a/b/-/issues/7","due_date":"2031-03-03","project_id":1,"iid":7,"state":"opened"}]"# : "{}") }
+        let apps = Apps.shared, st = Store.shared; apps.keep("GitLab", ["host": "gl.example", "key": "k", "back": "on"])
+        func round() -> Int { var n: Int?; Task { n = (try? await apps.round("GitLab")) ?? -1 }; spin { n != nil }; return n ?? -1 }
+        let came = round(), again = round()
+        let mine = st.data.tasks.first { $0.origin?.kind == "GitLab" }
+        check(came == 1 && again == 0 && mine?.title == "Fix" && mine?.due?.dayKey == "2031-03-03" && mine?.resources?.count == 1, "a GitLab issue comes in once, with its date")
+        issue = "Fix it"; _ = round()
+        let renamed = st.data.tasks.first { $0.origin?.kind == "GitLab" }; check(renamed?.title == "Fix it", "a title changed there changes here")
+        if let t = renamed { st.toggleDone(t) }; calls = []; _ = round()
+        check(calls.contains { $0.contains("close") }, "a tick here closes the issue")
+        st.data.tasks.removeAll { $0.origin?.kind == "GitLab" }; apps.keep("GitLab", nil)
+        check(Theme.presets.count == 6 && Color(hex: Theme.presets[0].light.bg) != nil, "themes load")
+        let dice = Plugins.library.first { $0.id == "dice" }; var left = 2
+        let own = Plugins.header("/* bearing-plugin {\"id\":\"x\",\"name\":\"X\",\"access\":[\"tasks\",\"write\",\"all\"]} */ 1")
+        check(Plugins.library.count == 7 && dice != nil && own?.access == ["tasks", "write"] && Plugins.header("alert(1)") == nil, "plugins load, with only known rights")
+        let sees = (try? JSONSerialization.jsonObject(with: Data(Plugins.view(pl.data, ["tasks"]).utf8))) as? [String: Any]
+        check(Set(sees?.keys.map { $0 } ?? []) == ["tasks", "areas"], "a plugin sees only what it lists")
+        if let own {
+            let n = pl.data.tasks.count
+            check(Plugins.handle(own, #"{"id":1,"method":"addTask","arg":[{"title":"P1","due":"2031-03-03"},{"title":"P2"}]}"#, left: &left, in: pl) == nil && pl.data.tasks.count == n + 2 && pl.data.tasks.contains { $0.title == "P1" && $0.due != nil }
+                && Plugins.handle(own, #"{"id":2,"method":"addTask","arg":{"title":"P3"}}"#, left: &left, in: pl) != nil && pl.data.tasks.count == n + 2, "a plugin adds tasks, up to its limit")
+            var ro = own; ro.access = ["tasks"]; left = 9
+            check(Plugins.handle(ro, #"{"id":3,"method":"addTask","arg":{"title":"P3"}}"#, left: &left, in: pl) != nil && pl.data.tasks.count == n + 2, "a read-only plugin changes nothing")
+        }
     }
     Store.shared.data.tasks.removeAll { $0.title == "Zebra essay" || $0.title == "Zebra call" }
     check(!focusing && ag.coachRun("start_focus", ["title": "Zebra"]) == "Focusing on Zebra" && ag.coachRun("start_focus", [:]).contains("Already focusing")

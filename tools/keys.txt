@@ -1,0 +1,1146 @@
+#3FAE86
+#work p1 week <30m
+%@ by %@
+%@ focused / %@ planned · %lld due today
+%@ focused today
+%@ focused, %lld tasks done
+%@ focused.
+%@ is %lld out of 10.
+%@ is due %@.
+%@ is on your calendar, %@.
+%@ is priority %lld.
+%@ is today
+%@ is up to date
+%@ meeting notes
+%@ of %@h
+%@ of %@h planned · %@ focused
+%@ planned, %@ over your day
+%@ to %@
+%@%@. Go get it.
+%@, %@ hours focused%@
+%@, %@ to %@, counts to %@
+%@, %lld day streak
+%@, due %@
+%lld answers saved for your coach.
+%lld apps, %lld categories, %lld sites
+%lld core goals is a lot. Which could be secondary this season?
+%lld day streak · %lld%% of the last 30 days · %lld in all
+%lld days to %@
+%lld distractions noted
+%lld done · %lld open · %@
+%lld due: %@.
+%lld h/wk
+%lld hours
+%lld min
+%lld min, %@
+%lld open
+%lld out of 10
+%lld percent
+%lld percent.
+%lld sites, %lld apps blocked. Change these in Settings.
+%lld tasks from %@
+%lld%% of today done
+%lldm
++ Class
++ Project
++%lld more
+1 day to %@
+1 distraction noted
+1 is the most urgent, 4 is normal.
+A daily sync with your coach, focus sessions, and a nightly check-in.
+A day's time blocks and events.
+A few sharp questions are coming. Pick the closest answer, or write your own.
+A hosted MCP server (Streamable HTTP) for any MCP client: Claude, ChatGPT, Codex, Gemini, Cursor, Grok and more. Use the URL and token, or the link when an app only takes a URL. Keep the link private: it works like the token. It follows the same permissions; "Ask each time" counts as Allow there, since nobody is around to ask.
+A notification asks what you did and what it counts to, between %lld:00 and %lld:00, except during focus sessions. Answers appear under Actual in the Day view. This setting is for this device only.
+A season is a stretch where a few goals get most of your attention. Everything else waits its turn.
+A short chat so your coach knows you. It sets up your first goals for you.
+A short label when you hover over a button.
+A sprint for one big push.
+AI
+API key
+API token
+Accent
+Account
+Accounts
+Active
+Activity
+Actual
+Add
+Add %lld Goals
+Add 1 Goal
+Add Another
+Add App…
+Add Goal
+Add Notes
+Add Notes (Wispr Flow, Others)…
+Add Task
+Add Time Block
+Add a class or project to see this.
+Add a goal and press Return
+Add a goal first, then reflect on it here.
+Add a goal to see this.
+Add a habit, like Read 10 pages
+Add a note (optional)
+Add a reminder
+Add a sub-task
+Add a task
+Add a task for today
+Add a task to %@
+Add notes for today…
+Add one above.
+Add plugin
+Add sub-project
+Add tasks, classes, projects, time blocks and journal notes
+Add task…
+Add to Calendar
+Add to Journal
+Add to today's journal
+Add your own
+Added %@.
+Added to your journal.
+Adds a task. Dates, times and #projects in the text are understood, like "call mom tomorrow at 5pm".
+Adds to today's journal entry.
+Adjust
+Again keeps what your coach knows and picks up from there.
+Agents
+All Tasks
+All tasks
+Allow
+Allow Bearing under Privacy & Security > Accessibility to tell YouTube or Reddit apart from work in your browser. Titles are checked on this Mac and never stored.
+Allow Screen Time…
+Answered email, read chapter 3…
+Appearance
+Apple Calendar
+Apple · %@
+Applied
+Apply
+Apply Selected
+Apps
+Apps can be blocked now. Website blocking needs one admin password prompt.
+Archive
+Archived
+Are your goals on track?
+Area
+As you make progress, what you actually did will appear here.
+Ask Coach
+Ask Follow-ups
+Ask anything, or tell it what to change…
+Ask each time
+Ask what I've been doing
+Ask your coach anything about your goals, week or habits.
+Asks your coach anything. It knows your goals, calendar, tasks and focus history.
+At night, a two-minute check-in keeps your coach honest.
+Available
+BREAK
+Back
+Back to it.
+Bars: hours focused, colored by goal. Dots: tasks done (half-hour per task).
+Be honest. You can change this any time.
+Bearing
+Bearing AI (Claude, no key needed)
+Bearing account
+Bearing blocks apps and sites with Screen Time. Allow it once.
+Bearing fits around the tools you already use. You can change any of this in Settings.
+Bearing works best with one to three goals for this season.
+Block distractions
+Block distractions during focus
+Block distractions while focusing
+Block during focus sessions
+Blocked %@, %@.
+Blocking
+Blocks time for anything.
+Board
+Body
+Break
+Brown noise
+Building a startup
+Calendar
+Cancel
+Capture
+Capture Note
+Card
+Change
+Change Due Date
+Change Filter…
+Change Photo
+Change icon, color
+Change or complete tasks, rename classes, update goals
+Change task view
+Change what it counts toward for:
+Chat with Coach
+Chat with coach
+Check for Updates…
+Check-ins
+Checks off a task.
+Choose Apps and Sites…
+Choose File…
+Choose Photo
+Choose a file
+Choose any length from 2 to 26 weeks.
+Choose on the Week…
+Choose your system
+Choose…
+Class
+Class or project
+Classes and Projects
+Classes and projects
+Claude Haiku 5.5 (fastest)
+Claude Opus 5.5 (deepest)
+Claude Sonnet 5.5 (balanced)
+Clear Filter
+Clear the chat
+Close and open Bearing to finish switching the language.
+Close coach
+Coach
+Coach can read my journal
+Collapsed
+Color
+Color theme
+Colors for
+Columns
+Compass
+Complete
+Complete %@
+Complete Task
+Connect
+Connect Apple Calendar
+Connect Google under Calendar first.
+Connect an app
+Connected
+Contains
+Continue
+Continue with Google
+Continue without an account
+Copied
+Copy Claude Code Command
+Copy Link
+Copy Sign-In Key
+Copy Token
+Copy URL and Token
+Core
+Core Goals: Hours Spent This Season
+Core goals get your best hours. Secondary goals are nice to have. Support areas keep life running. One to three core goals works best.
+Countdowns
+Counts to
+Counts toward
+Counts up until you stop.
+Create
+Create goals
+Custom
+Custom server
+Dark
+Darker days had more focus time. A dot means something is due.
+Date
+Day
+Day %lld of %lld, ending %@.
+Day ends: %lld:00
+Day off
+Day score %lld
+Day starts: %lld:00
+Days
+Default calendar
+Delegate
+Delete
+Delete %@
+Delete View
+Delete board
+Delete habit
+Delete sub-project
+Delete “%@” and its history?
+Delete “%@”? Its tasks stay.
+Dictate
+Disconnect
+Disconnect old agents
+Do first
+Done
+Done (Y)
+Done when
+Done when: %@
+Done. That's the day made.
+Done: %@.
+Draft today's plan
+Drafting your day…
+Drag any task onto the calendar to block time for it.
+Draining
+Drop
+Due
+Due date
+Due today
+Each Day
+Each morning, press Plan with Coach to fill your day.
+Earlier
+Edit
+Edit List…
+Edit or delete
+Edit…
+Email
+End Session
+Ending a session early takes %lld seconds.
+Ending in %llds
+Ends
+Ends the session, after the wait if strict blocking is on.
+Energizing
+Evenings
+Every %lld min
+Every %lld min of focus
+Everything
+Expanded
+Export timesheet (CSV)
+Extract Goals and Tasks
+FOCUSING
+Family
+Filter
+Filter, like #work p1 (optional)
+Finals, launch day, a trip
+Find
+Find Free Time
+Find Tasks
+Find it in Todoist under Settings → Integrations → Developer. Free Todoist accounts work.
+Finish
+Finish Today's One Thing
+Finish signing in in your browser…
+Fix: %@
+Focus
+Focus days
+Focus session saved.
+Focused
+Focusing
+Focusing%@.
+For example: do work I'm proud of and stay close to my family
+Forget
+Forget and Start Over
+Free and private. Install Ollama from ollama.com, then run a model such as llama3.2.
+Free, private by default, and no key needed. Runs on Claude.
+Friends
+From
+G
+GPS: goals, plan, system
+Gap between blocks
+Get Day Score
+Get Focus Status
+Get Focus Time
+Get Goal Progress
+Get Journal Entry
+Get Life Check
+Get Schedule
+Get Started
+Get Tasks Due
+Get This Week's Priorities
+Get This Week's Review
+Get Today's One Thing
+Get it out of your head
+Gets a thought out of your head so you can keep working.
+Getting fit
+Go
+Go Through Onboarding Again
+Goal
+Goal Status
+Goals
+Goals, plans and tasks sync to your other devices through your Google account.
+Good %@. Do you need help planning today?
+Good afternoon
+Good evening
+Good morning
+Google Calendar
+Google · %@
+Group by
+Group tasks by
+Group, sort, filter
+Habits
+Has a reminder
+Here's a plan for today
+Here's the plan: %@. Add it?
+Hide coach
+Hide support areas
+Hide tasks
+Hold time for each on my calendar
+Holds time for a task, at a time you choose or in the next free slot.
+Honest accountability
+Hours
+Hours focused
+Hours focused on a goal in the last 7 days, against its weekly target.
+Hours for one class or project
+Hours spent, planned and needed this season for each core goal
+Hover previews
+How Bearing works
+How did %@'s blocks go?
+How did your week go?
+How it should talk to you and what it should always keep in mind. Sent with every request.
+How long is this season?
+How much closer did %@ bring you to achieving your goals?
+How satisfied are you with each area, from 0 to 10? The lowest ones are worth a little attention next.
+I got distracted
+I'm a student
+Icon
+Icon and color
+Import File…
+Import from Apple Reminders
+Important means P1 or P2. Urgent means due by tomorrow. Dragging a task changes both to fit.
+Important stuff
+Input level
+Insights
+Instructions for the coach
+It changes
+It learns these from your chats and uses them in every plan and reply.
+Join meeting
+Jot a note
+Journal
+Joy
+Just 5 Minutes
+Just Five Minutes
+Just five minutes%@. Go.
+Just five minutes. The timer keeps counting if you carry on.
+Just its name
+Keep ringing until I open it
+Kept in your Mac's Keychain and sent only to %@. Usage is billed by them. A Claude or ChatGPT app subscription doesn't include an API key.
+Key
+LM Studio (free, on this Mac)
+Language
+Late at night
+Later
+Learning
+Learning a skill
+Length
+Let AI agents use Bearing
+Library
+Life Area
+Life Check
+Life check
+Life check saved
+Light
+Link a class or project to a goal (right-click it in the sidebar) and its tasks show under that goal in GPS mode too.
+Log
+Log %@ to %@
+Logged to %@.
+Long enough for real progress, short enough to stay urgent.
+Look
+Looking at your goals, calendar and how recent days went.
+Losing motivation
+Make it yours
+Make your own
+Manage Classes and Projects…
+Mark Distracting
+Mark Done
+Mark On Task
+Mark as done
+Mark done
+Mark not done
+Mark task done
+Marks a goal on track, adjust or off track.
+Marks it done and checks off its task.
+Match the system
+Matrix
+Meet Your Coach
+Meet your coach
+Meetings
+Memory
+Mind
+Minutes
+Minutes focused over the last days, 1 being today.
+Mix these on their own or under your music.
+Mode default
+Model
+Money
+Month
+More
+More options
+Mornings
+Move %@ down
+Move %@ up
+Move blocks when they clash or I finish early
+Move down
+Move to Priority
+Move up
+Moves a task to another date and time.
+Music
+Music Credits
+Music volume
+My board
+My folder
+My own key
+My phone
+NOW
+Name
+Name it (optional), for example: Spring reset
+Name this view
+Navigation
+Needs a free app registration, which Microsoft only offers to work, school and Azure accounts: entra.microsoft.com › App registrations › New, any account type, then Authentication › Allow public client flows. Paste its Application ID.
+Needs attention: %@
+Neither
+New Class
+New Project
+New Sub-project…
+New Token
+New board
+New chat
+New class
+New project
+New season
+New sub-project
+New token
+Next
+Next actions
+Next day
+Next month
+Next track
+Next week
+Next: %@
+No activity was recorded for this session.
+No agent requests yet.
+No blocks drafted. Add some from All tasks.
+No dated tasks here. Give a task a start and due date to see its bar.
+No focus session is running.
+No focus sessions yet.
+No goal
+No goals yet. Add some on the Goals page.
+No open tasks.
+No tasks here
+No, I've got a clear idea
+None
+Not done
+Not done (N)
+Not reviewed
+Note
+Notes
+Notes and next actions
+Nothing
+Nothing due.
+Nothing due. Pick something from Tasks, or enjoy the space.
+Nothing here yet.
+Nothing important
+Nothing planned
+Nothing yet. Tell it about your routines, deadlines and what works for you.
+Notifications are off for Bearing. Turn them on in your system settings to get check-ins.
+Off
+Off track
+Ollama (free, on this Mac)
+On
+On this Mac
+On track
+Onboarding
+One Thing
+One question from your coach
+Only add code you trust.
+Only today's later blocks that belong to a task move. Undo is above the calendar.
+Open Bearing
+Open Page
+Open in Google Calendar
+Open settings
+Open task list
+Open tasks come in by themselves every 15 minutes while Bearing is open. A new title, due date or tick in either app shows up in the other. Keys stay in this device's Keychain.
+Open tasks due within some days, overdue ones included. 1 is today.
+Open tasks that contain some text, or all of them.
+Open timer
+Opens Bearing on a page, or on your weekly review, life check or plan.
+Optional Spotify link, like spotify:playlist:…
+Optional playlist name
+Or answer in your own words
+Other apps
+Overdue
+P1
+P2
+P3
+P4
+Page
+Partner
+Paste a link, Google Drive link or file path
+Paste a plugin's code or choose its file. It runs apart from Bearing, with no internet access, and sees only what it lists.
+Paste from Wispr Flow or anywhere else, or import a text file. The coach reads your latest notes.
+Paste this key into Bearing for Windows or %@/app to sign in. Keep it private.
+Pause
+Pause Music
+Pause focus
+Pause music
+Pause or Resume Focus
+Paused
+Paused.
+Pauses the running session, or resumes a paused one.
+Permissions
+Pick a few goals for the next 6 to 12 weeks and rank them.
+Pick a task
+Pick focus music
+Pick next focus
+Pick or type it
+Pick your top three
+Picks the most important thing for today and holds time for it.
+Plan
+Plan It
+Plan My Day
+Plan a New Season
+Plan and reflect
+Plan strength %lld
+Plan with Coach
+Plan your week around what matters, focus without distractions, and get an honest coach for where your time goes.
+Plan, Focus, Reflect
+Planned
+Planned minutes
+Planning
+Planning and look
+Play
+Play Music
+Play music
+Play when a session starts
+Plugin code
+Plugin library
+Plugins
+Pomodoro
+Preferences
+Preview shows
+Previous day
+Previous month
+Previous week
+Priority
+Priority %lld
+Project
+Projects
+Provider
+Pull Todoist tasks
+Question
+Question %lld of %lld
+Rank a core goal in your season to see this.
+Rank what matters this season
+Rate a Life Area
+React to a message with this emoji and it becomes a task. Finishing the task takes the emoji off. The token needs reactions:read and reactions:write.
+Read
+Reading…
+Recommended
+Record Brain Dump
+Record a brain dump, then let the coach ask follow-ups and pull out goals and tasks.
+Record a message
+Record a thought
+Reflect
+Refresh calendars, tasks
+Remind me
+Remind me at an address
+Remind me to take a break
+Reminders
+Remote
+Remove
+Remove %@
+Remove Website Blocking…
+Remove from Priority
+Remove goal
+Remove link
+Remove reminder
+Remove tasks, classes, projects and time blocks
+Remove this memory
+Remove this plugin and what it saved?
+Rename
+Rename it
+Reply to your coach
+Resources
+Rest
+Restart to Update
+Restore
+Resume
+Resume focus
+Review saved, with time held for your priorities.
+Review with Coach
+Reviewing…
+Reviews
+Round %lld of %lld
+Rounds
+Runs an MCP server on this Mac only (127.0.0.1:%u). Agents need the token below.
+Runs fully offline with Ollama. Install it from ollama.com, then pull a model.
+Runs through Bearing's server with your Google sign-in. No API key needed.
+Save
+Save Review
+Save Weekly Review
+Save as View
+Save time blocks to
+Saved. Back to it.
+Saves wins, what to improve and your top three, and holds time for each.
+Schedule
+Schedule Task
+Scheduling
+Score
+Scores how satisfied you are with one area, 0 to 10.
+Search icons
+Season
+Season goals
+Seasons, not resolutions
+Second time zone
+Secondary
+See where your hours really went, with a fix for each gap.
+See your stats
+Sees none of your data
+Send
+Send changes back
+Send message
+Send your answer
+Sending…
+Sent to %@. Every email has an unsubscribe link.
+Separate columns with commas. The last one marks tasks done.
+Series
+Server address
+Service
+Session
+Session Summary
+Sessions
+Set
+Set Goal Status
+Set Goals with the Coach
+Set Task Priority
+Set Today's One Thing
+Set Up Website Blocking…
+Set Up Your Season
+Set Up a New Season…
+Set hours
+Set up your season
+Settings
+Settings…
+Show
+Show coach memory
+Show done
+Show for
+Show sub-projects
+Show support areas
+Show tasks
+Shows “Focusing” as your status during a session. Needs a token with users.profile:write from an app in your own workspace. Saving clears your current status once, as a test.
+Sign Out
+Sign in to sync across your Mac, iPhone and the web, and to bring in Google Calendar.
+Sign in with %@
+Sign in with Google
+Sign in with Google below to sync with your iPhone.
+Signed in as
+Signing in connects your Google Calendar. Everything else stays on your devices.
+Silence
+Similar tasks took %lldm. Use that
+Skip
+Skip Break
+Skip for now
+Skip song
+Slack is connected.
+Slack is off.
+Slack status
+Slack user token
+Smart Filter…
+Smart filter
+Something else…
+Something that went well
+Something to do differently
+Sort by
+Sort tasks by
+Sound
+Sound and blocking
+Soundscapes
+Source
+Speak your message
+Split into free time
+Start
+Start Focus
+Start Focus to block distractions and track real hours.
+Start Fresh
+Start Season
+Start With 5 Minutes
+Start a focus session and it shows up here with its focus quality.
+Start a season
+Start date
+Start onboarding fresh?
+Start with what matters.
+Starts
+Starts a focus session, on a task or anything you name.
+Starts five minutes on a task, or on today's one thing. The timer keeps counting if you carry on.
+Stats
+Status
+Stay Focused
+Step %lld of %lld
+Stop
+Stop Focus
+Stop recording
+Stop · %lld:%@
+Stopwatch
+Strict blocking is on, so the session ends after the wait.
+Style
+Sub-project (optional)
+Sub-projects
+Sub-tasks
+Suggest
+Suggested Week
+Support
+Support area
+Support areas
+Switch view
+Sync
+Sync Now
+Sync Todoist
+Sync now
+System
+Tag Todoist tasks with class and project
+Tags like #work, p1 to p4, today, overdue, week, nodate, <30m, or any words. Save it as a view to keep it.
+Tags, separated by spaces
+Takes about two minutes.
+Talk It Through with the Coach
+Talk for up to 90 minutes. It's transcribed on this Mac.
+Target
+Target %@h
+Task
+Tasks
+Tasks done
+Tasks from mail and meetings
+Tasks hang off your goals.
+Tasks left undone
+Tasks live in classes, sub-projects or projects, and sync to Todoist as labels.
+Tasks, goals, classes, schedule, journal, focus stats, search
+Tell your coach
+Test Connection
+Testing…
+Text
+That code ran out. Try again.
+That is not a Bearing plugin: the first line should be its header
+That plugin is too large
+The coach forgets what it learned about you and your instructions. Your goals, tasks and history stay.
+The journal entry for a day.
+The next gap long enough for what you need.
+The thing you picked for today.
+The three things that matter most in the next week.
+The top three from your last weekly review.
+Thinking…
+This build has no Google client. See the README.
+This month
+This text is hard to read on these colors
+This week
+Three loops, every day. Tap each one.
+Time Block
+Time Block Next Free Hour
+Time block
+Time blocks
+Time blocks: %lld min
+Time for a short break
+Timeline
+Timer
+Tips and check-ins
+Title
+To
+To Improve
+To do, Doing, Review, Done
+To improve
+Today
+Today's One Thing
+Today's idea
+Today's one thing
+Today's score
+Today's score %lld percent
+Today's score, 0 to 100.
+Today's timeline
+Todoist
+Todoist API token
+Todoist API token (Todoist › Settings › Integrations › Developer)
+Toggle task list
+Too many tasks
+Top Three
+Transcribe
+Transcribing…
+Try Again
+Turn Off
+Turn Off Screen Time Blocking
+Turn On Remote Access
+Turn into goals
+Type this code: %@
+UP NEXT · %@
+URL with the key, for apps that only take a URL
+Unarchive
+Undo schedule change
+Unsorted
+Update View
+Updates
+Use Bearing on this device only
+Use Initials
+Used when Bearing looks for free time. “Usual” follows your normal day.
+Uses the Google account connected under Calendar. If you connected it before Google Tasks was added, connect it once more.
+Usual
+Version %@
+View options
+Views
+Warn when a day goes over
+Websites
+Week
+Weekly Coaching
+Weekly Review
+Weekly focus hours for %@
+Weekly goal progress
+Weekly review
+Weeks
+Welcome to Bearing
+What are you focusing on?
+What are you working on?
+What are your top three for next week?
+What did you do?
+What do you want to ask?
+What do you want to write?
+What it does
+What matters most to you, whatever this season brings.
+What one thing would make today count?
+What the coach remembers
+What went well this week?
+What you're focusing on and what the timer says.
+What's Next
+What's on your mind?
+What's the task?
+Why it matters
+Windows and the web
+Wins
+Work
+Working hours
+Working…
+Write
+Write reflections
+Y done, N not done, E energizing, D draining. Arrows move. Anything not done goes to your AI to reschedule.
+Year
+Yes, help me plan
+You have %lld goals. Three or fewer tend to get done. Which could wait until next season?
+You're all set
+You're free %@.
+You've started. Keep going, or stop here.
+Your coach drafts today's blocks, reads them to you, and adds them once you confirm.
+Your coach is reading your goals…
+Your coach will draft today's calendar around your core goals. Nothing is added until you confirm.
+Your day already looks full. %@
+Your day is planned.
+Your first goals
+Your latest scores and the areas that need attention.
+Your next time block and what's due today.
+Your season is ready
+due
+example.com
+focus quality
+minutes
+of today done
+“%@” repeats
+focused
+planned
+due today
+Classes & Projects
+Eat the frog
+Do your hardest task first, before email or chat.
+Time blocking
+Give every important task a slot on the calendar, not just a list entry.
+Two-minute rule
+If it takes under two minutes, do it now instead of tracking it.
+Parkinson's law
+Work expands to fill the time. Give tasks a tighter block than feels comfortable.
+Deep work
+Protect one 90-minute block today with blocking on and notifications off.
+Implementation intentions
+Write it as: when X happens, I will do Y. It doubles follow-through.
+Once a week, clear inboxes, check goals and plan next week's blocks.
+Single-tasking
+One tab, one task. Switching costs minutes of focus each time.
+Energy management
+Put deep work in your peak hours and admin in your slump.
+Batching
+Group small similar tasks, like replies or calls, into one block.
+The one thing
+Ask: what is the one thing that makes everything else easier or unnecessary?
+Pareto principle
+20% of the work drives 80% of the result. Start with that 20%.
+Shutdown ritual
+End the day by writing tomorrow's first task. Then stop.
+25 minutes on, 5 off. After four rounds, take a longer break.
+Done beats perfect
+Ship a rough first version today, then improve it.
+Say no
+Every yes costs a block of time. Decline one thing that doesn't serve your goals.
+Habit stacking
+Attach a new habit to one you already do: after coffee, plan the day.
+Clear the desk
+A tidy space and closed apps lower the pull of distractions.
+Not now
+In Bearing
+Bearing AI
+Add your key in Settings › AI after setup. The coach uses Bearing AI until then.
+Pick a few goals for the season. Each morning your coach turns them and your tasks into time blocks.
+Start a block to focus. Bearing blocks distracting sites and records the hours you really put in.
+Planned versus actual, side by side. A short check-in each night, and a weekly review with fixes.
+Plan my afternoon
+Reschedule what I didn't finish
+Which goal should I drop?
+Write a one-page plan for my top goal
+All caught up
+Need a date or a decision
+This event
+This and following events
+All events
+Start with what went well. Aim for two wins for every thing to improve.
+12 weeks
+4 weeks
+%lld weeks
+Open %@ view
+%lld%% of plan focused
+Decrease %@
+Increase %@
+The hours are there, but you rated %lld days as little progress.
+Hours aren't the problem. Change what you do in them.
+On pace: %@ of %@.
+Keep the same slots.
+You aren't putting it on the calendar. %@ planned against the %@ it needs.
+Block %@h this week before anything else goes in.
+You plan it, then skip it. Only %@ of %@ planned happened.
+Fewer, shorter blocks at your best-energy time beat a full calendar you ignore.
+Behind pace by %@.
+Add %@h a week for the next four weeks, or lower the target.
+%@ got %@h, more than your core goal %@ (%@h). That's backwards for this season.
+Spent
+Needed
+Nothing new in the last few days
+Nothing new in the last week
+Added:
+Added by you
+What did you just do?
+Couldn't open a local port for sign-in.
+Finish signing in with Google in your browser…
+Finish signing in to %@ in your browser…
+Sign-in timed out. Try again.
+Google sign-in didn't finish: %@.
+Google didn't return a refresh token. Try again.
+Google sign-in expired. Connect again.
+Connected · 1 calendar
+Connected · %lld calendars
+%@ didn't accept the sign-in request.
+%@ sign-in didn't finish.
+%@ has no meeting tools.
+%@ sign-in expired. Connect again.
+Connected, no recent meetings
+Connected · updated %@
+Not connected
+Token missing
+Todoist rejected this token
+Todoist rate limit, retrying shortly
+Offline. Changes will sync when you reconnect
+Connect Todoist in Settings to sync.
+Coach reads your recent meetings through %@'s official connector.
+Connecting…
+macOS can't transcribe this language on this Mac yet.
+Speech recognition isn't available for this language.
+The model didn't return a usable plan. Try again, or choose a stronger model.
+The model didn't return usable tasks. Try again.
+The model didn't return a usable review. Try again.
+The model didn't return usable goals. Try again.
+No suggestion came back. Try again.
+Choose a model in Settings → AI first.
+Sign in with Google in Settings → Accounts to use Bearing AI.
+Add your %@ API key in Settings → AI, or switch to free local Ollama.
+That server address isn't valid.
+Sign in to Google again in Settings so Bearing can read email.
+Nothing to read yet. Connect Google or a meeting-notes app in Settings › Accounts.
+Bearing %@ is up to date.
+You're up to date
+Bearing %@ is the latest version.
+Downloading Bearing %@…
+Bearing %@ is installed. Restart to use it.
+Couldn't update: %@
+Couldn't update
+You can download the latest version from GitHub.
+Open GitHub
+Bearing %@ is ready
+Restart now to finish updating.
+Restart Now
+Bearing %@ installed
+It opens the next time you start Bearing.
+Bearing checks for updates on its own and installs them in the background.
+Ask Again
+Planning…
+No folder chosen
+Coach is reading…
+Pulling out goals and tasks…
+%@ a day
+%lld of %lld
+%lld sessions
+%lld people
+%@ hours a week
+Wait %lld seconds to end early
+Due %@
+Task reminder
+%lld weeks, starting today. Your coach will use this to plan your days and keep you honest.
+On task
+Distraction
+Idle or away
+Important, urgent
+Important
+Urgent
+day to go
+days to go
+day ago
+days ago
+It's already fully booked, or there's no free time in the next two weeks.
+Booked 1 block.
+Booked %lld blocks.
+Green
+Blue
+Purple
+Pink
+Orange
+Red
+Teal
+Slack said: %@
+Allow Bearing under Reminders in the system's privacy settings.
+That did not work
+1 block
+%lld blocks
+Now
+UP NEXT
+No date
+Tomorrow
+Next 7 days
+Inbox
+Welcome
+Your system
+How it works
+Your coach
+Ready
+A massive amount
+Solid progress
+Mixed
+Little progress
+Not relevant
+What makes a day feel like a win?
+When do you do your best thinking?
+What drains you most in a work day?
+How do you want me to push you?
+Early morning
+Late morning
+Afternoon
+Finishing one big thing
+Clearing lots of small tasks
+Time with people I love
+Learning something new
+Context switching
+Messages and email
+Unclear priorities
+Gently, with encouragement
+Directly, call it out
+With data and numbers
+Only when I ask
+Which goal is most likely to slip first?
+None, I'm confident in all of them
+What usually gets in the way when you fall behind?
+Work spills into my evenings
+Low energy by the afternoon
+Saying yes to too much
+Losing momentum after a missed day
+What's the earliest sign you're drifting?
+Skipping planned blocks
+Late nights on my phone
+Not reviewing my week
+Feeling busy but not moving
+How often will you work on your top goal?
+Every day
+4 to 5 times a week
+2 to 3 times a week
+Once a week in a long block
+If you could only protect one thing this season, what would it be?
+My health and energy
+What gave you energy yesterday, and what drained it?
+What would make today feel worthwhile, even if nothing else got done?
+What are you avoiding right now? What's the smallest step toward it?
+If this season ended tomorrow, what would you wish you'd spent more time on?
+What's one thing you've said yes to that you'd like to say no to?
+Who do you want to show up for this week, and how?
+What went better than you expected recently? Why?
+Which of your goals still excites you? Which feels like an obligation?
+What are you learning about how you work best?
+What would you do today if it had to be easy?
+What's worrying you? What part of it is in your control?
+What are you grateful for that you usually overlook?
+What would the person you want to be in five years do today?
+Where did your time go this week, and does that match what you value?

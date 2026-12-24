@@ -35,7 +35,7 @@ struct Onboarding: View {
         HStack(spacing: 6) {
             ForEach(1..<steps.count, id: \.self) { i in
                 Capsule().fill(i <= step ? Color.brand : Color.primary.opacity(0.1)).frame(width: i == step ? 28 : 8, height: 8)
-                    .onTapGesture { if i < step { go(i) } }.accessibilityLabel(steps[i])
+                    .onTapGesture { if i < step { go(i) } }.accessibilityLabel(L(steps[i]))
             }
         }
     }
@@ -99,7 +99,7 @@ struct Onboarding: View {
                         .textFieldStyle(.roundedBorder).transition(.move(edge: .top).combined(with: .opacity))
                 }
                 Choice(title: "Coach", selection: $brain, options: [(AIProvider.bearing, "Bearing AI", "sparkles", true)] + (isMac ? [(AIProvider.ollama, "On this Mac", "lock.laptopcomputer", true)] : []) + [(AIProvider.anthropic, "My own key", "key", true)])
-                Text(brainNote).font(.app(.caption)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
+                Text(L(brainNote)).font(.app(.caption)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
             }
             .animation(.snappy(duration: 0.25), value: tasks)
         } footer: {
@@ -136,7 +136,7 @@ struct Onboarding: View {
         }
     }
     private func tip(_ icon: String, _ text: String) -> some View {
-        Label { Text(text).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: icon).foregroundStyle(Color.brand).frame(width: 22) }
+        Label { Text(L(text)).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: icon).foregroundStyle(Color.brand).frame(width: 22) }
     }
     private var isMac: Bool {
         #if os(macOS)
@@ -289,7 +289,7 @@ private struct CoachStep: View {
                 }
                 if draft.isEmpty {
                     if answers < chips.count && !thinking {
-                        HStack(spacing: 6) { ForEach(chips[answers], id: \.self) { c in Button(c) { send(c) }.buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small) } }
+                        HStack(spacing: 6) { ForEach(chips[answers], id: \.self) { c in Button(L(c)) { send(c) }.buttonStyle(.bordered).buttonBorderShape(.capsule).controlSize(.small) } }
                     }
                     HStack {
                         TextField("Reply to your coach", text: $input).textFieldStyle(.plain).padding(.horizontal, 14).frame(height: 40)
@@ -304,7 +304,7 @@ private struct CoachStep: View {
         } footer: {
             HStack {
                 Button("Skip for now") { next() }.buttonStyle(.plain).foregroundStyle(.secondary)
-                if !draft.isEmpty { Button("Add \(picked.count) Goal\(picked.count == 1 ? "" : "s")") { save(); next() }.buttonStyle(BigButton()).disabled(picked.isEmpty) }
+                if !draft.isEmpty { Button(picked.count == 1 ? "Add 1 Goal" : "Add \(picked.count) Goals") { save(); next() }.buttonStyle(BigButton()).disabled(picked.isEmpty) }
             }
         }
     }
@@ -399,8 +399,8 @@ private struct StepFrame<Content: View, Footer: View>: View {
     private var stack: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 20)
-            Text(title).font(.app(size: 30, weight: .bold)).multilineTextAlignment(.center)
-            Text(sub).font(.app(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 500).padding(.top, 8)
+            Text(L(title)).font(.app(size: 30, weight: .bold)).multilineTextAlignment(.center)
+            Text(L(sub)).font(.app(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 500).padding(.top, 8)
             content.padding(.top, 28)
             footer.padding(.top, 24)
             Spacer(minLength: 20)
@@ -414,14 +414,14 @@ private struct Choice<T: Hashable>: View {
     let options: [(T, String, String, Bool)]
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
+            Text(L(title)).font(.app(.caption).weight(.semibold)).foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 ForEach(options.indices, id: \.self) { i in
                     let (v, name, icon, ok) = options[i], on = selection == v
                     Button { selection = v } label: {
                         VStack(spacing: 8) {
                             Image(systemName: icon).font(.app(.title2)).foregroundStyle(on ? Color.brand : .secondary).symbolEffect(.bounce, value: on)
-                            Text(name).font(.app(.callout).weight(.semibold))
+                            Text(L(name)).font(.app(.callout).weight(.semibold))
                         }
                         .frame(maxWidth: .infinity, minHeight: 82).contentShape(.rect)
                         .background(on ? Color.brandSoft : Color.surface, in: .rect(cornerRadius: 14))

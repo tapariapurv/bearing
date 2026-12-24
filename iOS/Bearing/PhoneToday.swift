@@ -43,7 +43,7 @@ struct PhoneToday: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(Date().formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased())
                 .font(.overline).tracking(0.8).foregroundStyle(.secondary)
-            Text("Good \(Date().greetingPart)\(firstName.isEmpty ? "" : ", \(firstName)")").font(.display)
+            Text(L("Good \(Date().greetingPart)") + (firstName.isEmpty ? "" : ", \(firstName)")).font(.display)
         }
     }
     private var single: some View {
@@ -71,7 +71,7 @@ struct PhoneToday: View {
 
     private var timeline: some View {
         NavigationLink { PageView(page: .today).navigationTitle("Timeline").toolbarTitleDisplayMode(.inline) } label: {
-            row("Today's timeline", "calendar.day.timeline.left", { let n = store.blocks(on: Date()).count; return n == 1 ? "1 block" : "\(n) blocks" }())
+            row("Today's timeline", "calendar.day.timeline.left", { let n = store.blocks(on: Date()).count; return n == 1 ? L("1 block") : String(localized: "\(n) blocks") }())
         }.buttonStyle(.plain)
     }
 
@@ -97,7 +97,7 @@ struct PhoneToday: View {
     private func stat(_ v: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(v).font(.app(.headline)).monospacedDigit()
-            Text(label).font(.app(.caption)).foregroundStyle(.secondary)
+            Text(L(label)).font(.app(.caption)).foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -151,7 +151,7 @@ struct PhoneToday: View {
     private func row(_ title: String, _ icon: String, _ detail: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon).font(.app(.body).weight(.medium)).foregroundStyle(Color.brand).frame(width: 22)
-            Text(title).font(.app(.body).weight(.medium))
+            Text(L(title)).font(.app(.body).weight(.medium))
             Spacer()
             Text(detail).font(.app(.callout)).foregroundStyle(.secondary)
             Image(systemName: "chevron.right").font(.app(.caption).weight(.semibold)).foregroundStyle(.tertiary)

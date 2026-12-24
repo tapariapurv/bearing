@@ -37,8 +37,8 @@ import SwiftUI
     private func random() -> String { (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "") }
 
     func connect() async {
-        guard let lb = try? Loopback() else { status = "Couldn't open a local port for sign-in."; return }
-        status = "Finish signing in to \(name) in your browser…"
+        guard let lb = try? Loopback() else { status = L("Couldn't open a local port for sign-in."); return }
+        status = String(localized: "Finish signing in to \(name) in your browser…")
         let verifier = random(), state = random()
         final class Box: @unchecked Sendable { var port: UInt16 = 0, client = "" }
         let box = Box()
@@ -49,7 +49,7 @@ import SwiftUI
                 let redirect = "http://127.0.0.1:\(p)/"
                 guard let (d, _) = try? await self.post(auth + "/oauth2/register", json: ["client_name": "Bearing", "redirect_uris": [redirect],
                         "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"], "token_endpoint_auth_method": "none"]),
-                      let cid = self.obj(d)["client_id"] as? String else { self.status = "\(name) didn't accept the sign-in request."; return }
+                      let cid = self.obj(d)["client_id"] as? String else { self.status = String(localized: "\(name) didn't accept the sign-in request."); return }
                 box.client = cid
                 var u = URLComponents(string: auth + "/oauth2/authorize")!
                 u.queryItems = [.init(name: "client_id", value: cid), .init(name: "redirect_uri", value: redirect), .init(name: "response_type", value: "code"),
@@ -59,7 +59,7 @@ import SwiftUI
             }
         }
         Loopback.close()
-        guard let got, got["state"] == state, let code = got["code"] else { status = "\(name) sign-in didn't finish."; return }
+        guard let got, got["state"] == state, let code = got["code"] else { status = String(localized: "\(name) sign-in didn't finish."); return }
         do {
             try await token(["grant_type": "authorization_code", "code": code, "client_id": box.client, "code_verifier": verifier,
                              "redirect_uri": "http://127.0.0.1:\(box.port)/", "resource": server])
@@ -71,7 +71,7 @@ import SwiftUI
 
     private func token(_ f: [String: String]) async throws {
         let (d, r) = try await post(auth + "/oauth2/token", f), j = obj(d)
-        guard r.statusCode == 200, let t = j["access_token"] as? String else { throw AIError(errorDescription: "\(name) sign-in expired. Connect again.") }
+        guard r.statusCode == 200, let t = j["access_token"] as? String else { throw AIError(errorDescription: String(localized: "\(name) sign-in expired. Connect again.")) }
         access = t; expiry = Date().addingTimeInterval((j["expires_in"] as? Double ?? 3600) - 60)
         if let rt = j["refresh_token"] as? String { Keychain.set("mcp.\(id).refresh", rt) }
     }
@@ -79,7 +79,7 @@ import SwiftUI
     private func rpc(_ method: String, _ params: [String: Any]? = nil) async throws -> [String: Any] {
         if access.isEmpty || expiry < Date() {
             let rt = Keychain.get("mcp.\(id).refresh")
-            guard !rt.isEmpty else { throw AIError(errorDescription: "\(name) sign-in expired. Connect again.") }
+            guard !rt.isEmpty else { throw AIError(errorDescription: String(localized: "\(name) sign-in expired. Connect again.")) }
             try await token(["grant_type": "refresh_token", "refresh_token": rt, "client_id": Keychain.get("mcp.\(id).client"), "resource": server])
         }
         var r = URLRequest(url: URL(string: server)!); r.httpMethod = "POST"; r.timeoutInterval = 120
@@ -112,7 +112,7 @@ import SwiftUI
             // ponytail: picks the tool by name; update the preference list if a server renames its tools.
             let prefs = ["query_granola_meetings", "search_meetings", "list_meetings", "get_meetings"]
             guard let tool = prefs.lazy.compactMap({ n in tools.first { $0["name"] as? String == n } }).first
-                    ?? tools.first(where: { ($0["name"] as? String ?? "").contains("meeting") }) else { status = "\(name) has no meeting tools."; return }
+                    ?? tools.first(where: { ($0["name"] as? String ?? "").contains("meeting") }) else { status = String(localized: "\(name) has no meeting tools."); return }
             let props = ((tool["inputSchema"] as? [String: Any])?["properties"] as? [String: Any]) ?? [:]
             var args: [String: Any] = [:]
             let since = Calendar.current.date(byAdding: .day, value: -7, to: Date())!.formatted(.iso8601.year().month().day())
@@ -123,7 +123,7 @@ import SwiftUI
             let res = try await rpc("tools/call", ["name": tool["name"]!, "arguments": args])
             let text = (res["content"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }.joined(separator: "\n")
             recent = String(text.prefix(4000)); fetched = Date()
-            status = recent.isEmpty ? "Connected, no recent meetings" : "Connected · updated \(Date().clock)"
+            status = recent.isEmpty ? L("Connected, no recent meetings") : String(localized: "Connected · updated \(Date().clock)")
         } catch { status = error.localizedDescription }
     }
 }

@@ -1,6 +1,6 @@
 # Plugins
 
-Views › Plugins has a small library, and you can add your own: paste its code or choose a `.js` file. Plugins run in the web, Windows, Linux and Android apps, and sync with your account.
+Views › Plugins has a small library, and you can add your own: paste its code or choose a `.js` file. Plugins run in every Bearing app (Mac, iPhone, web, Windows, Linux and Android), and sync with your account.
 
 ```js
 /* bearing-plugin {"id":"open-count","name":"Open tasks","about":"Counts what is left","access":["tasks"]} */

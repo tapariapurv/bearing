@@ -31,7 +31,24 @@ fn serve() {
 
 fn main() {
     thread::spawn(serve);
-    tauri::Builder::default().invoke_handler(tauri::generate_handler![focus]).run(tauri::generate_context!()).expect("Bearing failed to start");
+    let app = tauri::Builder::default().invoke_handler(tauri::generate_handler![focus]);
+    // Windows asks about location by itself; the Linux web view refuses unless the app answers.
+    #[cfg(target_os = "linux")]
+    let app = app.setup(|app| {
+        use tauri::Manager;
+        use webkit2gtk::{glib::prelude::ObjectExt, GeolocationPermissionRequest, PermissionRequestExt, WebViewExt};
+        if let Some(w) = app.get_webview_window("main") {
+            w.with_webview(|v| {
+                v.inner().connect_permission_request(|_, r| {
+                    let place = r.is::<GeolocationPermissionRequest>();
+                    if place { r.allow(); }
+                    place
+                });
+            })?;
+        }
+        Ok(())
+    });
+    app.run(tauri::generate_context!()).expect("Bearing failed to start");
 }
 
 #[test]

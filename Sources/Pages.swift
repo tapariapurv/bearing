@@ -75,7 +75,7 @@ struct Card<C: View>: View {
     @ViewBuilder var content: C
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let title { Text(title).font(.subheading) }
+            if let title { Text(L(title)).font(.subheading) }
             content
         }
         .padding(24).frame(maxWidth: .infinity, alignment: .leading)
@@ -85,7 +85,7 @@ struct Card<C: View>: View {
 struct Pill: View {
     let status: GoalStatus
     var body: some View {
-        Text(status.label).font(.app(.caption).weight(.medium)).padding(.horizontal, 8).padding(.vertical, 2)
+        Text(L(status.label)).font(.app(.caption).weight(.medium)).padding(.horizontal, 8).padding(.vertical, 2)
             .foregroundStyle(status.color).background(status.color.opacity(0.14), in: .capsule)
     }
 }
@@ -127,7 +127,7 @@ struct GoalStrip: View {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(g.title).font(.app(.headline)).lineLimit(1)
-                                if g.tier != .core { Text(g.tier.rawValue).font(.app(.caption2).weight(.semibold)).foregroundStyle(.secondary) }
+                                if g.tier != .core { Text(L(g.tier.rawValue)).font(.app(.caption2).weight(.semibold)).foregroundStyle(.secondary) }
                                 Spacer(minLength: 4)
                                 Pill(status: g.status)
                             }
@@ -156,7 +156,7 @@ struct CoachBrief: View {
             if !text.isEmpty { Text(text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
             ErrorText(text: error)
             HStack {
-                Button(busy ? "Thinking…" : (text.isEmpty ? button : "Ask Again")) { run() }.disabled(busy)
+                Button(L(busy ? "Thinking…" : (text.isEmpty ? button : "Ask Again"))) { run() }.disabled(busy)
                 if !text.isEmpty {
                     Button("Chat with Coach") {
                         Store.shared.data.chat.append(ChatMsg(role: "assistant", text: text)); Nav.shared.page = .coach
@@ -357,7 +357,7 @@ struct WeekPage: View {
                     #else
                     let planLabel = "Plan"
                     #endif
-                    Button(planning ? "Planning…" : planLabel) {
+                    Button(L(planning ? "Planning…" : planLabel)) {
                         planning = true; error = nil
                         Task { do { draft = DraftBox(draft: try await Coach.draftWeek()) } catch { self.error = error.localizedDescription }; planning = false }
                     }.buttonStyle(PillButton()).disabled(planning).hint(planLabel, does: "Draft today's plan", important: true)
@@ -387,7 +387,7 @@ struct WeekPage: View {
         Button(action: action) {
             Image(systemName: icon).font(.system(size: 11, weight: .semibold)).frame(width: 28, height: 28)
                 .overlay(Circle().strokeBorder(Color.primary.opacity(0.12))).contentShape(.circle)
-        }.buttonStyle(.plain).hint(label, important: true).accessibilityLabel(label)
+        }.buttonStyle(.plain).hint(label, important: true).accessibilityLabel(L(label))
     }
     @ViewBuilder private var title: some View {
         if dayMode {
@@ -693,7 +693,7 @@ struct BlockView: View {
             Button("Edit…") { editing = block }
             Divider()
             ForEach([Energy.energizing, .draining], id: \.self) { e in
-                Toggle(e.rawValue.capitalized, isOn: Binding(get: { block.energy == e }, set: { var b = block; b.energy = $0 ? e : nil; store.updateBlock(b) }))
+                Toggle(L(e.rawValue.capitalized), isOn: Binding(get: { block.energy == e }, set: { var b = block; b.energy = $0 ? e : nil; store.updateBlock(b) }))
                     .keyboardShortcut(KeyEquivalent(e == .energizing ? "e" : "d"), modifiers: [])
                     .toggleStyle(.automatic)   // menus can't draw the app-wide SwitchToggle
             }
@@ -831,7 +831,7 @@ struct FocusPage: View {
     /// A Liquid Glass slider over whole numbers.
     private func slider(_ t: String, _ v: String, _ x: Binding<Int>, _ r: ClosedRange<Int>, _ step: Int) -> some View {
         GridRow {
-            Text(t).font(.app(size: 13, weight: .medium)).foregroundStyle(.secondary).gridColumnAlignment(.leading)
+            Text(L(t)).font(.app(size: 13, weight: .medium)).foregroundStyle(.secondary).gridColumnAlignment(.leading)
             Slider(value: Binding(get: { Double(x.wrappedValue) }, set: { x.wrappedValue = Int($0) }), in: Double(r.lowerBound)...Double(r.upperBound), step: Double(step)).tint(.brand)
             Text(v).font(.app(size: 13, weight: .semibold)).monospacedDigit().frame(width: 56, alignment: .trailing)
         }
@@ -849,7 +849,7 @@ struct MusicCard: View {
                 Dropdown("Style", selection: Binding(get: { s.data.prefs.musicCategory }, set: { s.data.prefs.musicCategory = $0; music.reload() }), options: music.categories.map { Opt($0, $0) }).labelsHidden()
             case .folder:
                 HStack {
-                    Text(s.data.prefs.musicFolder ?? "No folder chosen").lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
+                    Text(s.data.prefs.musicFolder ?? L("No folder chosen")).lineLimit(1).truncationMode(.middle).foregroundStyle(.secondary)
 #if os(macOS)
                     Button("Choose…") {
                         let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false
@@ -876,8 +876,8 @@ struct MusicCard: View {
             Grid(alignment: .leading, verticalSpacing: 4) {
                 ForEach(NoiseSynth.names, id: \.self) { n in
                     GridRow {
-                        Text(n).font(.app(.callout))
-                        Bar(value: Binding(get: { music.level(n) }, set: { music.setLevel(n, $0) })).accessibilityLabel(n)
+                        Text(L(n)).font(.app(.callout))
+                        Bar(value: Binding(get: { music.level(n) }, set: { music.setLevel(n, $0) })).accessibilityLabel(L(n))
                     }
                 }
             }
@@ -947,7 +947,7 @@ struct CoachPage: View {
                                 Text("Ask your coach anything about your goals, week or habits.").foregroundStyle(.secondary)
                                 ForEach(starters, id: \.self) { p in
                                     Button { nav.coachDraft = p; send() } label: {
-                                        Text(p).font(.app(.callout)).multilineTextAlignment(.leading).padding(.horizontal, 12).padding(.vertical, 7)
+                                        Text(L(p)).font(.app(.callout)).multilineTextAlignment(.leading).padding(.horizontal, 12).padding(.vertical, 7)
                                             .overlay(Capsule().strokeBorder(Color.primary.opacity(0.12))).contentShape(.capsule)
                                     }.buttonStyle(.plain)
                                 }
@@ -1084,7 +1084,7 @@ struct JournalPage: View {
                 Spacer()
                 Toggle("Coach can read my journal", isOn: $s.data.prefs.coachReadsJournal).toggleStyle(CheckToggle())
             }
-            Text(store.data.journal.first { $0.id == day.dayKey }?.prompt ?? Prompts.today(day)).font(.system(.title2, design: .serif)).lineLimit(3)
+            Text(L(store.data.journal.first { $0.id == day.dayKey }?.prompt ?? Prompts.today(day))).font(.system(.title2, design: .serif)).lineLimit(3)
             TextEditor(text: binding).font(.app(.body)).scrollContentBackground(.hidden).padding(8)
                 .frame(minHeight: 200, idealHeight: 400, maxHeight: .infinity)
                 .surface(10)
@@ -1164,7 +1164,7 @@ struct CapturePage: View {
     }
     private func followUps(_ i: Int) {
         let id = store.data.captures[i].id, text = store.data.captures[i].text
-        busy = "Coach is reading…"; error = nil
+        busy = L("Coach is reading…"); error = nil
         Task {
             do {
                 let r = try await AI.complete(system: Coach.persona, prompt: "Here's my brain dump. Ask me the 3 questions that would help me most, then name the one thing you'd act on first.\n\n\(text)")
@@ -1174,7 +1174,7 @@ struct CapturePage: View {
         }
     }
     private func extract(_ text: String) {
-        busy = "Pulling out goals and tasks…"; error = nil
+        busy = L("Pulling out goals and tasks…"); error = nil
         Task {
             do { Coach.adopt(try await Coach.extract(from: text)); Nav.shared.page = .goals } catch { self.error = error.localizedDescription }
             busy = ""
@@ -1242,10 +1242,10 @@ struct InsightsPage: View {
                 Segments(selection: $span, options: Span.allCases.map { Opt($0.rawValue, $0) }).frame(width: 240)
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
-                stat("Focused", hm(total), "\(hm(total / Double(days))) a day")
-                stat("Tasks done", "\(done.count)", "\(open.count) open")
+                stat("Focused", hm(total), String(localized: "\(hm(total / Double(days))) a day"))
+                stat("Tasks done", "\(done.count)", String(localized: "\(open.count) open"))
                 stat("Overdue", "\(overdue)", overdue == 0 ? "All caught up" : "Need a date or a decision")
-                stat("Focus days", "\(focusDays) of \(days)", "\(ss.count) sessions")
+                stat("Focus days", String(localized: "\(focusDays) of \(days)"), String(localized: "\(ss.count) sessions"))
             }
             Card(title: "Each Day") {
                 let keys = (0..<min(days, 31)).map { from.adding(days: $0) }
@@ -1293,9 +1293,9 @@ struct InsightsPage: View {
     }
     private func stat(_ t: String, _ v: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(t).font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(L(t)).font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
             Text(v).font(.app(size: 28, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(sub).font(.app(.caption)).foregroundStyle(.secondary).lineLimit(1)
+            Text(L(sub)).font(.app(.caption)).foregroundStyle(.secondary).lineLimit(1)
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).surface(16)
     }
 }
@@ -1408,7 +1408,7 @@ struct ConnectSettings: View {
             }
             Section("Todoist") {
                 if s.data.todoistToken {
-                    LabeledContent("Status", value: todoist.status)
+                    LabeledContent("Status", value: L(todoist.status))
                     Button("Disconnect") { todoist.disconnect() }
                 } else {
                     SecureField("API token", text: $token, prompt: Text("Todoist API token")).field()
@@ -1418,7 +1418,7 @@ struct ConnectSettings: View {
             }
             Section("Google Calendar") {
                 if google.connected {
-                    LabeledContent("Status", value: google.status.isEmpty ? "Connecting…" : google.status)
+                    LabeledContent("Status", value: google.status.isEmpty ? L("Connecting…") : google.status)
                     HStack { Button("Sync Now") { Task { await google.sync() } }; Button("Disconnect") { google.disconnect() } }
                 } else {
                     Button("Sign in with Google") { Task { await google.connect() } }
@@ -1430,11 +1430,11 @@ struct ConnectSettings: View {
             ForEach(MeetingLink.all) { l in
                 Section("\(l.name) meeting notes") {
                     if l.connected {
-                        LabeledContent("Status", value: l.status.isEmpty ? "Connected" : l.status)
+                        LabeledContent("Status", value: l.status.isEmpty ? L("Connected") : l.status)
                         HStack { Button("Sync Now") { Task { await l.fetch() } }; Button("Disconnect") { l.disconnect() } }
                     } else {
                         Button("Sign in with \(l.name)") { Task { await l.connect() } }.buttonStyle(PillButton())
-                        Text(l.status.isEmpty ? "Coach reads your recent meetings through \(l.name)'s official connector." : l.status).font(.app(.caption)).foregroundStyle(.secondary)
+                        Text(l.status.isEmpty ? String(localized: "Coach reads your recent meetings through \(l.name)'s official connector.") : l.status).font(.app(.caption)).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -1583,7 +1583,7 @@ struct EventDetail: View {
                     Label(l, systemImage: "mappin.and.ellipse").font(.app(.callout)).lineLimit(2).multilineTextAlignment(.leading)
                 }.buttonStyle(.plain).foregroundStyle(.secondary)
             }
-            if let p = i?.people, p > 1 { PeekRow(icon: "person.2", text: "\(p) people") }
+            if let p = i?.people, p > 1 { PeekRow(icon: "person.2", text: String(localized: "\(p) people")) }
             ForEach(i?.files ?? [], id: \.self) { f in
                 if let u = URL(string: f.url) { Button { open(u) } label: { Label(f.title, systemImage: "paperclip").font(.app(.callout)).lineLimit(1) }.buttonStyle(.plain).foregroundStyle(Color.brand) }
             }
@@ -1600,7 +1600,7 @@ struct EventDetail: View {
         }.padding(16).frame(width: 300, alignment: .leading)
         .confirmationDialog("“\(event.title)” repeats", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
             ForEach([("This event", Store.SeriesScope.this), ("This and following events", .following), ("All events", .all)], id: \.0) { name, scope in
-                Button(name) { if let v = pending { store.setEventGoal(event, v, scope: scope) }; pending = nil }
+                Button(L(name)) { if let v = pending { store.setEventGoal(event, v, scope: scope) }; pending = nil }
             }
             Button("Cancel", role: .cancel) { pending = nil }
         } message: { Text("Change what it counts toward for:") }

@@ -14,6 +14,7 @@ export const accessToken = (email, data) => `bt_${b64(email)}_${sign(`${email}|$
 export const checkToken = (email, data, mac) => same(mac, sign(`${email}|${data.prefs.agentKey || ''}`))
 
 export default async function handler(req, res) {
+  if (req.method === 'GET') return res.json({ key: API_KEY }) // for the web app's Google Tasks sign-in
   if (req.method !== 'POST') return res.status(405).end()
   const b = typeof req.body === 'string' ? Object.fromEntries(new URLSearchParams(req.body)) : req.body || {}
   try {

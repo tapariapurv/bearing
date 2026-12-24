@@ -1,8 +1,6 @@
 import SwiftUI
 import UserNotifications
-#if os(iOS)
 import CoreLocation
-#endif
 
 // Scheduling, smart filters, estimates and reminders. web/core.js has the same rules for the web app; change both together.
 
@@ -182,7 +180,7 @@ extension Store {
             c.categoryIdentifier = category; c.threadIdentifier = t.id.uuidString; c.userInfo = ["task": t.id.uuidString]; return c
         }
         var reqs = want.map { w in
-            UNNotificationRequest(identifier: w.id, content: content(w.task, w.task.due.map { "Due " + $0.formatted(.dateTime.weekday().month(.abbreviated).day()) } ?? "Task reminder"),
+            UNNotificationRequest(identifier: w.id, content: content(w.task, w.task.due.map { String(localized: "Due \($0.formatted(.dateTime.weekday().month(.abbreviated).day()))") } ?? L("Task reminder")),
                 trigger: UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: w.at), repeats: false))
         }
         #if os(iOS)
@@ -190,6 +188,8 @@ extension Store {
             let r = CLCircularRegion(center: CLLocationCoordinate2D(latitude: t.place!.lat, longitude: t.place!.lon), radius: 150, identifier: t.id.uuidString); r.notifyOnExit = false
             return UNNotificationRequest(identifier: "task-place-\(t.id.uuidString)", content: content(t, "You're at \(t.place!.name)."), trigger: UNLocationNotificationTrigger(region: r, repeats: false))
         }
+        #else
+        Places.shared.watch(places.map { t in (t.id.uuidString, t.place!, content(t, "You're at \(t.place!.name).")) })
         #endif
         let c = UNUserNotificationCenter.current(), list = reqs
         Task {
@@ -198,3 +198,28 @@ extension Store {
         }
     }
 }
+
+/// Asks for the location. On the Mac it also watches the places itself, while Bearing is open: only iPhone notifications can wait for a place on their own.
+@MainActor final class Places: NSObject {
+    static let manager = CLLocationManager()
+    #if os(macOS)
+    static let shared = Places()
+    private var notes: [String: UNNotificationContent] = [:], inside: Set<String> = []
+    func watch(_ l: [(String, TaskPlace, UNNotificationContent)]) {
+        let m = Self.manager; m.delegate = self
+        notes = Dictionary(l.map { ($0.0, $0.2) }, uniquingKeysWith: { a, _ in a }); inside.formIntersection(notes.keys)
+        for r in m.monitoredRegions { m.stopMonitoring(for: r) }
+        for (id, p, _) in l { m.startMonitoring(for: CLCircularRegion(center: CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon), radius: 150, identifier: id)) }
+    }
+    fileprivate func arrived(_ id: String) {
+        guard let c = notes[id], inside.insert(id).inserted else { return }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "place-\(id)", content: c, trigger: nil))
+    }
+    #endif
+}
+#if os(macOS)
+extension Places: CLLocationManagerDelegate {
+    nonisolated func locationManager(_ m: CLLocationManager, didEnterRegion r: CLRegion) { let id = r.identifier; Task { @MainActor in arrived(id) } }
+    nonisolated func locationManager(_ m: CLLocationManager, didExitRegion r: CLRegion) { let id = r.identifier; Task { @MainActor in inside.remove(id) } }
+}
+#endif

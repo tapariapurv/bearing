@@ -33,19 +33,19 @@ import UserNotifications
             let r = try JSONDecoder().decode(Release.self, from: try await URLSession.shared.data(for: req).0)
             let v = r.tag_name.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
             guard Self.newer(v, than: current), let dmg = r.assets.first(where: { $0.name.hasSuffix(".dmg") }) else {
-                status = "Bearing \(current) is up to date."
-                if manual { alert("You're up to date", "Bearing \(current) is the latest version.") }
+                status = String(localized: "Bearing \(current) is up to date.")
+                if manual { alert(String(localized: "You're up to date"), String(localized: "Bearing \(current) is the latest version.")) }
                 return
             }
-            status = "Downloading Bearing \(v)…"
+            status = String(localized: "Downloading Bearing \(v)…")
             let file = try await URLSession.shared.download(from: dmg.browser_download_url).0
             try await Task.detached { try Self.install(dmg: file, over: Bundle.main.bundleURL) }.value
             installed = v
-            status = "Bearing \(v) is installed. Restart to use it."
+            status = String(localized: "Bearing \(v) is installed. Restart to use it.")
             if manual { promptRestart() } else { notify(v) }
         } catch {
-            status = "Couldn't update: \(error.localizedDescription)"
-            if manual, alert("Couldn't update", "\(error.localizedDescription)\n\nYou can download the latest version from GitHub.", ok: "Open GitHub", cancel: "Cancel") { NSWorkspace.shared.open(Self.page) }
+            status = String(localized: "Couldn't update: \(error.localizedDescription)")
+            if manual, alert(String(localized: "Couldn't update"), error.localizedDescription + "\n\n" + L("You can download the latest version from GitHub."), ok: String(localized: "Open GitHub"), cancel: L("Cancel")) { NSWorkspace.shared.open(Self.page) }
         }
     }
 
@@ -58,10 +58,10 @@ import UserNotifications
 
     private func promptRestart() {
         guard let v = installed else { return }
-        if alert("Bearing \(v) is ready", "Restart now to finish updating.", ok: "Restart Now", cancel: "Later") { restart() }
+        if alert(String(localized: "Bearing \(v) is ready"), String(localized: "Restart now to finish updating."), ok: String(localized: "Restart Now"), cancel: L("Later")) { restart() }
     }
     private func notify(_ v: String) {
-        let c = UNMutableNotificationContent(); c.title = "Bearing \(v) installed"; c.body = "It opens the next time you start Bearing."
+        let c = UNMutableNotificationContent(); c.title = String(localized: "Bearing \(v) installed"); c.body = String(localized: "It opens the next time you start Bearing.")
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "update", content: c, trigger: nil))
     }
     @discardableResult private func alert(_ title: String, _ text: String, ok: String = "OK", cancel: String? = nil) -> Bool {
@@ -121,7 +121,7 @@ struct UpdateSettings: View {
                 else { Button("Check for Updates…") { Task { await u.check(manual: true) } }.disabled(u.busy) }
             }
         } header: { Text("Updates") } footer: {
-            Text(u.status.isEmpty ? "Bearing checks for updates on its own and installs them in the background." : u.status).font(.app(.caption)).foregroundStyle(.secondary)
+            Text(u.status.isEmpty ? String(localized: "Bearing checks for updates on its own and installs them in the background.") : u.status).font(.app(.caption)).foregroundStyle(.secondary)
         }
     }
 }

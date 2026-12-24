@@ -3,7 +3,7 @@
 # ./build.sh [--open] [--dmg] [--test]
 set -euo pipefail
 cd "$(dirname "$0")"
-V=2.9.0
+V=2.10.0
 A="/Applications/Bearing.app"
 B="build/Bearing"
 mkdir -p build
@@ -23,6 +23,8 @@ cp "$B" "$A/Contents/MacOS/Bearing"
 [ -d Resources/Music ] && cp -R Resources/Music "$A/Contents/Resources/"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$A/Contents/Resources/"
 [ -f Resources/Assets.car ] && cp Resources/Assets.car "$A/Contents/Resources/"
+cp web/app/{trackers,themes,pluginlib}.js web/app/plugin.html "$A/Contents/Resources/"
+node tools/strings.mjs; cp -R build/strings/*.lproj "$A/Contents/Resources/"   # the interface in other languages
 cat > "$A/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -32,6 +34,8 @@ cat > "$A/Contents/Info.plist" <<EOF
 <key>CFBundleExecutable</key><string>Bearing</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string><string>de</string><string>hi</string></array>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>Bearing</string><key>CFBundleURLSchemes</key><array><string>bearing</string></array></dict></array>
 <key>CFBundleShortVersionString</key><string>$V</string>
@@ -40,6 +44,7 @@ cat > "$A/Contents/Info.plist" <<EOF
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSRemindersFullAccessUsageDescription</key><string>Bearing can bring in your reminders as tasks.</string>
+<key>NSLocationUsageDescription</key><string>Bearing reminds you about a task when you arrive at its place.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Bearing shows your calendar and saves time blocks to it.</string>
 <key>NSMicrophoneUsageDescription</key><string>Bearing records your voice notes and brain dumps.</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>Bearing turns your voice notes into text on this Mac.</string>

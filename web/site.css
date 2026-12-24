@@ -102,3 +102,12 @@ footer { padding-block:36px 44px } footer .wrap { display:flex; flex-wrap:wrap; 
 @media (max-width:640px) { .hero .lead { max-width:326px } .chart text { font-size:21px } #wheel text { font-size:15px } .nums b { font-size:19px; white-space:nowrap } .bars em { font-size:11px; white-space:nowrap } }
 @media (max-width:359px) { .cal i > span { font-size:10px; padding:4px 3px } }
 .pt:focus { outline:none } .pt:focus-visible { stroke:var(--sky); stroke-width:6 }
+
+/* what's new */
+.new { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 18px 0 14px; margin-bottom:22px; border-radius:99px; background:var(--mint); color:var(--dark); font-size:15px; font-weight:500; text-decoration:none; transition:transform .12s var(--out) } .new i { width:12px; height:12px; border-radius:50%; background:var(--dark) } .new:active { transform:scale(.97) }
+.swatch { border-radius:12px; padding:14px; display:grid; gap:12px; justify-items:start } .swatch div { width:100%; border-radius:10px; padding:14px 16px; display:grid; gap:2px } .swatch b { font-weight:600 } .swatch > span { color:#fff; border-radius:99px; padding:8px 18px; font-size:15px }
+.log-top { padding-top:clamp(56px,7vw,96px) } .log-top h1 { font-size:clamp(52px,8vw,104px) } .jump { display:flex; flex-wrap:wrap; gap:8px; margin-top:28px } .jump a { min-height:40px; display:flex; align-items:center; padding:0 15px; border-radius:99px; background:var(--up); text-decoration:none; font-size:15px; font-variant-numeric:tabular-nums; transition:background .16s }
+.log { padding-top:0; margin-top:14px } .rel { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,8fr); gap:20px 40px; background:var(--card); border-radius:24px; padding:clamp(22px,3.4vw,44px); margin-top:14px; scroll-margin-top:88px } .rel h2 { font-size:clamp(34px,4vw,54px); font-variant-numeric:tabular-nums } .rel time, .rel .on { display:block; color:var(--mute); font-size:16px; margin-top:8px } .rel h3 { margin-bottom:14px } .rel ul { margin:0; padding-left:20px; display:grid; gap:9px } .rel li::marker { color:var(--mint) } .rel li b { font-weight:600 } .rel .more { display:inline-block; margin-top:18px; padding-block:6px; font-size:15px }
+.rel.now { background:var(--mint); color:var(--dark) } .rel.now time, .rel.now .on { color:#143324 } .rel.now li::marker { color:var(--dark) }
+@media (hover:hover) and (pointer:fine) { .new:hover { background:#A5EBC9 } .jump a:hover { background:#38403C } }
+@media (max-width:760px) { .rel { grid-template-columns:minmax(0,1fr) } }

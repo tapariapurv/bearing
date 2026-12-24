@@ -13,22 +13,22 @@ struct Account: Identifiable {
     nonisolated static func call(spent: Double, planned: Double, pace: Double, weekly: Double, lowDays: Int) -> (verdict: String, fix: String, ok: Bool) {
         let h = { (x: Double) in String(format: "%.0fh", x) }
         if pace <= 0 || spent >= pace * 0.9 {
-            return lowDays >= 3 ? ("The hours are there, but you rated \(lowDays) days as little progress.", "Hours aren't the problem. Change what you do in them.", false)
-                                : ("On pace: \(h(spent)) of \(h(pace)).", "Keep the same slots.", true)
+            return lowDays >= 3 ? (String(localized: "The hours are there, but you rated \(lowDays) days as little progress."), String(localized: "Hours aren't the problem. Change what you do in them."), false)
+                                : (String(localized: "On pace: \(h(spent)) of \(h(pace))."), String(localized: "Keep the same slots."), true)
         }
         if planned < pace * 0.6 {
-            return ("You aren't putting it on the calendar. \(h(planned)) planned against the \(h(pace)) it needs.", "Block \(String(format: "%g", weekly))h this week before anything else goes in.", false)
+            return (String(localized: "You aren't putting it on the calendar. \(h(planned)) planned against the \(h(pace)) it needs."), String(localized: "Block \(String(format: "%g", weekly))h this week before anything else goes in."), false)
         }
         if spent < planned * 0.6 {
-            return ("You plan it, then skip it. Only \(h(spent)) of \(h(planned)) planned happened.", "Fewer, shorter blocks at your best-energy time beat a full calendar you ignore.", false)
+            return (String(localized: "You plan it, then skip it. Only \(h(spent)) of \(h(planned)) planned happened."), String(localized: "Fewer, shorter blocks at your best-energy time beat a full calendar you ignore."), false)
         }
-        return ("Behind pace by \(h(pace - spent)).", "Add \(String(format: "%.1f", (pace - spent) / 4))h a week for the next four weeks, or lower the target.", false)
+        return (String(localized: "Behind pace by \(h(pace - spent))."), String(localized: "Add \(String(format: "%.1f", (pace - spent) / 4))h a week for the next four weeks, or lower the target."), false)
     }
     /// A secondary goal or support area taking more time than a core goal is backwards.
     nonisolated static func imbalance(_ a: [(title: String, tier: GoalTier, spent: Double)]) -> String? {
         guard let core = a.filter({ $0.tier == .core }).min(by: { $0.spent < $1.spent }),
               let other = a.filter({ $0.tier != .core && $0.spent > core.spent + 0.5 }).max(by: { $0.spent < $1.spent }) else { return nil }
-        return "\(other.title) got \(String(format: "%.0f", other.spent))h, more than your core goal \(core.title) (\(String(format: "%.0f", core.spent))h). That's backwards for this season."
+        return String(localized: "\(other.title) got \(String(format: "%.0f", other.spent))h, more than your core goal \(core.title) (\(String(format: "%.0f", core.spent))h). That's backwards for this season.")
     }
 }
 
@@ -65,13 +65,13 @@ struct AccountabilityCard: View {
             else {
                 Chart {
                     ForEach(core) { a in
-                        ForEach([("Spent", a.spent), ("Planned", a.planned), ("Needed", a.pace)], id: \.0) { series, v in
+                        ForEach([(L("Spent"), a.spent), (L("Planned"), a.planned), (L("Needed"), a.pace)], id: \.0) { series, v in
                             BarMark(x: .value("Goal", a.goal.title), y: .value("Hours", v), width: .ratio(0.7))
                                 .foregroundStyle(by: .value("Series", series)).position(by: .value("Series", series)).cornerRadius(3)
                         }
                     }
                 }
-                .chartForegroundStyleScale(["Spent": Color.primary, "Planned": Color.secondary.opacity(0.5), "Needed": Color.secondary.opacity(0.18)])
+                .chartForegroundStyleScale([L("Spent"): Color.primary, L("Planned"): Color.secondary.opacity(0.5), L("Needed"): Color.secondary.opacity(0.18)])
                 .frame(height: 200).accessibilityLabel("Hours spent, planned and needed this season for each core goal")
             }
             if let i = store.imbalance { Label(i, systemImage: "exclamationmark.triangle.fill").foregroundStyle(GoalStatus.offTrack.color.ink).font(.app(.callout)) }
@@ -120,8 +120,8 @@ struct IdeaCard: View {
         let i = Idea.of(Date())
         VStack(alignment: .leading, spacing: 4) {
             Text("Today's idea").font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
-            Text(i.0).font(.app(.callout).weight(.semibold))
-            Text(i.1).font(.app(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(L(i.0)).font(.app(.callout).weight(.semibold))
+            Text(L(i.1)).font(.app(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -145,7 +145,7 @@ struct FindTasksCard: View {
         busy = true; defer { busy = false }
         do {
             let t = try await Coach.findTasks(manual: !quiet)
-            status = t.isEmpty ? "Nothing new in the last \(quiet ? "few days" : "week")" : "Added: " + t.joined(separator: ", ")
+            status = t.isEmpty ? L(quiet ? "Nothing new in the last few days" : "Nothing new in the last week") : L("Added:") + " " + t.joined(separator: ", ")
         }
         catch { if !quiet { status = error.localizedDescription } }
     }

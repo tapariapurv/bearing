@@ -51,14 +51,15 @@ export function updateTask(d, t, ch) {
   if (ch.goalID !== undefined) ch.goalID ? t.goalID = ch.goalID : delete t.goalID
   if (ch.areaID !== undefined) ch.areaID ? t.areaID = ch.areaID : delete t.areaID
   if (ch.sub !== undefined) ch.sub ? t.sub = ch.sub : delete t.sub
-  for (const k of ['subtasks', 'estimate', 'tags', 'reminders', 'nag', 'column', 'resources', 'starts']) if (ch[k] !== undefined) { const v = ch[k]; v && (!Array.isArray(v) || v.length) ? t[k] = v : delete t[k] }
+  for (const k of ['subtasks', 'estimate', 'tags', 'reminders', 'nag', 'column', 'resources', 'starts', 'place']) if (ch[k] !== undefined) { const v = ch[k]; v && (!Array.isArray(v) || v.length) ? t[k] = v : delete t[k] }
   link(d, t)
   if (ch.areaID !== undefined || ch.sub !== undefined) a.labels = labels(d, t)
   if (t.todoistID && Object.keys(a).length > 1) cmd(d, 'item_update', a)
   return t
 }
 export function setDone(d, t, done = !t.done) { t.done = done; done ? t.doneAt = iso(new Date()) : delete t.doneAt; if (t.todoistID) cmd(d, done ? 'item_close' : 'item_uncomplete', { id: t.todoistID }) }
-export function deleteTask(d, t) { d.tasks = d.tasks.filter(x => x !== t); if (t.todoistID) cmd(d, 'item_delete', { id: t.todoistID }) }
+/** Links of imported tasks deleted here, so the next import doesn't bring them back. */
+export function deleteTask(d, t) { d.tasks = d.tasks.filter(x => x !== t); if (t.origin) d.dropped = [...new Set([...(d.dropped || []), t.origin.url])].slice(-1000); if (t.todoistID) cmd(d, 'item_delete', { id: t.todoistID }) }
 export function addBlock(d, { title, start, minutes, goalID, taskID }) {
   const b = { id: uuid(), title, start: iso(start), end: iso(+new Date(start) + minutes * 60000) }
   if (goalID) b.goalID = goalID; if (taskID) b.taskID = taskID

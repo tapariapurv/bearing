@@ -26,7 +26,7 @@ private struct Hint: ViewModifier {
     func body(content: Content) -> some View {
         let p = store.data.prefs, scope = p.hoverHints == false ? .nothing : p.hintScope ?? .everything
         let show = scope == .everything || (scope == .important && important)
-        content.help(show ? (p.hintStyle == .action ? does ?? name : name) : "")
+        content.help(show ? L(p.hintStyle == .action ? does ?? name : name) : "")
     }
 }
 
@@ -41,7 +41,7 @@ struct IconButton: View {
         Button(action: action) {
             Image(systemName: icon).font(.system(size: 13, weight: .medium)).foregroundStyle(on ? Color.primary : .secondary)
                 .frame(width: 28, height: 28).background(Color.primary.opacity(on ? 0.1 : hover ? 0.06 : 0), in: .circle).contentShape(.circle)
-        }.buttonStyle(.plain).onHover { hover = $0 }.hint(label, does: does, important: important).accessibilityLabel(label)
+        }.buttonStyle(.plain).onHover { hover = $0 }.hint(label, does: does, important: important).accessibilityLabel(L(label))
     }
 }
 
@@ -114,7 +114,7 @@ struct ModeSwitch: View {
                         .padding(.horizontal, 11).frame(height: 26)
                         .background { if on { Capsule().fill(Color.surface).shadow(color: .black.opacity(0.08), radius: 2, y: 1).matchedGeometryEffect(id: "pill", in: pill) } }
                         .contentShape(.capsule)
-                }.buttonStyle(.plain).hint(m.title, does: "Open \(m.title) view", important: true).accessibilityLabel(m.title).accessibilityAddTraits(on ? .isSelected : [])
+                }.buttonStyle(.plain).hint(m.title, does: String(localized: "Open \(L(m.title)) view"), important: true).accessibilityLabel(L(m.title)).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(3).background(Color.primary.opacity(0.06), in: .capsule)
@@ -158,7 +158,7 @@ struct ScoreRing: View {
             Circle().trim(from: 0, to: CGFloat(value) / 100).stroke(Color.good, style: .init(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
             Text("\(value)").font(.app(size: 10, weight: .bold)).monospacedDigit()
         }
-        .frame(width: 26, height: 26).hint("Today's score", does: "\(value)% of plan focused", important: true).accessibilityLabel("Today's score \(value) percent")
+        .frame(width: 26, height: 26).hint("Today's score", does: String(localized: "\(value)% of plan focused"), important: true).accessibilityLabel("Today's score \(value) percent")
     }
 }
 
@@ -203,7 +203,7 @@ struct TasksPanel: View {
                 HStack(spacing: 6) {
                     Menu {
                         ViewChips()
-                    } label: { Label(nav.taskView.name, systemImage: nav.taskView.icon).font(.system(size: 17, weight: .semibold)).labelStyle(.titleAndIcon) }
+                    } label: { Label(L(nav.taskView.name), systemImage: nav.taskView.icon).font(.system(size: 17, weight: .semibold)).labelStyle(.titleAndIcon) }
                         .menuStyle(.button).buttonStyle(.plain).fixedSize().hint("Switch view", does: "Change task view")
                     Spacer()
                     ViewOptions(v: $nav.taskView)
@@ -222,7 +222,7 @@ struct TasksPanel: View {
                         }.font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary).padding(.top, 14).padding(.bottom, 4).contentShape(.rect)
                     }.buttonStyle(.plain).accessibilityLabel(showSupport ? "Hide support areas" : "Show support areas")
                     if showSupport {
-                        group(TaskBucket(title: "Inbox", rank: 0, tasks: open(goal: nil)))
+                        group(TaskBucket(title: L("Inbox"), rank: 0, tasks: open(goal: nil)))
                         ForEach(support) { g in group(TaskBucket(title: g.title, rank: 0, goal: g.id, tasks: open(goal: g.id))) }
                     }
                 } else {
@@ -250,7 +250,7 @@ struct TasksPanel: View {
     private func open(goal: UUID?) -> [TaskItem] { store.data.tasks.filter { !$0.done && $0.goalID == goal } }
     private func header(_ t: String, add: @escaping () -> Void) -> some View {
         HStack {
-            Text(t).font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
+            Text(L(t)).font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)
             Spacer()
             IconButton(icon: "plus", label: "New season", does: "Start a season", action: add)
         }
@@ -432,8 +432,8 @@ struct WelcomeView: View {
             Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(goalColor(color).ink)
                 .frame(width: 36, height: 36).background(goalColor(color).wash, in: .rect(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.app(.callout).weight(.semibold))
-                Text(sub).font(.app(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(L(title)).font(.app(.callout).weight(.semibold))
+                Text(L(sub)).font(.app(.callout)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -484,6 +484,6 @@ struct BlockDetail: View {
         .padding(20).frame(width: 320)
     }
     private func row(_ icon: String, _ text: String, tint: Color = .secondary) -> some View {
-        HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(tint).frame(width: 18); Text(text) }.font(.app(.callout))
+        HStack(spacing: 12) { Image(systemName: icon).foregroundStyle(tint).frame(width: 18); Text(L(text)) }.font(.app(.callout))
     }
 }

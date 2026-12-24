@@ -1,0 +1,975 @@
+%@ by %@|%@ de %@|%@ de %@|%@ von %@|%@, %@ द्वारा
+%@ focused / %@ planned · %lld due today|%@ de concentración / %@ planificadas · %lld para hoy|%@ de concentration / %@ prévues · %lld pour aujourd'hui|%@ fokussiert / %@ geplant · %lld heute fällig|%@ फ़ोकस / %@ नियोजित · %lld आज देय
+%@ focused today|%@ de concentración hoy|%@ de concentration aujourd'hui|%@ heute fokussiert|आज %@ फ़ोकस
+%@ focused, %lld tasks done|%@ de concentración, %lld tareas hechas|%@ de concentration, %lld tâches terminées|%@ fokussiert, %lld Aufgaben erledigt|%@ फ़ोकस, %lld कार्य पूरे
+%@ focused.|%@ de concentración.|%@ de concentration.|%@ fokussiert.|%@ फ़ोकस किया।
+%@ is %lld out of 10.|%@ está en %lld de 10.|%@ est à %lld sur 10.|%@ liegt bei %lld von 10.|%@ 10 में से %lld है।
+%@ is due %@.|%@ vence %@.|%@ est à rendre %@.|%@ ist fällig: %@.|%@ की नियत तारीख %@ है।
+%@ is on your calendar, %@.|%@ está en tu calendario, %@.|%@ est dans votre calendrier, %@.|%@ steht in deinem Kalender, %@.|%@ आपके कैलेंडर में है, %@।
+%@ is priority %lld.|%@ tiene prioridad %lld.|%@ est en priorité %lld.|%@ hat Priorität %lld.|%@ की प्राथमिकता %lld है।
+%@ is today|%@ es hoy|%@, c'est aujourd'hui|%@ ist heute|%@ आज है
+%@ is up to date|%@ está al día|%@ est à jour|%@ ist aktuell|%@ अप टू डेट है
+%@ meeting notes|Notas de reunión de %@|Notes de réunion %@|%@-Besprechungsnotizen|%@ मीटिंग नोट्स
+%@ of %@h|%@ de %@ h|%@ sur %@ h|%@ von %@ Std.|%2$@ में से %1$@ घंटे
+%@ of %@h planned · %@ focused|%@ de %@ h planificadas · %@ de concentración|%@ sur %@ h prévues · %@ de concentration|%@ von %@ Std. geplant · %@ fokussiert|%2$@ में से %1$@ घंटे नियोजित · %3$@ फ़ोकस
+%@ planned, %@ over your day|%@ planificadas, %@ más que tu día|%@ prévues, %@ de trop pour votre journée|%@ geplant, %@ mehr als dein Tag|%@ नियोजित, आपके दिन से %@ ज़्यादा
+%@ to %@|De %@ a %@|De %@ à %@|%@ bis %@|%@ से %@
+%@%@. Go get it.|%@%@. A por ello.|%@%@. À vous de jouer.|%@%@. Los geht's.|%@%@। शुरू करें।
+%@, %@ hours focused%@|%@, %@ horas de concentración%@|%@, %@ heures de concentration%@|%@, %@ Stunden fokussiert%@|%@, %@ घंटे फ़ोकस%@
+%@, %@ to %@, counts to %@|%@, de %@ a %@, cuenta para %@|%@, de %@ à %@, compte pour %@|%@, %@ bis %@, zählt für %@|%@, %@ से %@, %@ में गिना जाता है
+%@, %lld day streak|%@, racha de %lld días|%@, série de %lld jours|%@, %lld Tage in Folge|%@, लगातार %lld दिन
+%@, due %@|%@, vence %@|%@, pour %@|%@, fällig %@|%@, नियत %@
+%lld answers saved for your coach.|%lld respuestas guardadas para tu coach.|%lld réponses enregistrées pour votre coach.|%lld Antworten für deinen Coach gespeichert.|कोच के लिए %lld उत्तर सहेजे गए।
+%lld core goals is a lot.|%lld metas centrales son muchas. ¿Cuál podría ser secundaria esta temporada?|%lld objectifs principaux, c'est beaucoup. Lequel pourrait être secondaire cette saison ?|%lld Kernziele sind viel. Welches könnte diese Saison zweitrangig sein?|%lld मुख्य लक्ष्य बहुत हैं। इस सीज़न कौन-सा गौण हो सकता है?
+%lld day streak · |Racha de %lld días · %lld%% de los últimos 30 días · %lld en total|Série de %lld jours · %lld%% des 30 derniers jours · %lld au total|%lld Tage in Folge · %lld%% der letzten 30 Tage · %lld insgesamt|लगातार %lld दिन · पिछले 30 दिनों का %lld%% · कुल %lld
+%lld days to %@|%lld días para %@|%lld jours avant %@|Noch %lld Tage bis %@|%2$@ में %1$lld दिन
+1 day to %@|1 día para %@|1 jour avant %@|Noch 1 Tag bis %@|%@ में 1 दिन
+%lld done · %lld open · %@|%lld hechas · %lld abiertas · %@|%lld terminées · %lld ouvertes · %@|%lld erledigt · %lld offen · %@|%lld पूरे · %lld बाकी · %@
+%lld due: %@.|%lld pendientes: %@.|%lld à rendre : %@.|%lld fällig: %@.|%lld देय: %@।
+%lld h/wk|%lld h/sem|%lld h/sem|%lld Std./Wo.|%lld घं/सप्ताह
+%lld hours|%lld horas|%lld heures|%lld Stunden|%lld घंटे
+%lld min|%lld min|%lld min|%lld Min.|%lld मिनट
+%lld min, %@|%lld min, %@|%lld min, %@|%lld Min., %@|%lld मिनट, %@
+%lld open|%lld abiertas|%lld ouvertes|%lld offen|%lld बाकी
+%lld out of 10|%lld de 10|%lld sur 10|%lld von 10|10 में से %lld
+%lld percent|%lld por ciento|%lld pour cent|%lld Prozent|%lld प्रतिशत
+%lld percent.|%lld por ciento.|%lld pour cent.|%lld Prozent.|%lld प्रतिशत।
+%lld sites, %lld apps blocked.|%lld sitios y %lld apps bloqueados. Cámbialo en Ajustes.|%lld sites et %lld apps bloqués. Modifiez-les dans Réglages.|%lld Websites, %lld Apps gesperrt. Änderbar in den Einstellungen.|%lld साइटें, %lld ऐप ब्लॉक। सेटिंग्स में बदलें।
+%lld tasks from %@|%lld tareas de %@|%lld tâches de %@|%lld Aufgaben aus %@|%2$@ से %1$lld कार्य
++ Class|+ Clase|+ Cours|+ Kurs|+ कक्षा
++ Project|+ Proyecto|+ Projet|+ Projekt|+ प्रोजेक्ट
++%lld more|+%lld más|+%lld autres|+%lld weitere|+%lld और
+1 is the most urgent, 4 is normal.|1 es lo más urgente, 4 es normal.|1 est le plus urgent, 4 est normal.|1 ist am dringendsten, 4 ist normal.|1 सबसे ज़रूरी है, 4 सामान्य।
+A day's time blocks and events.|Los bloques y eventos de un día.|Les blocs et événements d'une journée.|Zeitblöcke und Termine eines Tages.|एक दिन के समय ब्लॉक और इवेंट।
+A hosted MCP server|Un servidor MCP alojado (Streamable HTTP) para cualquier cliente MCP: Claude, ChatGPT, Codex, Gemini, Cursor, Grok y más. Usa la URL y el token, o el enlace si una app solo acepta una URL. Mantén el enlace en privado: funciona como el token. Sigue los mismos permisos; «Preguntar cada vez» cuenta como Permitir, porque no hay nadie a quien preguntar.|Un serveur MCP hébergé (Streamable HTTP) pour tout client MCP : Claude, ChatGPT, Codex, Gemini, Cursor, Grok, etc. Utilisez l'URL et le jeton, ou le lien si une app n'accepte qu'une URL. Gardez le lien privé : il vaut le jeton. Il suit les mêmes autorisations ; « Demander à chaque fois » y vaut Autoriser, car personne n'est là pour répondre.|Ein gehosteter MCP-Server (Streamable HTTP) für jeden MCP-Client: Claude, ChatGPT, Codex, Gemini, Cursor, Grok und mehr. Nimm URL und Token, oder den Link, wenn eine App nur eine URL annimmt. Halte den Link geheim: Er wirkt wie das Token. Es gelten dieselben Rechte; „Jedes Mal fragen“ zählt dort als Erlauben, weil niemand da ist, den man fragen könnte.|किसी भी MCP क्लाइंट के लिए होस्ट किया गया MCP सर्वर (Streamable HTTP): Claude, ChatGPT, Codex, Gemini, Cursor, Grok आदि। URL और टोकन इस्तेमाल करें, या लिंक जब ऐप सिर्फ़ URL ले। लिंक निजी रखें: यह टोकन जैसा काम करता है। अनुमतियाँ वही हैं; “हर बार पूछें” वहाँ अनुमति माना जाता है, क्योंकि पूछने के लिए कोई नहीं होता।
+A notification asks what you did|Una notificación pregunta qué hiciste y para qué cuenta, entre las %lld:00 y las %lld:00, salvo durante sesiones de concentración. Las respuestas aparecen en Real, en la vista Día. Este ajuste es solo de este dispositivo.|Une notification demande ce que vous avez fait et pour quel objectif, entre %lld:00 et %lld:00, sauf pendant les sessions. Les réponses apparaissent sous Réel dans la vue Jour. Ce réglage ne vaut que pour cet appareil.|Eine Mitteilung fragt zwischen %lld:00 und %lld:00, was du getan hast und wofür es zählt, außer während Fokus-Sitzungen. Antworten stehen in der Tagesansicht unter Ist. Diese Einstellung gilt nur für dieses Gerät.|%lld:00 से %lld:00 के बीच एक सूचना पूछती है कि आपने क्या किया और वह किसमें गिना जाए, फ़ोकस सत्रों को छोड़कर। उत्तर दिन के दृश्य में वास्तविक के नीचे दिखते हैं। यह सेटिंग सिर्फ़ इस डिवाइस की है।
+A short label when you hover|Una etiqueta breve al pasar el cursor sobre un botón.|Une courte étiquette au survol d'un bouton.|Eine kurze Beschriftung, wenn du über eine Taste fährst.|बटन पर कर्सर ले जाने पर छोटा लेबल।
+AI|IA|IA|KI|AI
+API key|Clave de API|Clé API|API-Schlüssel|API कुंजी
+API token|Token de API|Jeton API|API-Token|API टोकन
+Accounts|Cuentas|Comptes|Konten|खाते
+Activity|Actividad|Activité|Aktivität|गतिविधि
+Add %lld Goals|Añadir %lld metas|Ajouter %lld objectifs|%lld Ziele hinzufügen|%lld लक्ष्य जोड़ें
+Add 1 Goal|Añadir 1 meta|Ajouter 1 objectif|1 Ziel hinzufügen|1 लक्ष्य जोड़ें
+Add Another|Añadir otra|En ajouter un autre|Weiteres hinzufügen|एक और जोड़ें
+Add App…|Añadir app…|Ajouter une app…|App hinzufügen …|ऐप जोड़ें…
+Add Goal|Añadir meta|Ajouter un objectif|Ziel hinzufügen|लक्ष्य जोड़ें
+Add Notes|Añadir notas|Ajouter des notes|Notizen hinzufügen|नोट्स जोड़ें
+Add Notes (Wispr Flow, Others)…|Añadir notas (Wispr Flow, otras)…|Ajouter des notes (Wispr Flow, autres)…|Notizen hinzufügen (Wispr Flow, andere) …|नोट्स जोड़ें (Wispr Flow, अन्य)…
+Add Task|Añadir tarea|Ajouter une tâche|Aufgabe hinzufügen|कार्य जोड़ें
+Add Time Block|Añadir bloque de tiempo|Ajouter un bloc de temps|Zeitblock hinzufügen|समय ब्लॉक जोड़ें
+Add a class or project to see this.|Añade una clase o un proyecto para ver esto.|Ajoutez un cours ou un projet pour voir ceci.|Füge einen Kurs oder ein Projekt hinzu, um das zu sehen.|यह देखने के लिए कक्षा या प्रोजेक्ट जोड़ें।
+Add a goal and press Return|Añade una meta y pulsa Intro|Ajoutez un objectif et appuyez sur Entrée|Ziel eingeben und Return drücken|लक्ष्य लिखें और Return दबाएँ
+Add a goal first, then reflect on it here.|Añade primero una meta y reflexiona aquí sobre ella.|Ajoutez d'abord un objectif, puis faites le point ici.|Füge erst ein Ziel hinzu, dann reflektiere hier darüber.|पहले लक्ष्य जोड़ें, फिर यहाँ उस पर विचार करें।
+Add a goal to see this.|Añade una meta para ver esto.|Ajoutez un objectif pour voir ceci.|Füge ein Ziel hinzu, um das zu sehen.|यह देखने के लिए लक्ष्य जोड़ें।
+Add a habit, like Read 10 pages|Añade un hábito, como Leer 10 páginas|Ajoutez une habitude, comme Lire 10 pages|Gewohnheit hinzufügen, z. B. 10 Seiten lesen|आदत जोड़ें, जैसे 10 पन्ने पढ़ना
+Add a note (optional)|Añade una nota (opcional)|Ajouter une note (facultatif)|Notiz hinzufügen (optional)|नोट जोड़ें (वैकल्पिक)
+Add a sub-task|Añadir una subtarea|Ajouter une sous-tâche|Teilaufgabe hinzufügen|उप-कार्य जोड़ें
+Add a task|Añadir una tarea|Ajouter une tâche|Aufgabe hinzufügen|कार्य जोड़ें
+Add a task to %@|Añadir una tarea a %@|Ajouter une tâche à %@|Aufgabe zu %@ hinzufügen|%@ में कार्य जोड़ें
+Add notes for today…|Añade notas de hoy…|Ajoutez des notes pour aujourd'hui…|Notizen für heute …|आज के नोट्स जोड़ें…
+Add one above.|Añade uno arriba.|Ajoutez-en un ci-dessus.|Füge oben eines hinzu.|ऊपर एक जोड़ें।
+Add sub-project|Añadir subproyecto|Ajouter un sous-projet|Teilprojekt hinzufügen|उप-प्रोजेक्ट जोड़ें
+Add task…|Añadir tarea…|Ajouter une tâche…|Aufgabe hinzufügen …|कार्य जोड़ें…
+Add to Calendar|Añadir al calendario|Ajouter au calendrier|Zum Kalender hinzufügen|कैलेंडर में जोड़ें
+Add to Journal|Añadir al diario|Ajouter au journal|Zum Journal hinzufügen|जर्नल में जोड़ें
+Added %@.|Se añadió %@.|%@ ajouté.|%@ hinzugefügt.|%@ जोड़ा गया।
+Added to your journal.|Añadido a tu diario.|Ajouté à votre journal.|Zu deinem Journal hinzugefügt.|आपके जर्नल में जोड़ा गया।
+Adds a task. Dates|Añade una tarea. Entiende fechas, horas y #proyectos en el texto, como «call mom tomorrow at 5pm».|Ajoute une tâche. Les dates, heures et #projets du texte sont compris, comme « call mom tomorrow at 5pm ».|Fügt eine Aufgabe hinzu. Daten, Zeiten und #Projekte im Text werden erkannt, z. B. „call mom tomorrow at 5pm“.|कार्य जोड़ता है। पाठ की तारीखें, समय और #प्रोजेक्ट समझे जाते हैं, जैसे “call mom tomorrow at 5pm”।
+Adds to today's journal entry.|Añade a la entrada del diario de hoy.|Ajoute à l'entrée du journal du jour.|Ergänzt den heutigen Journaleintrag.|आज की जर्नल प्रविष्टि में जोड़ता है।
+Again keeps what your coach knows|Repetir conserva lo que tu coach sabe y sigue desde ahí.|Refaire garde ce que votre coach sait et repart de là.|Nochmal behält, was dein Coach weiß, und macht dort weiter.|दोबारा करने पर कोच की जानकारी बनी रहती है और वहीं से आगे बढ़ता है।
+Agents|Agentes|Agents|Agenten|एजेंट
+All Tasks|Todas las tareas|Toutes les tâches|Alle Aufgaben|सभी कार्य
+Allow Bearing under Privacy|Permite Bearing en Privacidad y seguridad > Accesibilidad para distinguir YouTube o Reddit del trabajo en tu navegador. Los títulos se revisan en este Mac y nunca se guardan.|Autorisez Bearing dans Confidentialité et sécurité > Accessibilité pour distinguer YouTube ou Reddit du travail dans votre navigateur. Les titres sont vérifiés sur ce Mac et jamais conservés.|Erlaube Bearing unter Datenschutz & Sicherheit > Bedienungshilfen, um YouTube oder Reddit im Browser von Arbeit zu unterscheiden. Titel werden nur auf diesem Mac geprüft und nie gespeichert.|ब्राउज़र में YouTube या Reddit को काम से अलग पहचानने के लिए गोपनीयता और सुरक्षा > ऐक्सेसिबिलिटी में Bearing को अनुमति दें। शीर्षक इसी Mac पर जाँचे जाते हैं और सहेजे नहीं जाते।
+Answered email, read chapter 3…|Respondí correos, leí el capítulo 3…|Répondu aux e-mails, lu le chapitre 3…|E-Mails beantwortet, Kapitel 3 gelesen …|ईमेल के जवाब दिए, अध्याय 3 पढ़ा…
+Apply Selected|Aplicar selección|Appliquer la sélection|Auswahl anwenden|चुने हुए लागू करें
+Apps|Apps|Apps|Apps|ऐप
+Apps can be blocked now.|Ya se pueden bloquear apps. Para bloquear sitios web hace falta una vez la contraseña de administrador.|Les apps peuvent déjà être bloquées. Le blocage de sites demande une fois le mot de passe administrateur.|Apps lassen sich jetzt sperren. Für Websites ist einmal das Administratorpasswort nötig.|ऐप अभी ब्लॉक किए जा सकते हैं। वेबसाइट ब्लॉक करने के लिए एक बार एडमिन पासवर्ड चाहिए।
+Area|Área|Domaine|Bereich|क्षेत्र
+As you make progress|A medida que avances, lo que hiciste de verdad aparecerá aquí.|Au fil de vos progrès, ce que vous avez vraiment fait apparaîtra ici.|Was du tatsächlich getan hast, erscheint nach und nach hier.|जैसे-जैसे आप आगे बढ़ेंगे, आपने जो किया वह यहाँ दिखेगा।
+Ask Coach|Preguntar al coach|Demander au coach|Coach fragen|कोच से पूछें
+Ask Follow-ups|Hacer preguntas|Poser des questions|Nachfragen stellen|आगे के प्रश्न पूछें
+Ask anything, or tell it what to change…|Pregunta lo que sea o di qué cambiar…|Posez une question ou dites quoi changer…|Frag etwas oder sag, was sich ändern soll …|कुछ भी पूछें, या बताएँ क्या बदलना है…
+Ask what I've been doing|Preguntar qué he estado haciendo|Demander ce que j'ai fait|Fragen, was ich getan habe|पूछें कि मैं क्या कर रहा/रही हूँ
+Ask your coach anything|Pregunta a tu coach sobre tus metas, tu semana o tus hábitos.|Interrogez votre coach sur vos objectifs, votre semaine ou vos habitudes.|Frag deinen Coach alles zu Zielen, Woche oder Gewohnheiten.|अपने लक्ष्यों, सप्ताह या आदतों के बारे में कोच से कुछ भी पूछें।
+Asks your coach anything.|Pregunta lo que sea a tu coach. Conoce tus metas, calendario, tareas e historial de concentración.|Pose n'importe quelle question à votre coach. Il connaît vos objectifs, calendrier, tâches et sessions.|Fragt deinen Coach alles. Er kennt deine Ziele, Kalender, Aufgaben und Fokus-Verlauf.|कोच से कुछ भी पूछता है। वह आपके लक्ष्य, कैलेंडर, कार्य और फ़ोकस इतिहास जानता है।
+Back to it.|De vuelta a ello.|On reprend.|Weiter geht's.|वापस काम पर।
+Bars: hours focused|Barras: horas de concentración, por color de meta. Puntos: tareas hechas (media hora por tarea).|Barres : heures de concentration, à la couleur de l'objectif. Points : tâches terminées (une demi-heure par tâche).|Balken: Fokusstunden in Zielfarbe. Punkte: erledigte Aufgaben (halbe Stunde pro Aufgabe).|पट्टियाँ: फ़ोकस के घंटे, लक्ष्य के रंग में। बिंदु: पूरे कार्य (प्रति कार्य आधा घंटा)।
+Bearing account|Cuenta de Bearing|Compte Bearing|Bearing-Konto|Bearing खाता
+Bearing works best with one to three|Bearing funciona mejor con una a tres metas por temporada.|Bearing marche mieux avec un à trois objectifs par saison.|Bearing funktioniert am besten mit ein bis drei Zielen pro Saison.|इस सीज़न एक से तीन लक्ष्यों के साथ Bearing सबसे अच्छा काम करता है।
+Block distractions during focus|Bloquear distracciones al concentrarme|Bloquer les distractions pendant la concentration|Ablenkungen im Fokus sperren|फ़ोकस के दौरान ध्यान भटकाने वाली चीज़ें ब्लॉक करें
+Block during focus sessions|Bloquear durante las sesiones|Bloquer pendant les sessions|Während Fokus-Sitzungen sperren|फ़ोकस सत्रों में ब्लॉक करें
+Blocked %@, %@.|Reservado: %@, %@.|Réservé : %@, %@.|Eingeplant: %@, %@.|%@ के लिए समय रखा गया, %@।
+Blocking|Bloqueo|Blocage|Sperren|ब्लॉकिंग
+Blocks time for anything.|Reserva tiempo para lo que sea.|Réserve du temps pour n'importe quoi.|Plant Zeit für alles Mögliche ein.|किसी भी चीज़ के लिए समय रखता है।
+Body|Cuerpo|Corps|Körper|शरीर
+Capture Note|Capturar nota|Capturer une note|Notiz erfassen|नोट लिखें
+Card|Tarjeta|Carte|Karte|कार्ड
+Change Due Date|Cambiar fecha de entrega|Changer l'échéance|Fälligkeit ändern|नियत तारीख बदलें
+Change Filter…|Cambiar filtro…|Modifier le filtre…|Filter ändern …|फ़िल्टर बदलें…
+Change Photo|Cambiar foto|Changer la photo|Foto ändern|फ़ोटो बदलें
+Change what it counts toward for:|Cambiar para qué cuenta:|Changer ce à quoi compte :|Ändern, wofür es zählt:|यह किसमें गिना जाए, बदलें:
+Chat with Coach|Hablar con el coach|Discuter avec le coach|Mit Coach chatten|कोच से बात करें
+Check for Updates…|Buscar actualizaciones…|Rechercher les mises à jour…|Nach Updates suchen …|अपडेट जाँचें…
+Check-ins|Registros|Points réguliers|Check-ins|चेक-इन
+Checks off a task.|Marca una tarea como hecha.|Coche une tâche.|Hakt eine Aufgabe ab.|कार्य पूरा करता है।
+Choose File…|Elegir archivo…|Choisir un fichier…|Datei wählen …|फ़ाइल चुनें…
+Choose Photo|Elegir foto|Choisir une photo|Foto wählen|फ़ोटो चुनें
+Choose a file|Elige un archivo|Choisissez un fichier|Datei wählen|फ़ाइल चुनें
+Choose on the Week…|Elegir en la semana…|Choisir dans la semaine…|In der Woche wählen …|सप्ताह में चुनें…
+Choose…|Elegir…|Choisir…|Wählen …|चुनें…
+Claude Haiku 5.5 (fastest)|Claude Haiku 5.5 (el más rápido)|Claude Haiku 5.5 (le plus rapide)|Claude Haiku 5.5 (am schnellsten)|Claude Haiku 5.5 (सबसे तेज़)
+Claude Opus 5.5 (deepest)|Claude Opus 5.5 (el más profundo)|Claude Opus 5.5 (le plus poussé)|Claude Opus 5.5 (am gründlichsten)|Claude Opus 5.5 (सबसे गहरा)
+Claude Sonnet 5.5 (balanced)|Claude Sonnet 5.5 (equilibrado)|Claude Sonnet 5.5 (équilibré)|Claude Sonnet 5.5 (ausgewogen)|Claude Sonnet 5.5 (संतुलित)
+Clear Filter|Quitar filtro|Effacer le filtre|Filter löschen|फ़िल्टर हटाएँ
+Close and open Bearing|Cierra y abre Bearing para terminar de cambiar el idioma.|Fermez puis rouvrez Bearing pour finir de changer la langue.|Schließe und öffne Bearing, um die Sprache fertig umzustellen.|भाषा बदलना पूरा करने के लिए Bearing बंद करके फिर खोलें।
+Coach can read my journal|El coach puede leer mi diario|Le coach peut lire mon journal|Coach darf mein Journal lesen|कोच मेरा जर्नल पढ़ सकता है
+Collapsed|Contraído|Réduit|Eingeklappt|सिमटा हुआ
+Colors for|Colores para|Couleurs pour|Farben für|रंग इसके लिए
+Columns|Columnas|Colonnes|Spalten|कॉलम
+Complete %@|Completar %@|Terminer %@|%@ abschließen|%@ पूरा करें
+Complete Task|Completar tarea|Terminer la tâche|Aufgabe abschließen|कार्य पूरा करें
+Connect|Conectar|Connecter|Verbinden|जोड़ें
+Connect Apple Calendar|Conectar Calendario de Apple|Connecter Calendrier Apple|Apple Kalender verbinden|Apple Calendar जोड़ें
+Connect an app|Conectar una app|Connecter une app|App verbinden|ऐप जोड़ें
+Connected|Conectado|Connecté|Verbunden|जुड़ा हुआ
+Contains|Contiene|Contient|Enthält|इसमें है
+Continue with Google|Continuar con Google|Continuer avec Google|Mit Google fortfahren|Google से जारी रखें
+Continue without an account|Continuar sin cuenta|Continuer sans compte|Ohne Konto fortfahren|बिना खाते के जारी रखें
+Copy Claude Code Command|Copiar comando de Claude Code|Copier la commande Claude Code|Claude-Code-Befehl kopieren|Claude Code कमांड कॉपी करें
+Copy Link|Copiar enlace|Copier le lien|Link kopieren|लिंक कॉपी करें
+Copy Sign-In Key|Copiar clave de acceso|Copier la clé de connexion|Anmeldeschlüssel kopieren|साइन-इन कुंजी कॉपी करें
+Copy Token|Copiar token|Copier le jeton|Token kopieren|टोकन कॉपी करें
+Copy URL and Token|Copiar URL y token|Copier l'URL et le jeton|URL und Token kopieren|URL और टोकन कॉपी करें
+Counts up until you stop.|Cuenta hasta que pares.|Compte jusqu'à l'arrêt.|Zählt hoch, bis du stoppst.|रोकने तक गिनता है।
+Create|Crear|Créer|Erstellen|बनाएँ
+Custom|Personalizado|Personnalisé|Eigene|कस्टम
+Date|Fecha|Date|Datum|तारीख
+Day %lld of %lld, ending %@.|Día %lld de %lld, termina el %@.|Jour %lld sur %lld, fin le %@.|Tag %lld von %lld, endet am %@.|%2$lld में से दिन %1$lld, समाप्ति %3$@।
+Day ends: %lld:00|El día termina: %lld:00|Fin de journée : %lld:00|Tagesende: %lld:00|दिन की समाप्ति: %lld:00
+Day off|Día libre|Jour de repos|Freier Tag|छुट्टी
+Day score %lld|Puntuación del día %lld|Score du jour %lld|Tageswert %lld|दिन का स्कोर %lld
+Day starts: %lld:00|El día empieza: %lld:00|Début de journée : %lld:00|Tagesbeginn: %lld:00|दिन की शुरुआत: %lld:00
+Days|Días|Jours|Tage|दिन
+Default calendar|Calendario predeterminado|Calendrier par défaut|Standardkalender|डिफ़ॉल्ट कैलेंडर
+Delete %@|Eliminar %@|Supprimer %@|%@ löschen|%@ हटाएँ
+Delete View|Eliminar vista|Supprimer la vue|Ansicht löschen|दृश्य हटाएँ
+Delete habit|Eliminar hábito|Supprimer l'habitude|Gewohnheit löschen|आदत हटाएँ
+Delete “%@” and its history?|¿Eliminar «%@» y su historial?|Supprimer « %@ » et son historique ?|„%@“ samt Verlauf löschen?|“%@” और उसका इतिहास हटाएँ?
+Delete “%@”? Its tasks stay.|¿Eliminar «%@»? Sus tareas se conservan.|Supprimer « %@ » ? Ses tâches restent.|„%@“ löschen? Die Aufgaben bleiben.|“%@” हटाएँ? इसके कार्य बने रहेंगे।
+Disconnect|Desconectar|Déconnecter|Trennen|डिस्कनेक्ट करें
+Done when|Hecho cuando|Terminé quand|Erledigt, wenn|पूरा माना जाए जब
+Done when: %@|Hecho cuando: %@|Terminé quand : %@|Erledigt, wenn: %@|पूरा जब: %@
+Done. That's the day made.|Hecho. Con esto, el día ya vale.|Terminé. Journée réussie.|Erledigt. Der Tag ist gerettet.|हो गया। दिन सफल रहा।
+Done: %@.|Hecho: %@.|Terminé : %@.|Erledigt: %@.|पूरा: %@।
+Drafting your day…|Preparando tu día…|Préparation de votre journée…|Dein Tag wird entworfen …|आपका दिन तैयार हो रहा है…
+Draining|Agotador|Épuisant|Kräftezehrend|थकाने वाला
+Due date|Fecha de entrega|Échéance|Fälligkeit|नियत तारीख
+Edit List…|Editar lista…|Modifier la liste…|Liste bearbeiten …|सूची संपादित करें…
+Edit…|Editar…|Modifier…|Bearbeiten …|संपादित करें…
+Email|Correo|E-mail|E-Mail|ईमेल
+End Session|Terminar sesión|Terminer la session|Sitzung beenden|सत्र समाप्त करें
+Ending a session early|Terminar antes una sesión tarda %lld segundos.|Terminer une session plus tôt prend %lld secondes.|Vorzeitiges Beenden dauert %lld Sekunden.|सत्र जल्दी समाप्त करने में %lld सेकंड लगते हैं।
+Ending in %llds|Termina en %lld s|Fin dans %lld s|Endet in %lld s|%lld सेकंड में समाप्त
+Ends|Termina|Fin|Ende|समाप्ति
+Ends the session, after|Termina la sesión, tras la espera si el bloqueo estricto está activo.|Termine la session, après l'attente si le blocage strict est actif.|Beendet die Sitzung, bei strenger Sperre nach der Wartezeit.|सत्र समाप्त करता है; सख़्त ब्लॉकिंग चालू हो तो प्रतीक्षा के बाद।
+Energizing|Energizante|Stimulant|Belebend|ऊर्जा देने वाला
+Every %lld min|Cada %lld min|Toutes les %lld min|Alle %lld Min.|हर %lld मिनट
+Every %lld min of focus|Cada %lld min de concentración|Toutes les %lld min de concentration|Alle %lld Min. Fokus|हर %lld मिनट फ़ोकस पर
+Expanded|Expandido|Développé|Ausgeklappt|फैला हुआ
+Export timesheet (CSV)|Exportar horas (CSV)|Exporter les heures (CSV)|Stundenzettel exportieren (CSV)|टाइमशीट निर्यात करें (CSV)
+Extract Goals and Tasks|Extraer metas y tareas|Extraire objectifs et tâches|Ziele und Aufgaben herausziehen|लक्ष्य और कार्य निकालें
+Family|Familia|Famille|Familie|परिवार
+Filter|Filtro|Filtre|Filter|फ़िल्टर
+Filter, like #work p1 (optional)|Filtro, como #work p1 (opcional)|Filtre, comme #work p1 (facultatif)|Filter, z. B. #work p1 (optional)|फ़िल्टर, जैसे #work p1 (वैकल्पिक)
+Find|Buscar|Rechercher|Finden|खोजें
+Find Free Time|Buscar tiempo libre|Trouver du temps libre|Freie Zeit finden|खाली समय खोजें
+Find Tasks|Buscar tareas|Trouver des tâches|Aufgaben finden|कार्य खोजें
+Find it in Todoist|Está en Todoist, en Ajustes → Integraciones → Desarrollador. Sirven las cuentas gratuitas.|Dans Todoist : Paramètres → Intégrations → Développeur. Les comptes gratuits conviennent.|In Todoist unter Einstellungen → Integrationen → Entwickler. Kostenlose Konten reichen.|Todoist में सेटिंग्स → इंटीग्रेशन → डेवलपर में मिलेगा। मुफ़्त खाते भी चलते हैं।
+Finish|Terminar|Terminer|Beenden|समाप्त करें
+Finish Today's One Thing|Terminar lo más importante de hoy|Terminer la priorité du jour|Das Eine von heute abschließen|आज का मुख्य काम पूरा करें
+Finish signing in in your browser…|Termina de iniciar sesión en el navegador…|Terminez la connexion dans votre navigateur…|Schließe die Anmeldung im Browser ab …|ब्राउज़र में साइन इन पूरा करें…
+Fix: %@|Solución: %@|Solution : %@|Lösung: %@|उपाय: %@
+Focus session saved.|Sesión guardada.|Session enregistrée.|Fokus-Sitzung gespeichert.|फ़ोकस सत्र सहेजा गया।
+Focusing|Concentración|En concentration|Im Fokus|फ़ोकस में
+Focusing%@.|En concentración%@.|En concentration%@.|Im Fokus%@.|फ़ोकस में%@।
+For example: do work|Por ejemplo: hacer un trabajo del que me enorgullezca y estar cerca de mi familia|Par exemple : faire un travail dont je suis fier et rester proche de ma famille|Zum Beispiel: Arbeit machen, auf die ich stolz bin, und meiner Familie nah bleiben|उदाहरण: ऐसा काम करूँ जिस पर गर्व हो और परिवार के करीब रहूँ
+Forget and Start Over|Olvidar y empezar de cero|Oublier et recommencer|Vergessen und neu beginnen|भूलकर फिर शुरू करें
+Free and private. Install|Gratis y privado. Instala Ollama desde ollama.com y ejecuta un modelo como llama3.2.|Gratuit et privé. Installez Ollama depuis ollama.com, puis lancez un modèle comme llama3.2.|Kostenlos und privat. Installiere Ollama von ollama.com und starte ein Modell wie llama3.2.|मुफ़्त और निजी। ollama.com से Ollama इंस्टॉल करें, फिर llama3.2 जैसा मॉडल चलाएँ।
+Friends|Amigos|Amis|Freunde|दोस्त
+From|Desde|De|Von|से
+Get Day Score|Ver puntuación del día|Obtenir le score du jour|Tageswert abrufen|दिन का स्कोर पाएँ
+Get Focus Status|Ver estado de concentración|Obtenir l'état de concentration|Fokus-Status abrufen|फ़ोकस स्थिति पाएँ
+Get Focus Time|Ver tiempo de concentración|Obtenir le temps de concentration|Fokuszeit abrufen|फ़ोकस समय पाएँ
+Get Goal Progress|Ver progreso de la meta|Obtenir la progression de l'objectif|Zielfortschritt abrufen|लक्ष्य की प्रगति पाएँ
+Get Journal Entry|Ver entrada del diario|Obtenir l'entrée du journal|Journaleintrag abrufen|जर्नल प्रविष्टि पाएँ
+Get Life Check|Ver chequeo de vida|Obtenir le bilan de vie|Lebens-Check abrufen|जीवन जाँच पाएँ
+Get Schedule|Ver agenda|Obtenir l'agenda|Zeitplan abrufen|शेड्यूल पाएँ
+Get Started|Empezar|Commencer|Loslegen|शुरू करें
+Get Tasks Due|Ver tareas pendientes|Obtenir les tâches à rendre|Fällige Aufgaben abrufen|देय कार्य पाएँ
+Get This Week's Priorities|Ver prioridades de la semana|Obtenir les priorités de la semaine|Wochenprioritäten abrufen|इस सप्ताह की प्राथमिकताएँ पाएँ
+Get Today's One Thing|Ver lo más importante de hoy|Obtenir la priorité du jour|Das Eine von heute abrufen|आज का मुख्य काम पाएँ
+Get it out of your head|Sácalo de la cabeza|Sortez-le de votre tête|Raus aus dem Kopf|मन से बाहर निकालें
+Gets a thought out of your head|Te saca una idea de la cabeza para que sigas trabajando.|Note une idée pour que vous puissiez continuer.|Hält einen Gedanken fest, damit du weiterarbeiten kannst.|विचार लिख लेता है ताकि आप काम जारी रख सकें।
+Go|Ir|Y aller|Los|जाएँ
+Go Through Onboarding Again|Repetir la introducción|Refaire l'introduction|Einführung wiederholen|परिचय दोबारा देखें
+Goal Status|Estado de la meta|État de l'objectif|Zielstatus|लक्ष्य की स्थिति
+Goals, plans and tasks sync|Metas, planes y tareas se sincronizan con tus otros dispositivos mediante tu cuenta de Google.|Objectifs, plans et tâches se synchronisent avec vos autres appareils via votre compte Google.|Ziele, Pläne und Aufgaben werden über dein Google-Konto mit deinen anderen Geräten synchronisiert.|लक्ष्य, योजनाएँ और कार्य आपके Google खाते से अन्य डिवाइसों पर सिंक होते हैं।
+Good %@. Do you need help planning today?|Hola. ¿Necesitas ayuda para planificar hoy?|Bonjour. Besoin d'aide pour planifier la journée ?|Hallo. Brauchst du Hilfe beim Planen?|नमस्ते। क्या आज की योजना में मदद चाहिए?
+Group by|Agrupar por|Grouper par|Gruppieren nach|समूह बनाएँ
+Has a reminder|Tiene recordatorio|A un rappel|Hat eine Erinnerung|रिमाइंडर है
+Here's a plan for today|Este es un plan para hoy|Voici un plan pour aujourd'hui|Hier ist ein Plan für heute|आज के लिए एक योजना
+Here's the plan: %@. Add it?|Este es el plan: %@. ¿Lo añado?|Voici le plan : %@. L'ajouter ?|Der Plan: %@. Hinzufügen?|योजना यह है: %@। जोड़ें?
+Hide support areas|Ocultar áreas de apoyo|Masquer les domaines de soutien|Unterstützende Bereiche ausblenden|सहायक क्षेत्र छिपाएँ
+Holds time for a task|Reserva tiempo para una tarea, a la hora que elijas o en el próximo hueco libre.|Réserve du temps pour une tâche, à l'heure choisie ou au prochain créneau libre.|Hält Zeit für eine Aufgabe frei, zu deiner Zeit oder in der nächsten Lücke.|कार्य के लिए समय रखता है, चुने समय पर या अगले खाली समय में।
+Hours|Horas|Heures|Stunden|घंटे
+Hours focused|Horas de concentración|Heures de concentration|Fokusstunden|फ़ोकस के घंटे
+Hours focused on a goal|Horas dedicadas a una meta en los últimos 7 días, frente a su objetivo semanal.|Heures consacrées à un objectif sur 7 jours, face à sa cible hebdomadaire.|Fokusstunden für ein Ziel in den letzten 7 Tagen, gegen das Wochenziel.|पिछले 7 दिनों में लक्ष्य पर फ़ोकस के घंटे, साप्ताहिक लक्ष्य की तुलना में।
+Hours for one class or project|Horas de una clase o proyecto|Heures pour un cours ou un projet|Stunden für einen Kurs oder ein Projekt|एक कक्षा या प्रोजेक्ट के घंटे
+Hours spent, planned and needed|Horas dedicadas, planificadas y necesarias esta temporada por meta central|Heures passées, prévues et nécessaires cette saison par objectif principal|Geleistete, geplante und nötige Stunden je Kernziel in dieser Saison|इस सीज़न हर मुख्य लक्ष्य के लगे, नियोजित और ज़रूरी घंटे
+Hover previews|Etiquetas al pasar el cursor|Aperçus au survol|Vorschau beim Darüberfahren|होवर झलक
+How did %@'s blocks go?|¿Qué tal fueron los bloques: %@?|Comment se sont passés les blocs : %@ ?|Wie liefen die Blöcke: %@?|%@ के ब्लॉक कैसे रहे?
+How it should talk to you|Cómo debe hablarte y qué debe tener siempre en cuenta. Se envía con cada petición.|Comment il doit vous parler et ce qu'il doit toujours garder en tête. Envoyé avec chaque demande.|Wie er mit dir reden und was er immer beachten soll. Wird mit jeder Anfrage gesendet.|वह आपसे कैसे बात करे और हमेशा क्या ध्यान रखे। हर अनुरोध के साथ भेजा जाता है।
+How much closer did %@|¿Cuánto te acercó este periodo (%@) a tus metas?|À quel point cette période (%@) vous a-t-elle rapproché de vos objectifs ?|Wie viel näher hat dich dieser Zeitraum (%@) an deine Ziele gebracht?|%@ ने आपको अपने लक्ष्यों के कितना करीब पहुँचाया?
+Import File…|Importar archivo…|Importer un fichier…|Datei importieren …|फ़ाइल आयात करें…
+Import from Apple Reminders|Importar de Recordatorios de Apple|Importer depuis Rappels Apple|Aus Apple Erinnerungen importieren|Apple Reminders से आयात करें
+Input level|Nivel de entrada|Niveau d'entrée|Eingangspegel|इनपुट स्तर
+Instructions for the coach|Instrucciones para el coach|Consignes pour le coach|Anweisungen für den Coach|कोच के लिए निर्देश
+It learns these from your chats and uses|Lo aprende de tus chats y lo usa en cada plan y respuesta.|Il les apprend de vos échanges et s'en sert dans chaque plan et réponse.|Er lernt das aus deinen Chats und nutzt es in jedem Plan und jeder Antwort.|यह आपकी बातचीत से सीखता है और हर योजना व उत्तर में उपयोग करता है।
+Join meeting|Unirse a la reunión|Rejoindre la réunion|An Besprechung teilnehmen|मीटिंग में शामिल हों
+Joy|Alegría|Joie|Freude|आनंद
+Just 5 Minutes|Solo 5 minutos|Juste 5 minutes|Nur 5 Minuten|बस 5 मिनट
+Just Five Minutes|Solo cinco minutos|Juste cinq minutes|Nur fünf Minuten|बस पाँच मिनट
+Just five minutes%@. Go.|Solo cinco minutos%@. Vamos.|Juste cinq minutes%@. C'est parti.|Nur fünf Minuten%@. Los.|बस पाँच मिनट%@। शुरू।
+Keep ringing until I open it|Seguir sonando hasta que lo abra|Sonner jusqu'à ce que je l'ouvre|Klingeln, bis ich es öffne|खोलने तक बजता रहे
+Kept in your Mac's Keychain|Se guarda en el llavero de tu Mac y solo se envía a %@. Ellos facturan el uso. Una suscripción a la app de Claude o ChatGPT no incluye clave de API.|Conservée dans le trousseau de votre Mac et envoyée uniquement à %@. L'usage est facturé par eux. Un abonnement à l'app Claude ou ChatGPT n'inclut pas de clé API.|Liegt im Schlüsselbund deines Mac und geht nur an %@. Die Nutzung wird dort abgerechnet. Ein Claude- oder ChatGPT-Abo enthält keinen API-Schlüssel.|आपके Mac की Keychain में रहती है और सिर्फ़ %@ को भेजी जाती है। उपयोग का बिल वे देते हैं। Claude या ChatGPT ऐप सदस्यता में API कुंजी शामिल नहीं होती।
+Learning|Aprendizaje|Apprentissage|Lernen|सीखना
+Let AI agents use Bearing|Permitir que agentes de IA usen Bearing|Laisser les agents IA utiliser Bearing|KI-Agenten Bearing nutzen lassen|AI एजेंट को Bearing इस्तेमाल करने दें
+Life Area|Área de la vida|Domaine de vie|Lebensbereich|जीवन क्षेत्र
+Life Check|Chequeo de vida|Bilan de vie|Lebens-Check|जीवन जाँच
+Link a class or project to a goal|Vincula una clase o proyecto a una meta (clic derecho en la barra lateral) y sus tareas aparecerán bajo esa meta también en el modo GPS.|Reliez un cours ou un projet à un objectif (clic droit dans la barre latérale) et ses tâches apparaîtront aussi sous cet objectif en mode GPS.|Verknüpfe einen Kurs oder ein Projekt mit einem Ziel (Rechtsklick in der Seitenleiste), dann stehen die Aufgaben auch im GPS-Modus unter diesem Ziel.|कक्षा या प्रोजेक्ट को लक्ष्य से जोड़ें (साइडबार में राइट-क्लिक), फिर उसके कार्य GPS मोड में भी उसी लक्ष्य के नीचे दिखेंगे।
+Log|Registrar|Noter|Eintragen|दर्ज करें
+Log %@ to %@|Registrar %@ en %@|Noter %@ dans %@|%@ in %@ eintragen|%@ को %@ में दर्ज करें
+Logged to %@.|Registrado en %@.|Noté dans %@.|In %@ eingetragen.|%@ में दर्ज हुआ।
+Look|Aspecto|Apparence|Aussehen|रूप
+Looking at your goals, calendar|Revisando tus metas, tu calendario y cómo fueron los últimos días.|Examen de vos objectifs, de votre calendrier et des derniers jours.|Ziele, Kalender und die letzten Tage werden angesehen.|आपके लक्ष्य, कैलेंडर और हाल के दिन देखे जा रहे हैं।
+Make your own|Crea el tuyo|Créez le vôtre|Eigenes erstellen|अपना बनाएँ
+Manage Classes and Projects…|Gestionar clases y proyectos…|Gérer cours et projets…|Kurse und Projekte verwalten …|कक्षाएँ और प्रोजेक्ट प्रबंधित करें…
+Mark Distracting|Marcar como distracción|Marquer comme distraction|Als Ablenkung markieren|भटकाने वाला चिह्नित करें
+Mark Done|Marcar como hecha|Marquer comme terminé|Als erledigt markieren|पूरा चिह्नित करें
+Mark On Task|Marcar como trabajo|Marquer comme travail|Als Arbeit markieren|काम का चिह्नित करें
+Mark as done|Marcar como hecho|Marquer comme terminé|Als erledigt markieren|पूरा चिह्नित करें
+Mark not done|Marcar como no hecho|Marquer comme non terminé|Als nicht erledigt markieren|अधूरा चिह्नित करें
+Marks a goal on track|Marca una meta en camino, por ajustar o desviada.|Marque un objectif en bonne voie, à ajuster ou en retard.|Markiert ein Ziel als auf Kurs, anzupassen oder vom Kurs ab.|लक्ष्य को सही राह, सुधार या राह से बाहर चिह्नित करता है।
+Marks it done and checks off its task.|Lo marca como hecho y completa su tarea.|Le marque comme terminé et coche sa tâche.|Markiert es als erledigt und hakt die Aufgabe ab.|इसे पूरा चिह्नित करता है और कार्य भी पूरा करता है।
+Meet Your Coach|Conoce a tu coach|Rencontrez votre coach|Lerne deinen Coach kennen|अपने कोच से मिलें
+Mind|Mente|Esprit|Geist|मन
+Minutes|Minutos|Minutes|Minuten|मिनट
+Minutes focused over the last days|Minutos de concentración en los últimos días; 1 es hoy.|Minutes de concentration des derniers jours, 1 étant aujourd'hui.|Fokusminuten der letzten Tage, 1 ist heute.|पिछले दिनों के फ़ोकस मिनट, 1 यानी आज।
+Mix these on their own|Mézclalos solos o bajo tu música.|Mélangez-les seuls ou sous votre musique.|Mische sie allein oder unter deine Musik.|इन्हें अकेले या अपने संगीत के साथ मिलाएँ।
+Mode default|Según el modo|Selon le mode|Je nach Modus|मोड के अनुसार
+Money|Dinero|Argent|Geld|पैसा
+Move %@ down|Bajar %@|Descendre %@|%@ nach unten|%@ नीचे करें
+Move %@ up|Subir %@|Monter %@|%@ nach oben|%@ ऊपर करें
+Move to Priority|Mover a prioridad|Passer en priorité|Zu Prioritäten|प्राथमिकता में ले जाएँ
+Moves a task to another date and time.|Mueve una tarea a otra fecha y hora.|Déplace une tâche à une autre date et heure.|Verschiebt eine Aufgabe auf ein anderes Datum.|कार्य को दूसरी तारीख और समय पर ले जाता है।
+Music|Música|Musique|Musik|संगीत
+Music Credits|Créditos de la música|Crédits musicaux|Musiknachweise|संगीत श्रेय
+Music volume|Volumen de la música|Volume de la musique|Musiklautstärke|संगीत की आवाज़
+My board|Mi tablero|Mon tableau|Mein Board|मेरा बोर्ड
+Name|Nombre|Nom|Name|नाम
+Name it (optional)|Ponle nombre (opcional), por ejemplo: Reinicio de primavera|Nommez-la (facultatif), par exemple : Nouveau départ|Benennen (optional), z. B. Frühjahrsstart|नाम दें (वैकल्पिक), जैसे: नई शुरुआत
+Name this view|Nombra esta vista|Nommez cette vue|Ansicht benennen|इस दृश्य को नाम दें
+Navigation|Navegación|Navigation|Navigation|नेविगेशन
+Needs a free app registration|Necesita un registro de app gratuito, que Microsoft solo ofrece a cuentas de trabajo, escolares y de Azure: entra.microsoft.com › App registrations › New, cualquier tipo de cuenta, y después Authentication › Allow public client flows. Pega su Application ID.|Nécessite une inscription d'app gratuite, que Microsoft réserve aux comptes professionnels, scolaires et Azure : entra.microsoft.com › App registrations › New, tout type de compte, puis Authentication › Allow public client flows. Collez son Application ID.|Braucht eine kostenlose App-Registrierung, die Microsoft nur für Arbeits-, Schul- und Azure-Konten anbietet: entra.microsoft.com › App registrations › New, beliebiger Kontotyp, dann Authentication › Allow public client flows. Füge die Application ID ein.|मुफ़्त ऐप पंजीकरण चाहिए, जो Microsoft सिर्फ़ ऑफ़िस, स्कूल और Azure खातों को देता है: entra.microsoft.com › App registrations › New, कोई भी खाता प्रकार, फिर Authentication › Allow public client flows। उसकी Application ID पेस्ट करें।
+Needs attention: %@|Necesita atención: %@|À surveiller : %@|Braucht Aufmerksamkeit: %@|ध्यान चाहिए: %@
+New Class|Nueva clase|Nouveau cours|Neuer Kurs|नई कक्षा
+New Project|Nuevo proyecto|Nouveau projet|Neues Projekt|नया प्रोजेक्ट
+New Sub-project…|Nuevo subproyecto…|Nouveau sous-projet…|Neues Teilprojekt …|नया उप-प्रोजेक्ट…
+New Token|Nuevo token|Nouveau jeton|Neues Token|नया टोकन
+New board|Nuevo tablero|Nouveau tableau|Neues Board|नया बोर्ड
+New sub-project|Nuevo subproyecto|Nouveau sous-projet|Neues Teilprojekt|नया उप-प्रोजेक्ट
+Next|Siguiente|Suivant|Weiter|आगे
+Next track|Pista siguiente|Piste suivante|Nächster Titel|अगला ट्रैक
+Next: %@|Siguiente: %@|Ensuite : %@|Als Nächstes: %@|अगला: %@
+No activity was recorded|No se registró actividad en esta sesión.|Aucune activité enregistrée pour cette session.|Für diese Sitzung wurde keine Aktivität erfasst.|इस सत्र की कोई गतिविधि दर्ज नहीं हुई।
+No agent requests yet.|Aún no hay peticiones de agentes.|Aucune demande d'agent pour l'instant.|Noch keine Agentenanfragen.|अभी कोई एजेंट अनुरोध नहीं।
+No blocks drafted.|No hay bloques propuestos. Añade alguno desde Todas las tareas.|Aucun bloc proposé. Ajoutez-en depuis Toutes les tâches.|Keine Blöcke entworfen. Füge welche aus Alle Aufgaben hinzu.|कोई ब्लॉक तैयार नहीं। सभी कार्य से जोड़ें।
+No focus session is running.|No hay ninguna sesión en marcha.|Aucune session en cours.|Es läuft keine Fokus-Sitzung.|कोई फ़ोकस सत्र नहीं चल रहा।
+No open tasks.|No hay tareas abiertas.|Aucune tâche ouverte.|Keine offenen Aufgaben.|कोई बाकी कार्य नहीं।
+No tasks here|No hay tareas aquí|Aucune tâche ici|Keine Aufgaben hier|यहाँ कोई कार्य नहीं
+Not done|No hecho|Non terminé|Nicht erledigt|अधूरा
+Note|Nota|Note|Notiz|नोट
+Notes and next actions|Notas y próximas acciones|Notes et prochaines actions|Notizen und nächste Schritte|नोट्स और अगले कदम
+Nothing|Nada|Rien|Nichts|कुछ नहीं
+Nothing due.|Nada pendiente.|Rien à rendre.|Nichts fällig.|कुछ देय नहीं।
+Nothing here yet.|Aún no hay nada.|Rien pour l'instant.|Noch nichts hier.|अभी यहाँ कुछ नहीं।
+Nothing important|Nada importante|Rien d'important|Nichts Wichtiges|कुछ ज़रूरी नहीं
+Nothing planned|Nada planificado|Rien de prévu|Nichts geplant|कुछ नियोजित नहीं
+Nothing yet. Tell it about|Nada aún. Cuéntale tus rutinas, plazos y lo que te funciona.|Rien pour l'instant. Parlez-lui de vos routines, échéances et de ce qui vous réussit.|Noch nichts. Erzähl von Routinen, Fristen und was für dich funktioniert.|अभी कुछ नहीं। अपनी दिनचर्या, समय-सीमाएँ और जो काम आता है, बताएँ।
+Notifications are off for Bearing.|Las notificaciones de Bearing están desactivadas. Actívalas en los ajustes del sistema para recibir los registros.|Les notifications de Bearing sont désactivées. Activez-les dans les réglages du système.|Mitteilungen für Bearing sind aus. Schalte sie in den Systemeinstellungen ein.|Bearing की सूचनाएँ बंद हैं। चेक-इन पाने के लिए सिस्टम सेटिंग्स में चालू करें।
+On|Activado|Activé|Ein|चालू
+Onboarding|Introducción|Introduction|Einführung|परिचय
+One Thing|Lo más importante|La priorité|Das Eine|मुख्य काम
+One question from your coach|Una pregunta de tu coach|Une question de votre coach|Eine Frage von deinem Coach|कोच का एक प्रश्न
+Only today's later blocks|Solo se mueven los bloques posteriores de hoy que pertenecen a una tarea. Deshacer está sobre el calendario.|Seuls les blocs restants du jour liés à une tâche sont déplacés. Annuler se trouve au-dessus du calendrier.|Nur spätere Blöcke von heute, die zu einer Aufgabe gehören, werden verschoben. Rückgängig steht über dem Kalender.|सिर्फ़ आज के बाद वाले, कार्य से जुड़े ब्लॉक हटते हैं। पूर्ववत कैलेंडर के ऊपर है।
+Open Bearing|Abrir Bearing|Ouvrir Bearing|Bearing öffnen|Bearing खोलें
+Open Page|Abrir página|Ouvrir la page|Seite öffnen|पेज खोलें
+Open in Google Calendar|Abrir en Google Calendar|Ouvrir dans Google Calendar|In Google Kalender öffnen|Google Calendar में खोलें
+Open tasks come in by themselves every 15 minutes|Las tareas abiertas llegan solas cada 15 minutos mientras Bearing está abierto. Un título, fecha o marca nueva en una app aparece en la otra. Las claves se quedan en el llavero de este dispositivo.|Les tâches ouvertes arrivent d'elles-mêmes toutes les 15 minutes tant que Bearing est ouvert. Un nouveau titre, une échéance ou une coche dans une app apparaît dans l'autre. Les clés restent dans le trousseau de cet appareil.|Offene Aufgaben kommen alle 15 Minuten von selbst, solange Bearing offen ist. Neue Titel, Fälligkeiten oder Häkchen erscheinen jeweils auch in der anderen App. Schlüssel bleiben im Schlüsselbund dieses Geräts.|Bearing खुला रहने पर बाकी कार्य हर 15 मिनट में अपने आप आते हैं। किसी भी ऐप में बदला शीर्षक, तारीख या टिक दूसरे में दिखता है। कुंजियाँ इसी डिवाइस की Keychain में रहती हैं।
+Open tasks due within|Tareas abiertas que vencen en unos días, incluidas las atrasadas. 1 es hoy.|Tâches ouvertes à rendre sous quelques jours, retards compris. 1 correspond à aujourd'hui.|Offene Aufgaben, die in einigen Tagen fällig sind, auch überfällige. 1 ist heute.|कुछ दिनों में देय बाकी कार्य, विलंबित सहित। 1 यानी आज।
+Open tasks that contain|Tareas abiertas que contienen un texto, o todas.|Tâches ouvertes contenant un texte, ou toutes.|Offene Aufgaben mit einem Text oder alle.|किसी शब्द वाले बाकी कार्य, या सभी।
+Opens Bearing on a page|Abre Bearing en una página, o en tu revisión semanal, chequeo de vida o plan.|Ouvre Bearing sur une page, ou sur votre bilan hebdomadaire, bilan de vie ou plan.|Öffnet Bearing auf einer Seite oder bei Wochenrückblick, Lebens-Check oder Plan.|Bearing को किसी पेज, साप्ताहिक समीक्षा, जीवन जाँच या योजना पर खोलता है।
+Optional Spotify link|Enlace de Spotify opcional, como spotify:playlist:…|Lien Spotify facultatif, comme spotify:playlist:…|Optionaler Spotify-Link, z. B. spotify:playlist:…|वैकल्पिक Spotify लिंक, जैसे spotify:playlist:…
+Optional playlist name|Nombre de lista opcional|Nom de playlist facultatif|Optionaler Playlist-Name|वैकल्पिक प्लेलिस्ट नाम
+Or answer in your own words|O responde con tus palabras|Ou répondez avec vos mots|Oder antworte in eigenen Worten|या अपने शब्दों में उत्तर दें
+Other apps|Otras apps|Autres apps|Andere Apps|अन्य ऐप
+Page|Página|Page|Seite|पेज
+Partner|Pareja|Partenaire|Partner|साथी
+Paste a link|Pega un enlace, un enlace de Google Drive o una ruta|Collez un lien, un lien Google Drive ou un chemin|Link, Google-Drive-Link oder Dateipfad einfügen|लिंक, Google Drive लिंक या फ़ाइल पथ पेस्ट करें
+Paste from Wispr Flow|Pega desde Wispr Flow u otro sitio, o importa un archivo de texto. El coach lee tus últimas notas.|Collez depuis Wispr Flow ou ailleurs, ou importez un fichier texte. Le coach lit vos dernières notes.|Füge aus Wispr Flow oder anderswo ein oder importiere eine Textdatei. Der Coach liest deine neuesten Notizen.|Wispr Flow या कहीं से भी पेस्ट करें, या टेक्स्ट फ़ाइल आयात करें। कोच आपके नए नोट्स पढ़ता है।
+Paste this key into Bearing|Pega esta clave en Bearing para Windows o en %@/app para iniciar sesión. Mantenla en privado.|Collez cette clé dans Bearing pour Windows ou sur %@/app pour vous connecter. Gardez-la privée.|Füge diesen Schlüssel in Bearing für Windows oder %@/app ein, um dich anzumelden. Halte ihn geheim.|साइन इन करने के लिए यह कुंजी Windows के Bearing या %@/app में पेस्ट करें। इसे निजी रखें।
+Pause Music|Pausar música|Mettre la musique en pause|Musik pausieren|संगीत रोकें
+Pause or Resume Focus|Pausar o reanudar|Suspendre ou reprendre|Fokus pausieren oder fortsetzen|फ़ोकस रोकें या फिर शुरू करें
+Paused.|En pausa.|En pause.|Pausiert.|रुका हुआ।
+Pauses the running session|Pausa la sesión en marcha o reanuda la pausada.|Suspend la session en cours ou la reprend.|Pausiert die laufende Sitzung oder setzt sie fort.|चल रहा सत्र रोकता है, या रुका हुआ फिर शुरू करता है।
+Permissions|Permisos|Autorisations|Berechtigungen|अनुमतियाँ
+Pick a task|Elige una tarea|Choisissez une tâche|Aufgabe wählen|कार्य चुनें
+Picks the most important thing|Elige lo más importante de hoy y le reserva tiempo.|Choisit la priorité du jour et lui réserve du temps.|Wählt das Wichtigste für heute und hält Zeit frei.|आज का सबसे ज़रूरी काम चुनता है और उसके लिए समय रखता है।
+Plan It|Planificar|Planifier|Planen|योजना बनाएँ
+Plan My Day|Planificar mi día|Planifier ma journée|Meinen Tag planen|मेरे दिन की योजना
+Plan a New Season|Planificar una nueva temporada|Planifier une nouvelle saison|Neue Saison planen|नए सीज़न की योजना
+Plan strength %lld|Solidez del plan %lld|Solidité du plan %lld|Planstärke %lld|योजना की मज़बूती %lld
+Plan your week around|Planifica tu semana en torno a lo que importa, concéntrate sin distracciones y ten un coach honesto sobre a dónde va tu tiempo.|Planifiez votre semaine autour de l'essentiel, concentrez-vous sans distraction et gardez un coach honnête sur l'usage de votre temps.|Plane deine Woche um das Wichtige, arbeite ohne Ablenkung und lass dir ehrlich zeigen, wohin deine Zeit geht.|जो मायने रखता है उसके इर्द-गिर्द सप्ताह बनाएँ, बिना भटके फ़ोकस करें, और जानें कि समय कहाँ जाता है।
+Planned minutes|Minutos planificados|Minutes prévues|Geplante Minuten|नियोजित मिनट
+Play|Reproducir|Lecture|Abspielen|चलाएँ
+Play Music|Reproducir música|Lancer la musique|Musik abspielen|संगीत चलाएँ
+Play when a session starts|Reproducir al empezar una sesión|Lancer au début d'une session|Beim Sitzungsstart abspielen|सत्र शुरू होने पर चलाएँ
+Preferences|Preferencias|Préférences|Einstellungen|प्राथमिकताएँ
+Priority %lld|Prioridad %lld|Priorité %lld|Priorität %lld|प्राथमिकता %lld
+Question|Pregunta|Question|Frage|प्रश्न
+Question %lld of %lld|Pregunta %lld de %lld|Question %lld sur %lld|Frage %lld von %lld|%2$lld में से प्रश्न %1$lld
+Rank a core goal|Pon una meta central en tu temporada para ver esto.|Classez un objectif principal dans votre saison pour voir ceci.|Lege ein Kernziel für deine Saison fest, um das zu sehen.|यह देखने के लिए सीज़न में एक मुख्य लक्ष्य रखें।
+Rate a Life Area|Puntuar un área de la vida|Noter un domaine de vie|Lebensbereich bewerten|जीवन क्षेत्र को अंक दें
+React to a message|Reacciona a un mensaje con este emoji y se convierte en tarea. Al terminarla se quita el emoji. El token necesita reactions:read y reactions:write.|Réagissez à un message avec cet emoji et il devient une tâche. La terminer retire l'emoji. Le jeton requiert reactions:read et reactions:write.|Reagiere mit diesem Emoji auf eine Nachricht, und sie wird zur Aufgabe. Beim Erledigen verschwindet das Emoji. Das Token braucht reactions:read und reactions:write.|किसी संदेश पर यह इमोजी लगाएँ और वह कार्य बन जाता है। कार्य पूरा होने पर इमोजी हट जाता है। टोकन को reactions:read और reactions:write चाहिए।
+Reading…|Leyendo…|Lecture…|Wird gelesen …|पढ़ा जा रहा है…
+Record Brain Dump|Grabar ideas sueltas|Enregistrer un vide-tête|Gedanken aufnehmen|मन की बातें रिकॉर्ड करें
+Record a brain dump, then|Graba lo que tengas en la cabeza y deja que el coach pregunte y saque metas y tareas.|Enregistrez ce que vous avez en tête, puis laissez le coach poser des questions et en tirer objectifs et tâches.|Sprich alles aus, dann fragt der Coach nach und zieht Ziele und Aufgaben heraus.|मन की बातें रिकॉर्ड करें, फिर कोच प्रश्न पूछकर लक्ष्य और कार्य निकालेगा।
+Record a message|Grabar un mensaje|Enregistrer un message|Nachricht aufnehmen|संदेश रिकॉर्ड करें
+Remind me|Recordármelo|Me le rappeler|Erinnere mich|मुझे याद दिलाएँ
+Remind me at an address|Recordármelo en una dirección|Me le rappeler à une adresse|An einer Adresse erinnern|किसी पते पर याद दिलाएँ
+Remote|Remoto|À distance|Fernzugriff|रिमोट
+Remove %@|Quitar %@|Retirer %@|%@ entfernen|%@ हटाएँ
+Remove Website Blocking…|Quitar bloqueo de sitios…|Retirer le blocage de sites…|Website-Sperre entfernen …|वेबसाइट ब्लॉकिंग हटाएँ…
+Remove from Priority|Quitar de prioridad|Retirer des priorités|Aus Prioritäten entfernen|प्राथमिकता से हटाएँ
+Reply to your coach|Responde a tu coach|Répondre à votre coach|Deinem Coach antworten|कोच को उत्तर दें
+Resources|Recursos|Ressources|Ressourcen|संसाधन
+Rest|Descanso|Repos|Erholung|आराम
+Restart to Update|Reiniciar para actualizar|Redémarrer pour mettre à jour|Zum Aktualisieren neu starten|अपडेट के लिए फिर खोलें
+Restore|Restaurar|Restaurer|Wiederherstellen|वापस लाएँ
+Review saved, with time held|Revisión guardada, con tiempo reservado para tus prioridades.|Bilan enregistré, avec du temps réservé pour vos priorités.|Rückblick gespeichert, Zeit für deine Prioritäten ist eingeplant.|समीक्षा सहेजी गई, प्राथमिकताओं के लिए समय रखा गया।
+Review with Coach|Revisar con el coach|Faire le bilan avec le coach|Mit Coach zurückblicken|कोच के साथ समीक्षा
+Reviewing…|Revisando…|Bilan en cours…|Wird geprüft …|समीक्षा हो रही है…
+Reviews|Revisiones|Bilans|Rückblicke|समीक्षाएँ
+Round %lld of %lld|Ronda %lld de %lld|Tour %lld sur %lld|Runde %lld von %lld|%2$lld में से दौर %1$lld
+Runs an MCP server|Ejecuta un servidor MCP solo en este Mac (127.0.0.1:%u). Los agentes necesitan el token de abajo.|Lance un serveur MCP sur ce Mac uniquement (127.0.0.1:%u). Les agents ont besoin du jeton ci-dessous.|Startet einen MCP-Server nur auf diesem Mac (127.0.0.1:%u). Agenten brauchen das Token unten.|सिर्फ़ इस Mac पर MCP सर्वर चलाता है (127.0.0.1:%u)। एजेंट को नीचे का टोकन चाहिए।
+Runs through Bearing's server|Funciona por el servidor de Bearing con tu cuenta de Google. Sin clave de API.|Passe par le serveur de Bearing avec votre connexion Google. Aucune clé API requise.|Läuft über Bearings Server mit deiner Google-Anmeldung. Kein API-Schlüssel nötig.|आपके Google साइन-इन से Bearing के सर्वर पर चलता है। API कुंजी नहीं चाहिए।
+Save Weekly Review|Guardar revisión semanal|Enregistrer le bilan hebdomadaire|Wochenrückblick speichern|साप्ताहिक समीक्षा सहेजें
+Save as View|Guardar como vista|Enregistrer comme vue|Als Ansicht speichern|दृश्य के रूप में सहेजें
+Saved. Back to it.|Guardado. De vuelta a ello.|Enregistré. On reprend.|Gespeichert. Weiter geht's.|सहेजा गया। वापस काम पर।
+Saves wins, what to improve|Guarda logros, qué mejorar y tus tres prioridades, y reserva tiempo para cada una.|Enregistre réussites, points à améliorer et vos trois priorités, avec du temps pour chacune.|Speichert Erfolge, Verbesserungen und deine Top 3 und hält Zeit dafür frei.|सफलताएँ, सुधार और शीर्ष तीन सहेजता है, और हर एक के लिए समय रखता है।
+Schedule Task|Programar tarea|Planifier la tâche|Aufgabe einplanen|कार्य शेड्यूल करें
+Scheduling|Planificación|Planification|Planung|शेड्यूलिंग
+Score|Puntuación|Score|Wert|स्कोर
+Scores how satisfied|Puntúa tu satisfacción con un área, de 0 a 10.|Note votre satisfaction dans un domaine, de 0 à 10.|Bewertet deine Zufriedenheit mit einem Bereich, 0 bis 10.|किसी क्षेत्र से संतुष्टि को 0 से 10 अंक देता है।
+Search icons|Buscar iconos|Rechercher des icônes|Symbole suchen|आइकन खोजें
+Send changes back|Enviar cambios de vuelta|Renvoyer les changements|Änderungen zurücksenden|बदलाव वापस भेजें
+Sending…|Enviando…|Envoi…|Wird gesendet …|भेजा जा रहा है…
+Sent to %@.|Se envía a %@. Cada correo incluye un enlace para darse de baja.|Envoyé à %@. Chaque e-mail contient un lien de désabonnement.|Geht an %@. Jede E-Mail hat einen Abmeldelink.|%@ को भेजा जाता है। हर ईमेल में सदस्यता हटाने का लिंक है।
+Separate columns with commas.|Separa las columnas con comas. La última marca las tareas como hechas.|Séparez les colonnes par des virgules. La dernière marque les tâches terminées.|Spalten mit Kommas trennen. Die letzte erledigt Aufgaben.|कॉलम अल्पविराम से अलग करें। आख़िरी कॉलम कार्य पूरे करता है।
+Series|Serie|Série|Serie|शृंखला
+Server address|Dirección del servidor|Adresse du serveur|Serveradresse|सर्वर पता
+Session|Sesión|Session|Sitzung|सत्र
+Set Goal Status|Definir estado de la meta|Définir l'état de l'objectif|Zielstatus setzen|लक्ष्य की स्थिति सेट करें
+Set Goals with the Coach|Definir metas con el coach|Fixer des objectifs avec le coach|Ziele mit dem Coach setzen|कोच के साथ लक्ष्य तय करें
+Set Task Priority|Definir prioridad de la tarea|Définir la priorité de la tâche|Aufgabenpriorität setzen|कार्य की प्राथमिकता सेट करें
+Set Today's One Thing|Definir lo más importante de hoy|Définir la priorité du jour|Das Eine für heute festlegen|आज का मुख्य काम तय करें
+Set Up Website Blocking…|Configurar bloqueo de sitios…|Configurer le blocage de sites…|Website-Sperre einrichten …|वेबसाइट ब्लॉकिंग सेट करें…
+Set Up Your Season|Prepara tu temporada|Préparez votre saison|Richte deine Saison ein|अपना सीज़न सेट करें
+Set Up a New Season…|Preparar una nueva temporada…|Préparer une nouvelle saison…|Neue Saison einrichten …|नया सीज़न सेट करें…
+Set hours|Definir horas|Définir les heures|Stunden festlegen|घंटे तय करें
+Set up your season|Prepara tu temporada|Préparez votre saison|Richte deine Saison ein|अपना सीज़न सेट करें
+Settings…|Ajustes…|Réglages…|Einstellungen …|सेटिंग्स…
+Show done|Mostrar hechas|Afficher les terminées|Erledigte anzeigen|पूरे दिखाएँ
+Show support areas|Mostrar áreas de apoyo|Afficher les domaines de soutien|Unterstützende Bereiche zeigen|सहायक क्षेत्र दिखाएँ
+Shows “Focusing” as your status|Muestra «Focusing» como tu estado durante una sesión. Necesita un token con users.profile:write de una app de tu espacio de trabajo. Al guardar, tu estado actual se borra una vez, como prueba.|Affiche « Focusing » comme statut pendant une session. Requiert un jeton avec users.profile:write d'une app de votre espace. L'enregistrement efface une fois votre statut, comme test.|Zeigt während einer Sitzung „Focusing“ als Status. Braucht ein Token mit users.profile:write von einer App in deinem Workspace. Beim Sichern wird dein Status einmal als Test gelöscht.|सत्र के दौरान आपकी स्थिति “Focusing” दिखाता है। आपके वर्कस्पेस के ऐप से users.profile:write वाला टोकन चाहिए। सहेजने पर जाँच के लिए मौजूदा स्थिति एक बार हटती है।
+Sign Out|Cerrar sesión|Se déconnecter|Abmelden|साइन आउट
+Sign in with %@|Iniciar sesión con %@|Se connecter avec %@|Mit %@ anmelden|%@ से साइन इन करें
+Sign in with Google|Iniciar sesión con Google|Se connecter avec Google|Mit Google anmelden|Google से साइन इन करें
+Sign in with Google below|Inicia sesión con Google abajo para sincronizar con tu iPhone.|Connectez-vous avec Google ci-dessous pour synchroniser avec votre iPhone.|Melde dich unten mit Google an, um mit deinem iPhone zu synchronisieren.|iPhone से सिंक करने के लिए नीचे Google से साइन इन करें।
+Signed in as|Sesión iniciada como|Connecté en tant que|Angemeldet als|इस रूप में साइन इन
+Signing in connects|Al iniciar sesión se conecta tu Google Calendar. Todo lo demás se queda en tus dispositivos.|La connexion relie votre Google Calendar. Tout le reste demeure sur vos appareils.|Die Anmeldung verbindet deinen Google Kalender. Alles andere bleibt auf deinen Geräten.|साइन इन करने से Google Calendar जुड़ता है। बाकी सब आपके डिवाइस पर रहता है।
+Similar tasks took %lldm. Use that|Tareas similares llevaron %lld min. Usar eso|Des tâches similaires ont pris %lld min. Utiliser|Ähnliche Aufgaben dauerten %lld Min. Übernehmen|मिलते-जुलते कार्यों में %lld मिनट लगे। यही लें
+Skip|Omitir|Passer|Überspringen|छोड़ें
+Skip Break|Omitir descanso|Passer la pause|Pause überspringen|ब्रेक छोड़ें
+Skip for now|Omitir por ahora|Passer pour l'instant|Vorerst überspringen|अभी छोड़ें
+Slack status|Estado de Slack|Statut Slack|Slack-Status|Slack स्थिति
+Slack user token|Token de usuario de Slack|Jeton utilisateur Slack|Slack-Benutzertoken|Slack यूज़र टोकन
+Smart Filter…|Filtro inteligente…|Filtre intelligent…|Intelligenter Filter …|स्मार्ट फ़िल्टर…
+Smart filter|Filtro inteligente|Filtre intelligent|Intelligenter Filter|स्मार्ट फ़िल्टर
+Sort by|Ordenar por|Trier par|Sortieren nach|क्रम
+Sound and blocking|Sonido y bloqueo|Son et blocage|Ton und Sperren|ध्वनि और ब्लॉकिंग
+Soundscapes|Paisajes sonoros|Ambiances sonores|Klanglandschaften|ध्वनि माहौल
+Source|Fuente|Source|Quelle|स्रोत
+Split into free time|Repartir en huecos libres|Répartir dans le temps libre|Auf freie Zeit verteilen|खाली समय में बाँटें
+Start|Empezar|Démarrer|Start|शुरू करें
+Start Focus|Empezar a concentrarme|Démarrer la concentration|Fokus starten|फ़ोकस शुरू करें
+Start Fresh|Empezar de cero|Repartir de zéro|Neu beginnen|नए सिरे से शुरू करें
+Start Season|Empezar temporada|Démarrer la saison|Saison starten|सीज़न शुरू करें
+Start With 5 Minutes|Empezar con 5 minutos|Commencer par 5 minutes|Mit 5 Minuten starten|5 मिनट से शुरू करें
+Start a focus session and|Empieza una sesión y aparecerá aquí con su calidad de concentración.|Démarrez une session : elle s'affichera ici avec sa qualité de concentration.|Starte eine Fokus-Sitzung, dann erscheint sie hier mit ihrer Fokusqualität.|फ़ोकस सत्र शुरू करें, वह यहाँ गुणवत्ता के साथ दिखेगा।
+Start date|Fecha de inicio|Date de début|Startdatum|शुरुआत की तारीख
+Start onboarding fresh?|¿Empezar la introducción de cero?|Reprendre l'introduction à zéro ?|Einführung neu beginnen?|परिचय नए सिरे से शुरू करें?
+Start with what matters.|Empieza por lo que importa.|Commencez par l'essentiel.|Beginne mit dem, was zählt.|जो मायने रखता है, उससे शुरू करें।
+Starts a focus session, on|Empieza una sesión, sobre una tarea o lo que digas.|Démarre une session, sur une tâche ou ce que vous nommez.|Startet eine Fokus-Sitzung für eine Aufgabe oder etwas Beliebiges.|किसी कार्य या आपकी बताई चीज़ पर फ़ोकस सत्र शुरू करता है।
+Starts five minutes|Empieza cinco minutos con una tarea o con lo más importante de hoy. El temporizador sigue si continúas.|Démarre cinq minutes sur une tâche ou la priorité du jour. Le minuteur continue si vous poursuivez.|Startet fünf Minuten für eine Aufgabe oder das Eine von heute. Der Timer läuft weiter, wenn du weitermachst.|किसी कार्य या आज के मुख्य काम पर पाँच मिनट शुरू करता है। आप जारी रखें तो टाइमर चलता रहता है।
+Status|Estado|État|Status|स्थिति
+Stay Focused|Sigue concentrado|Restez concentré|Fokussiert bleiben|फ़ोकस बनाए रखें
+Step %lld of %lld|Paso %lld de %lld|Étape %lld sur %lld|Schritt %lld von %lld|%2$lld में से चरण %1$lld
+Stop Focus|Detener concentración|Arrêter la concentration|Fokus beenden|फ़ोकस रोकें
+Stop recording|Detener grabación|Arrêter l'enregistrement|Aufnahme stoppen|रिकॉर्डिंग रोकें
+Stop · %lld:%@|Detener · %lld:%@|Arrêter · %lld:%@|Stopp · %lld:%@|रोकें · %lld:%@
+Strict blocking is on, so|El bloqueo estricto está activo: la sesión termina tras la espera.|Le blocage strict est actif : la session se termine après l'attente.|Strenge Sperre ist an, die Sitzung endet nach der Wartezeit.|सख़्त ब्लॉकिंग चालू है, सत्र प्रतीक्षा के बाद समाप्त होगा।
+Sub-project (optional)|Subproyecto (opcional)|Sous-projet (facultatif)|Teilprojekt (optional)|उप-प्रोजेक्ट (वैकल्पिक)
+Sub-tasks|Subtareas|Sous-tâches|Teilaufgaben|उप-कार्य
+Suggested Week|Semana sugerida|Semaine suggérée|Vorgeschlagene Woche|सुझाया गया सप्ताह
+Support areas|Áreas de apoyo|Domaines de soutien|Unterstützende Bereiche|सहायक क्षेत्र
+Sync Now|Sincronizar ahora|Synchroniser|Jetzt synchronisieren|अभी सिंक करें
+Sync now|Sincronizar ahora|Synchroniser|Jetzt synchronisieren|अभी सिंक करें
+System|Sistema|Système|System|सिस्टम
+Tags like #work, p1 to p4|Etiquetas como #work, p1 a p4, today, overdue, week, nodate, <30m o cualquier palabra. Guárdalo como vista para conservarlo.|Étiquettes comme #work, p1 à p4, today, overdue, week, nodate, <30m, ou tout mot. Enregistrez comme vue pour le garder.|Tags wie #work, p1 bis p4, today, overdue, week, nodate, <30m oder beliebige Wörter. Als Ansicht sichern, um es zu behalten.|#work जैसे टैग, p1 से p4, today, overdue, week, nodate, <30m, या कोई भी शब्द। रखने के लिए दृश्य के रूप में सहेजें।
+Tags, separated by spaces|Etiquetas, separadas por espacios|Étiquettes, séparées par des espaces|Tags, durch Leerzeichen getrennt|टैग, स्पेस से अलग
+Takes about two minutes.|Lleva unos dos minutos.|Prend environ deux minutes.|Dauert etwa zwei Minuten.|लगभग दो मिनट लगते हैं।
+Talk It Through with the Coach|Hablarlo con el coach|En parler avec le coach|Mit dem Coach durchsprechen|कोच से बात करके सोचें
+Talk for up to 90 minutes.|Habla hasta 90 minutos. Se transcribe en este Mac.|Parlez jusqu'à 90 minutes. La transcription se fait sur ce Mac.|Sprich bis zu 90 Minuten. Die Abschrift entsteht auf diesem Mac.|90 मिनट तक बोलें। लिप्यंतरण इसी Mac पर होता है।
+Target|Objetivo|Cible|Ziel|लक्ष्य मान
+Target %@h|Objetivo %@ h|Cible %@ h|Ziel %@ Std.|लक्ष्य %@ घंटे
+Task|Tarea|Tâche|Aufgabe|कार्य
+Tasks|Tareas|Tâches|Aufgaben|कार्य
+Tasks from mail and meetings|Tareas de correo y reuniones|Tâches des e-mails et réunions|Aufgaben aus Mail und Besprechungen|मेल और मीटिंग से कार्य
+Tasks hang off your goals.|Las tareas cuelgan de tus metas.|Les tâches dépendent de vos objectifs.|Aufgaben hängen an deinen Zielen.|कार्य आपके लक्ष्यों से जुड़े रहते हैं।
+Tasks left undone|Tareas sin hacer|Tâches non terminées|Unerledigte Aufgaben|अधूरे कार्य
+Tasks live in classes|Las tareas viven en clases, subproyectos o proyectos, y se sincronizan con Todoist como etiquetas.|Les tâches vivent dans des cours, sous-projets ou projets, et se synchronisent avec Todoist comme étiquettes.|Aufgaben liegen in Kursen, Teilprojekten oder Projekten und gehen als Labels an Todoist.|कार्य कक्षाओं, उप-प्रोजेक्ट या प्रोजेक्ट में रहते हैं और Todoist में लेबल के रूप में सिंक होते हैं।
+Tell your coach|Cuéntale a tu coach|Dites à votre coach|Sag deinem Coach|कोच को बताएँ
+Test Connection|Probar conexión|Tester la connexion|Verbindung testen|कनेक्शन जाँचें
+Testing…|Probando…|Test en cours…|Wird getestet …|जाँच हो रही है…
+Text|Texto|Texte|Text|टेक्स्ट
+The coach forgets what it learned|El coach olvida lo que aprendió de ti y tus instrucciones. Tus metas, tareas e historial se conservan.|Le coach oublie ce qu'il a appris de vous et vos consignes. Vos objectifs, tâches et historique restent.|Der Coach vergisst, was er über dich gelernt hat, und deine Anweisungen. Ziele, Aufgaben und Verlauf bleiben.|कोच आपके बारे में सीखी बातें और निर्देश भूल जाता है। लक्ष्य, कार्य और इतिहास बने रहते हैं।
+The journal entry for a day.|La entrada del diario de un día.|L'entrée du journal d'une journée.|Der Journaleintrag eines Tages.|किसी दिन की जर्नल प्रविष्टि।
+The next gap long enough|El próximo hueco lo bastante largo.|Le prochain créneau assez long.|Die nächste ausreichend lange Lücke.|आपकी ज़रूरत जितना अगला खाली समय।
+The thing you picked for today.|Lo que elegiste para hoy.|Ce que vous avez choisi pour aujourd'hui.|Was du dir für heute vorgenommen hast.|आज के लिए आपका चुना हुआ काम।
+The top three from your last|Las tres prioridades de tu última revisión semanal.|Les trois priorités de votre dernier bilan hebdomadaire.|Die Top 3 aus deinem letzten Wochenrückblick.|पिछली साप्ताहिक समीक्षा के शीर्ष तीन।
+This build has no Google client.|Esta versión no tiene cliente de Google. Consulta el README.|Cette version n'a pas de client Google. Voir le README.|Dieser Build hat keinen Google-Client. Siehe README.|इस बिल्ड में Google क्लाइंट नहीं है। README देखें।
+This text is hard to read|Este texto se lee mal sobre estos colores|Ce texte est difficile à lire sur ces couleurs|Dieser Text ist auf diesen Farben schwer lesbar|इन रंगों पर यह टेक्स्ट पढ़ना कठिन है
+Time Block|Bloque de tiempo|Bloc de temps|Zeitblock|समय ब्लॉक
+Time Block Next Free Hour|Reservar la próxima hora libre|Réserver la prochaine heure libre|Nächste freie Stunde einplanen|अगला खाली घंटा रखें
+Time blocks|Bloques de tiempo|Blocs de temps|Zeitblöcke|समय ब्लॉक
+Time blocks: %lld min|Bloques de tiempo: %lld min|Blocs de temps : %lld min|Zeitblöcke: %lld Min.|समय ब्लॉक: %lld मिनट
+Tips and check-ins|Consejos y registros|Conseils et points réguliers|Tipps und Check-ins|सुझाव और चेक-इन
+Title|Título|Titre|Titel|शीर्षक
+To|Hasta|À|Bis|तक
+To Improve|Por mejorar|À améliorer|Zu verbessern|सुधार के लिए
+Today's One Thing|Lo más importante de hoy|La priorité du jour|Das Eine von heute|आज का मुख्य काम
+Today's idea|Idea de hoy|L'idée du jour|Idee des Tages|आज का विचार
+Today's score %lld percent|Puntuación de hoy: %lld por ciento|Score du jour : %lld pour cent|Heutiger Wert: %lld Prozent|आज का स्कोर %lld प्रतिशत
+Today's score, 0 to 100.|La puntuación de hoy, de 0 a 100.|Le score du jour, de 0 à 100.|Der heutige Wert, 0 bis 100.|आज का स्कोर, 0 से 100।
+Todoist API token|Token de API de Todoist|Jeton API Todoist|Todoist-API-Token|Todoist API टोकन
+Todoist API token (|Token de API de Todoist (Todoist › Ajustes › Integraciones › Desarrollador)|Jeton API Todoist (Todoist › Paramètres › Intégrations › Développeur)|Todoist-API-Token (Todoist › Einstellungen › Integrationen › Entwickler)|Todoist API टोकन (Todoist › सेटिंग्स › इंटीग्रेशन › डेवलपर)
+Top Three|Las tres principales|Le top 3|Top 3|शीर्ष तीन
+Transcribe|Transcribir|Transcrire|Transkribieren|लिप्यंतरण करें
+Transcribing…|Transcribiendo…|Transcription…|Wird transkribiert …|लिप्यंतरण हो रहा है…
+Try Again|Reintentar|Réessayer|Erneut versuchen|फिर कोशिश करें
+Turn Off|Desactivar|Désactiver|Ausschalten|बंद करें
+Turn On Remote Access|Activar acceso remoto|Activer l'accès à distance|Fernzugriff einschalten|रिमोट एक्सेस चालू करें
+Type this code: %@|Escribe este código: %@|Saisissez ce code : %@|Gib diesen Code ein: %@|यह कोड लिखें: %@
+Unarchive|Desarchivar|Désarchiver|Aus Archiv holen|संग्रह से निकालें
+Update View|Actualizar vista|Mettre à jour la vue|Ansicht aktualisieren|दृश्य अपडेट करें
+Updates|Actualizaciones|Mises à jour|Updates|अपडेट
+Use Bearing on this device only|Usar Bearing solo en este dispositivo|Utiliser Bearing sur cet appareil uniquement|Bearing nur auf diesem Gerät nutzen|Bearing सिर्फ़ इसी डिवाइस पर इस्तेमाल करें
+Use Initials|Usar iniciales|Utiliser les initiales|Initialen verwenden|आद्याक्षर इस्तेमाल करें
+Used when Bearing looks for free time.|Se usa cuando Bearing busca tiempo libre. «Habitual» sigue tu día normal.|Utilisé quand Bearing cherche du temps libre. « Habituel » suit votre journée normale.|Wird genutzt, wenn Bearing freie Zeit sucht. „Üblich“ folgt deinem normalen Tag.|जब Bearing खाली समय खोजता है तब उपयोग होता है। “सामान्य” आपके आम दिन के अनुसार है।
+Uses the Google account|Usa la cuenta de Google conectada en Calendario. Si la conectaste antes de que existiera Google Tasks, conéctala otra vez.|Utilise le compte Google connecté sous Calendrier. S'il a été connecté avant l'ajout de Google Tasks, reconnectez-le.|Nutzt das unter Kalender verbundene Google-Konto. Wenn du es vor Google Tasks verbunden hast, verbinde es noch einmal.|कैलेंडर में जुड़ा Google खाता इस्तेमाल करता है। Google Tasks जुड़ने से पहले जोड़ा था तो एक बार फिर जोड़ें।
+Usual|Habitual|Habituel|Üblich|सामान्य
+Version %@|Versión %@|Version %@|Version %@|संस्करण %@
+View options|Opciones de vista|Options d'affichage|Ansichtsoptionen|दृश्य विकल्प
+Websites|Sitios web|Sites web|Websites|वेबसाइटें
+Weekly Review|Revisión semanal|Bilan hebdomadaire|Wochenrückblick|साप्ताहिक समीक्षा
+Weekly focus hours for %@|Horas semanales de concentración para %@|Heures de concentration hebdomadaires pour %@|Wöchentliche Fokusstunden für %@|%@ के लिए साप्ताहिक फ़ोकस घंटे
+Weekly goal progress|Progreso semanal de metas|Progression hebdomadaire des objectifs|Wöchentlicher Zielfortschritt|लक्ष्यों की साप्ताहिक प्रगति
+Welcome to Bearing|Te damos la bienvenida a Bearing|Bienvenue dans Bearing|Willkommen bei Bearing|Bearing में आपका स्वागत है
+What are you working on?|¿En qué estás trabajando?|Sur quoi travaillez-vous ?|Woran arbeitest du?|आप किस पर काम कर रहे हैं?
+What are your top three|¿Cuáles son tus tres prioridades de la próxima semana?|Quelles sont vos trois priorités pour la semaine prochaine ?|Was sind deine Top 3 für nächste Woche?|अगले सप्ताह के आपके शीर्ष तीन क्या हैं?
+What did you do?|¿Qué hiciste?|Qu'avez-vous fait ?|Was hast du gemacht?|आपने क्या किया?
+What do you want to ask?|¿Qué quieres preguntar?|Que voulez-vous demander ?|Was möchtest du fragen?|आप क्या पूछना चाहते हैं?
+What do you want to write?|¿Qué quieres escribir?|Que voulez-vous écrire ?|Was möchtest du schreiben?|आप क्या लिखना चाहते हैं?
+What matters most to you|Lo que más te importa, traiga lo que traiga esta temporada.|Ce qui compte le plus pour vous, quoi qu'apporte cette saison.|Was dir am wichtigsten ist, egal was diese Saison bringt.|इस सीज़न जो भी हो, आपके लिए सबसे ज़रूरी क्या है।
+What went well this week?|¿Qué salió bien esta semana?|Qu'est-ce qui a bien marché cette semaine ?|Was lief diese Woche gut?|इस सप्ताह क्या अच्छा रहा?
+What you're focusing on|En qué te concentras y qué marca el temporizador.|Ce sur quoi vous vous concentrez et ce qu'indique le minuteur.|Woran du arbeitest und was der Timer zeigt.|आप किस पर फ़ोकस कर रहे हैं और टाइमर क्या बताता है।
+What's Next|Qué sigue|La suite|Was als Nächstes kommt|आगे क्या है
+What's on your mind?|¿Qué tienes en mente?|Qu'avez-vous en tête ?|Was geht dir durch den Kopf?|मन में क्या है?
+What's the task?|¿Cuál es la tarea?|Quelle est la tâche ?|Was ist die Aufgabe?|कार्य क्या है?
+Why it matters|Por qué importa|Pourquoi c'est important|Warum es wichtig ist|यह क्यों मायने रखता है
+Windows and the web|Windows y la web|Windows et le web|Windows und Web|Windows और वेब
+Work|Trabajo|Travail|Arbeit|काम
+Working…|Trabajando…|En cours…|Wird bearbeitet …|काम जारी है…
+Y done, N not done|Y hecho, N no hecho, E energizante, D agotador. Las flechas mueven. Lo que no esté hecho va a tu IA para reprogramarlo.|Y terminé, N non terminé, E stimulant, D épuisant. Les flèches déplacent. Le reste va à votre IA pour être replanifié.|Y erledigt, N nicht erledigt, E belebend, D kräftezehrend. Pfeile bewegen. Unerledigtes geht zum Umplanen an deine KI.|Y पूरा, N अधूरा, E ऊर्जादायक, D थकाऊ। तीर से आगे बढ़ें। जो अधूरा है वह दोबारा शेड्यूल के लिए AI को जाता है।
+You have %lld goals.|Tienes %lld metas. Con tres o menos suelen cumplirse. ¿Cuál podría esperar a la próxima temporada?|Vous avez %lld objectifs. Trois ou moins aboutissent plus souvent. Lequel pourrait attendre la prochaine saison ?|Du hast %lld Ziele. Drei oder weniger werden eher geschafft. Welches kann bis zur nächsten Saison warten?|आपके %lld लक्ष्य हैं। तीन या कम हों तो पूरे होने की संभावना ज़्यादा है। कौन-सा अगले सीज़न तक रुक सकता है?
+You're all set|Todo listo|Tout est prêt|Alles bereit|सब तैयार है
+You're free %@.|Tienes libre: %@.|Vous êtes libre : %@.|Du hast frei: %@.|आप खाली हैं: %@।
+Your coach drafts today's blocks|Tu coach propone los bloques de hoy, te los lee y los añade cuando confirmas.|Votre coach propose les blocs du jour, vous les lit et les ajoute après confirmation.|Dein Coach entwirft die Blöcke für heute, liest sie vor und fügt sie nach deiner Bestätigung hinzu.|कोच आज के ब्लॉक तैयार करता है, पढ़कर सुनाता है और पुष्टि पर जोड़ता है।
+Your coach will draft today's|Tu coach propondrá el calendario de hoy en torno a tus metas centrales. No se añade nada hasta que confirmes.|Votre coach proposera l'agenda du jour autour de vos objectifs principaux. Rien n'est ajouté sans votre accord.|Dein Coach entwirft den heutigen Kalender um deine Kernziele. Nichts wird ohne Bestätigung hinzugefügt.|कोच आपके मुख्य लक्ष्यों के अनुसार आज का कैलेंडर तैयार करेगा। पुष्टि तक कुछ नहीं जुड़ता।
+Your day already looks full. %@|Tu día ya parece lleno. %@|Votre journée semble déjà pleine. %@|Dein Tag sieht schon voll aus. %@|आपका दिन पहले से भरा लगता है। %@
+Your day is planned.|Tu día está planificado.|Votre journée est planifiée.|Dein Tag ist geplant.|आपका दिन तय हो गया।
+Your first goals|Tus primeras metas|Vos premiers objectifs|Deine ersten Ziele|आपके पहले लक्ष्य
+Your latest scores|Tus últimas puntuaciones y las áreas que necesitan atención.|Vos derniers scores et les domaines à surveiller.|Deine letzten Werte und die Bereiche, die Aufmerksamkeit brauchen.|आपके नए अंक और ध्यान माँगने वाले क्षेत्र।
+Your next time block|Tu próximo bloque y lo que vence hoy.|Votre prochain bloc et ce qui est à rendre aujourd'hui.|Dein nächster Zeitblock und was heute fällig ist.|आपका अगला समय ब्लॉक और आज क्या देय है।
+focus quality|calidad de concentración|qualité de concentration|Fokusqualität|फ़ोकस गुणवत्ता
+“%@” repeats|«%@» se repite|« %@ » se répète|„%@“ wiederholt sich|“%@” दोहराता है
+Bearing AI (Claude, no key needed)|Bearing AI (Claude, sin clave)|Bearing AI (Claude, sans clé)|Bearing AI (Claude, ohne Schlüssel)|Bearing AI (Claude, कुंजी नहीं चाहिए)
+Ollama (free, on this Mac)|Ollama (gratis, en este Mac)|Ollama (gratuit, sur ce Mac)|Ollama (kostenlos, auf diesem Mac)|Ollama (मुफ़्त, इसी Mac पर)
+LM Studio (free, on this Mac)|LM Studio (gratis, en este Mac)|LM Studio (gratuit, sur ce Mac)|LM Studio (kostenlos, auf diesem Mac)|LM Studio (मुफ़्त, इसी Mac पर)
+Custom server|Servidor propio|Serveur personnalisé|Eigener Server|कस्टम सर्वर
+Session Summary|Resumen de la sesión|Résumé de la session|Sitzungsübersicht|सत्र सारांश
+Core Goals: Hours Spent This Season|Metas centrales: horas esta temporada|Objectifs principaux : heures cette saison|Kernziele: Stunden in dieser Saison|मुख्य लक्ष्य: इस सीज़न लगे घंटे
+Yes, help me plan|Sí, ayúdame a planificar|Oui, aidez-moi à planifier|Ja, hilf mir planen|हाँ, योजना में मदद करें
+No, I've got a clear idea|No, lo tengo claro|Non, j'ai une idée claire|Nein, ich weiß Bescheid|नहीं, मुझे स्पष्ट है
+Done (Y)|Hecho (Y)|Terminé (Y)|Erledigt (Y)|पूरा (Y)
+Not done (N)|No hecho (N)|Non terminé (N)|Nicht erledigt (N)|अधूरा (N)
+That plugin is too large|Ese plugin es demasiado grande|Ce plugin est trop volumineux|Das Plugin ist zu groß|यह प्लगइन बहुत बड़ा है
+That is not a Bearing plugin: the first line should be its header|No es un plugin de Bearing: la primera línea debe ser su cabecera|Ce n'est pas un plugin Bearing : la première ligne doit être son en-tête|Das ist kein Bearing-Plugin: Die erste Zeile muss der Kopf sein|यह Bearing प्लगइन नहीं है: पहली पंक्ति उसका हेडर होनी चाहिए
+Compass|Brújula|Boussole|Kompass|दिशा
+Previous week|Semana anterior|Semaine précédente|Vorige Woche|पिछला सप्ताह
+Next week|Semana siguiente|Semaine suivante|Nächste Woche|अगला सप्ताह
+Undo schedule change|Deshacer cambio de agenda|Annuler le changement d'agenda|Planänderung rückgängig|शेड्यूल बदलाव पूर्ववत करें
+Block distractions while focusing|Bloquear distracciones al concentrarte|Bloquer les distractions en session|Ablenkungen im Fokus sperren|फ़ोकस में भटकाव ब्लॉक करें
+Block distractions|Bloquear distracciones|Bloquer les distractions|Ablenkungen sperren|भटकाव ब्लॉक करें
+Draft today's plan|Proponer plan de hoy|Proposer le plan du jour|Heutigen Plan entwerfen|आज की योजना बनाएँ
+Pick next focus|Elegir lo siguiente|Choisir la suite|Nächsten Fokus wählen|अगला फ़ोकस चुनें
+Length|Duración|Durée|Länge|अवधि
+Break|Descanso|Pause|Pause|ब्रेक
+Rounds|Rondas|Tours|Runden|दौर
+Sound|Sonido|Son|Ton|ध्वनि
+Style|Estilo|Style|Stil|शैली
+Pause music|Pausar música|Mettre la musique en pause|Musik pausieren|संगीत रोकें
+Play music|Reproducir música|Lancer la musique|Musik abspielen|संगीत चलाएँ
+Skip song|Saltar canción|Passer le morceau|Titel überspringen|गीत छोड़ें
+Turn into goals|Convertir en metas|Transformer en objectifs|In Ziele umwandeln|लक्ष्य बनाएँ
+Create goals|Crear metas|Créer des objectifs|Ziele erstellen|लक्ष्य बनाएँ
+Memory|Memoria|Mémoire|Gedächtnis|याददाश्त
+Show coach memory|Ver memoria del coach|Voir la mémoire du coach|Gedächtnis des Coachs zeigen|कोच की याददाश्त दिखाएँ
+Clear the chat|Vaciar el chat|Effacer la discussion|Chat leeren|चैट साफ़ करें
+Close coach|Cerrar coach|Fermer le coach|Coach schließen|कोच बंद करें
+Hide coach|Ocultar coach|Masquer le coach|Coach ausblenden|कोच छिपाएँ
+Stop|Detener|Arrêter|Stopp|रोकें
+Dictate|Dictar|Dicter|Diktieren|बोलकर लिखें
+Speak your message|Di tu mensaje|Dictez votre message|Sprich deine Nachricht|अपना संदेश बोलें
+Send message|Enviar mensaje|Envoyer le message|Nachricht senden|संदेश भेजें
+Each Day|Cada día|Chaque jour|Jeder Tag|हर दिन
+Classes and Projects|Clases y proyectos|Cours et projets|Kurse und Projekte|कक्षाएँ और प्रोजेक्ट
+Weekly Coaching|Coaching semanal|Coaching hebdomadaire|Wöchentliches Coaching|साप्ताहिक कोचिंग
+Get This Week's Review|Ver la revisión de esta semana|Obtenir le bilan de la semaine|Rückblick dieser Woche holen|इस सप्ताह की समीक्षा पाएँ
+Provider|Proveedor|Fournisseur|Anbieter|प्रदाता
+Available|Disponibles|Disponibles|Verfügbar|उपलब्ध
+Save time blocks to|Guardar bloques en|Enregistrer les blocs dans|Zeitblöcke speichern in|समय ब्लॉक यहाँ सहेजें
+Remove this memory|Quitar este recuerdo|Retirer ce souvenir|Diese Erinnerung entfernen|यह याद हटाएँ
+Counts toward|Cuenta para|Compte pour|Zählt für|किसमें गिना जाए
+Just five minutes. The timer keeps counting if you carry on.|Solo cinco minutos. El temporizador sigue si continúas.|Juste cinq minutes. Le minuteur continue si vous poursuivez.|Nur fünf Minuten. Der Timer läuft weiter, wenn du weitermachst.|बस पाँच मिनट। आप जारी रखें तो टाइमर चलता रहेगा।
+Save Review|Guardar revisión|Enregistrer le bilan|Rückblick speichern|समीक्षा सहेजें
+How satisfied are you with each area, from 0 to 10? The lowest ones are worth a little attention next.|¿Qué satisfacción te da cada área, de 0 a 10? Las más bajas merecen algo de atención.|Votre satisfaction dans chaque domaine, de 0 à 10 ? Les plus bas méritent un peu d'attention.|Wie zufrieden bist du mit jedem Bereich, von 0 bis 10? Die niedrigsten verdienen als Nächstes Aufmerksamkeit.|हर क्षेत्र से आप कितने संतुष्ट हैं, 0 से 10? सबसे कम वालों पर अब थोड़ा ध्यान दें।
+Make it yours|Hazlo tuyo|À votre image|Mach es zu deinem|इसे अपना बनाएँ
+Sign in to sync across your Mac, iPhone and the web, and to bring in Google Calendar.|Inicia sesión para sincronizar tu Mac, iPhone y la web, y traer Google Calendar.|Connectez-vous pour synchroniser Mac, iPhone et web, et importer Google Calendar.|Melde dich an, um Mac, iPhone und Web zu synchronisieren und Google Kalender einzubinden.|Mac, iPhone और वेब पर सिंक करने तथा Google Calendar लाने के लिए साइन इन करें।
+Choose your system|Elige tu sistema|Choisissez votre système|Wähle dein System|अपना सिस्टम चुनें
+Bearing fits around the tools you already use. You can change any of this in Settings.|Bearing se adapta a las herramientas que ya usas. Puedes cambiarlo en Ajustes.|Bearing s'adapte à vos outils. Tout se modifie dans Réglages.|Bearing passt sich deinen Werkzeugen an. Alles lässt sich in den Einstellungen ändern.|Bearing आपके मौजूदा टूल के साथ चलता है। यह सब सेटिंग्स में बदला जा सकता है।
+Calendar|Calendario|Calendrier|Kalender|कैलेंडर
+On this Mac|En este Mac|Sur ce Mac|Auf diesem Mac|इस Mac पर
+My own key|Mi propia clave|Ma propre clé|Mein eigener Schlüssel|मेरी अपनी कुंजी
+Free, private by default, and no key needed. Runs on Claude.|Gratis, privado y sin clave. Funciona con Claude.|Gratuit, privé par défaut et sans clé. Fonctionne avec Claude.|Kostenlos, standardmäßig privat, ohne Schlüssel. Läuft mit Claude.|मुफ़्त, निजी, और कुंजी नहीं चाहिए। Claude पर चलता है।
+Runs fully offline with Ollama. Install it from ollama.com, then pull a model.|Funciona sin conexión con Ollama. Instálalo desde ollama.com y descarga un modelo.|Fonctionne hors ligne avec Ollama. Installez-le depuis ollama.com, puis téléchargez un modèle.|Läuft komplett offline mit Ollama. Installiere es von ollama.com und lade ein Modell.|Ollama से पूरी तरह ऑफ़लाइन। ollama.com से इंस्टॉल करें, फिर मॉडल डाउनलोड करें।
+Each morning, press Plan with Coach to fill your day.|Cada mañana, pulsa Planificar con el coach para llenar tu día.|Chaque matin, touchez Planifier avec le coach pour remplir votre journée.|Drücke jeden Morgen Mit Coach planen, um deinen Tag zu füllen.|हर सुबह दिन भरने के लिए कोच के साथ योजना दबाएँ।
+Drag any task onto the calendar to block time for it.|Arrastra una tarea al calendario para reservarle tiempo.|Glissez une tâche sur le calendrier pour lui réserver du temps.|Zieh eine Aufgabe in den Kalender, um Zeit dafür einzuplanen.|कार्य के लिए समय रखने को उसे कैलेंडर पर खींचें।
+Start Focus to block distractions and track real hours.|Empieza una sesión para bloquear distracciones y medir horas reales.|Démarrez une session pour bloquer les distractions et suivre vos vraies heures.|Starte Fokus, um Ablenkungen zu sperren und echte Stunden zu erfassen.|भटकाव रोकने और असली घंटे गिनने के लिए फ़ोकस शुरू करें।
+At night, a two-minute check-in keeps your coach honest.|Por la noche, un repaso de dos minutos mantiene honesto a tu coach.|Le soir, un point de deux minutes garde votre coach honnête.|Abends hält ein zweiminütiger Check-in deinen Coach ehrlich.|रात में दो मिनट का चेक-इन कोच को सही जानकारी देता है।
+How Bearing works|Cómo funciona Bearing|Comment fonctionne Bearing|So funktioniert Bearing|Bearing कैसे काम करता है
+Three loops, every day. Tap each one.|Tres ciclos cada día. Toca cada uno.|Trois boucles, chaque jour. Touchez chacune.|Drei Schleifen, jeden Tag. Tippe jede an.|हर दिन तीन चक्र। हर एक पर टैप करें।
+I'm a student|Estudio|J'étudie|Ich studiere|मैं पढ़ाई करता/करती हूँ
+Building a startup|Creo una startup|Je lance une start-up|Ich baue ein Startup auf|स्टार्टअप बना रहा/रही हूँ
+Learning a skill|Aprendo una habilidad|J'apprends une compétence|Ich lerne etwas Neues|कोई कौशल सीखना
+Getting fit|Ponerme en forma|Me remettre en forme|Fit werden|फ़िट होना
+Mornings|Mañanas|Le matin|Morgens|सुबह
+Evenings|Tardes|Le soir|Abends|शाम
+Late at night|De madrugada|Tard le soir|Spät nachts|देर रात
+It changes|Varía|Ça dépend|Wechselt|बदलता रहता है
+My phone|Mi teléfono|Mon téléphone|Mein Handy|मेरा फ़ोन
+Too many tasks|Demasiadas tareas|Trop de tâches|Zu viele Aufgaben|बहुत सारे कार्य
+Losing motivation|Pérdida de motivación|Perte de motivation|Fehlende Motivation|प्रेरणा कम होना
+Meetings|Reuniones|Réunions|Besprechungen|मीटिंग
+Meet your coach|Conoce a tu coach|Rencontrez votre coach|Lerne deinen Coach kennen|अपने कोच से मिलें
+A short chat so your coach knows you. It sets up your first goals for you.|Una charla breve para que tu coach te conozca. Prepara tus primeras metas.|Un court échange pour que votre coach vous connaisse. Il prépare vos premiers objectifs.|Ein kurzes Gespräch, damit dein Coach dich kennt. Er legt deine ersten Ziele an.|छोटी बातचीत ताकि कोच आपको जाने। वह आपके पहले लक्ष्य बनाता है।
+Send your answer|Enviar respuesta|Envoyer votre réponse|Antwort senden|उत्तर भेजें
+Core|Central|Principal|Kern|मुख्य
+Secondary|Secundaria|Secondaire|Zweitrangig|गौण
+Support area|Área de apoyo|Domaine de soutien|Unterstützender Bereich|सहायक क्षेत्र
+On track|En camino|En bonne voie|Auf Kurs|सही राह पर
+Adjust|Ajustar|À ajuster|Anpassen|सुधारें
+Off track|Desviada|En retard|Vom Kurs ab|राह से बाहर
+Stopwatch|Cronómetro|Chronomètre|Stoppuhr|स्टॉपवॉच
+Timer|Temporizador|Minuteur|Timer|टाइमर
+Pomodoro|Pomodoro|Pomodoro|Pomodoro|पोमोडोरो
+Library|Biblioteca|Bibliothèque|Mediathek|लाइब्रेरी
+My folder|Mi carpeta|Mon dossier|Mein Ordner|मेरा फ़ोल्डर
+Silence|Silencio|Silence|Stille|मौन
+Change icon, color|Cambiar icono y color|Changer icône et couleur|Symbol und Farbe ändern|आइकन, रंग बदलें
+Rename|Cambiar nombre|Renommer|Umbenennen|नाम बदलें
+Rename it|Cambiarle el nombre|Le renommer|Umbenennen|इसका नाम बदलें
+Show sub-projects|Mostrar subproyectos|Afficher les sous-projets|Teilprojekte zeigen|उप-प्रोजेक्ट दिखाएँ
+More options|Más opciones|Plus d'options|Weitere Optionen|और विकल्प
+Delete sub-project|Eliminar subproyecto|Supprimer le sous-projet|Teilprojekt löschen|उप-प्रोजेक्ट हटाएँ
+Off|Desactivado|Désactivé|Aus|बंद
+Disconnect old agents|Desconectar agentes antiguos|Déconnecter les anciens agents|Alte Agenten trennen|पुराने एजेंट डिस्कनेक्ट करें
+URL with the key, for apps that only take a URL|URL con la clave, para apps que solo aceptan una URL|URL avec la clé, pour les apps n'acceptant qu'une URL|URL mit Schlüssel, für Apps, die nur eine URL annehmen|कुंजी वाला URL, सिर्फ़ URL लेने वाले ऐप के लिए
+Everything|Todo|Tout|Alles|सब कुछ
+Important stuff|Lo importante|L'essentiel|Wichtiges|ज़रूरी चीज़ें
+Just its name|Solo su nombre|Juste son nom|Nur der Name|सिर्फ़ नाम
+What it does|Qué hace|Ce que ça fait|Was es tut|यह क्या करता है
+Hide tasks|Ocultar tareas|Masquer les tâches|Aufgaben ausblenden|कार्य छिपाएँ
+Show tasks|Mostrar tareas|Afficher les tâches|Aufgaben zeigen|कार्य दिखाएँ
+Toggle task list|Alternar lista de tareas|Afficher ou masquer la liste|Aufgabenliste umschalten|कार्य सूची दिखाएँ/छिपाएँ
+Sync|Sincronizar|Synchroniser|Synchronisieren|सिंक
+Refresh calendars, tasks|Actualizar calendarios y tareas|Actualiser calendriers et tâches|Kalender und Aufgaben aktualisieren|कैलेंडर, कार्य ताज़ा करें
+See your stats|Ver tus estadísticas|Voir vos statistiques|Statistik ansehen|अपने आँकड़े देखें
+Write reflections|Escribir reflexiones|Écrire vos réflexions|Reflexionen schreiben|विचार लिखें
+Capture|Capturar|Capturer|Erfassen|दर्ज करें
+Record a thought|Anotar una idea|Noter une idée|Gedanken festhalten|विचार दर्ज करें
+Chat with coach|Hablar con el coach|Discuter avec le coach|Mit Coach chatten|कोच से बात करें
+Today's score|Puntuación de hoy|Score du jour|Heutiger Wert|आज का स्कोर
+Switch view|Cambiar vista|Changer de vue|Ansicht wechseln|दृश्य बदलें
+Change task view|Cambiar vista de tareas|Changer la vue des tâches|Aufgabenansicht ändern|कार्य दृश्य बदलें
+Sync Todoist|Sincronizar Todoist|Synchroniser Todoist|Todoist synchronisieren|Todoist सिंक करें
+Pull Todoist tasks|Traer tareas de Todoist|Récupérer les tâches Todoist|Todoist-Aufgaben holen|Todoist कार्य लाएँ
+Open task list|Abrir lista de tareas|Ouvrir la liste des tâches|Aufgabenliste öffnen|कार्य सूची खोलें
+Season goals|Metas de la temporada|Objectifs de la saison|Saisonziele|सीज़न के लक्ष्य
+New season|Nueva temporada|Nouvelle saison|Neue Saison|नया सीज़न
+Start a season|Empezar una temporada|Démarrer une saison|Saison starten|सीज़न शुरू करें
+Mark task done|Marcar tarea como hecha|Marquer la tâche terminée|Aufgabe erledigen|कार्य पूरा करें
+Seasons, not resolutions|Temporadas, no propósitos|Des saisons, pas des résolutions|Saisons statt Vorsätze|संकल्प नहीं, सीज़न
+Pick a few goals for the next 6 to 12 weeks and rank them.|Elige unas pocas metas para las próximas 6 a 12 semanas y ordénalas.|Choisissez quelques objectifs pour les 6 à 12 prochaines semaines et classez-les.|Wähle ein paar Ziele für die nächsten 6 bis 12 Wochen und ordne sie.|अगले 6 से 12 सप्ताह के लिए कुछ लक्ष्य चुनें और क्रम दें।
+Plan, Focus, Reflect|Planifica, concéntrate, reflexiona|Planifier, se concentrer, faire le point|Planen, fokussieren, reflektieren|योजना, फ़ोकस, विचार
+A daily sync with your coach, focus sessions, and a nightly check-in.|Un repaso diario con tu coach, sesiones de concentración y un cierre nocturno.|Un point quotidien avec votre coach, des sessions et un bilan le soir.|Täglicher Abgleich mit deinem Coach, Fokus-Sitzungen und ein abendlicher Check-in.|कोच के साथ रोज़ की बातचीत, फ़ोकस सत्र और रात का चेक-इन।
+Honest accountability|Responsabilidad honesta|Un suivi honnête|Ehrliche Rechenschaft|ईमानदार जवाबदेही
+See where your hours really went, with a fix for each gap.|Mira a dónde fueron tus horas, con una solución para cada hueco.|Voyez où sont passées vos heures, avec une solution pour chaque écart.|Sieh, wohin deine Stunden gingen, mit einer Lösung für jede Lücke.|देखें घंटे कहाँ गए, और हर कमी का उपाय।
+Edit or delete|Editar o eliminar|Modifier ou supprimer|Bearbeiten oder löschen|संपादित करें या हटाएँ
+Time block|Bloque de tiempo|Bloc de temps|Zeitblock|समय ब्लॉक
+Counts to|Cuenta para|Compte pour|Zählt für|किसमें गिना जाए
+Show|Mostrar|Afficher|Anzeigen|दिखाएँ
+Accent|Acento|Accent|Akzent|एक्सेंट
+Second time zone|Segunda zona horaria|Second fuseau horaire|Zweite Zeitzone|दूसरा समय क्षेत्र
+Gap between blocks|Pausa entre bloques|Écart entre les blocs|Abstand zwischen Blöcken|ब्लॉक के बीच अंतर
+Warn when a day goes over|Avisar si el día se pasa|Prévenir si la journée déborde|Warnen, wenn ein Tag zu voll ist|दिन ज़्यादा भरने पर चेताएँ
+Remind me to take a break|Recordarme descansar|Me rappeler de faire une pause|An Pausen erinnern|ब्रेक लेने की याद दिलाएँ
+Color theme|Tema de color|Thème de couleurs|Farbschema|रंग थीम
+GPS: goals, plan, system|GPS: metas, plan, sistema|GPS : objectifs, plan, système|GPS: Ziele, Plan, System|GPS: लक्ष्य, योजना, सिस्टम
+Group tasks by|Agrupar tareas por|Grouper les tâches par|Aufgaben gruppieren nach|कार्यों का समूह
+Sort tasks by|Ordenar tareas por|Trier les tâches par|Aufgaben sortieren nach|कार्यों का क्रम
+Show for|Mostrar para|Afficher pour|Anzeigen für|इनके लिए दिखाएँ
+Preview shows|La etiqueta muestra|L'aperçu indique|Vorschau zeigt|झलक में दिखे
+Group, sort, filter|Agrupar, ordenar, filtrar|Grouper, trier, filtrer|Gruppieren, sortieren, filtern|समूह, क्रम, फ़िल्टर
+Service|Servicio|Service|Dienst|सेवा
+Key|Clave|Clé|Schlüssel|कुंजी
+Slack is off.|Slack está desactivado.|Slack est désactivé.|Slack ist aus.|Slack बंद है।
+Slack is connected.|Slack está conectado.|Slack est connecté.|Slack ist verbunden.|Slack जुड़ा है।
+Connect Google under Calendar first.|Conecta primero Google en Calendario.|Connectez d'abord Google sous Calendrier.|Verbinde zuerst Google unter Kalender.|पहले कैलेंडर में Google जोड़ें।
+That code ran out. Try again.|Ese código caducó. Inténtalo de nuevo.|Ce code a expiré. Réessayez.|Der Code ist abgelaufen. Versuch es erneut.|कोड की अवधि खत्म हुई। फिर कोशिश करें।
+Jot a note|Anotar algo|Noter quelque chose|Kurz notieren|नोट लिखें
+Add to today's journal|Añadir al diario de hoy|Ajouter au journal du jour|Zum heutigen Journal|आज के जर्नल में जोड़ें
+Open settings|Abrir ajustes|Ouvrir les réglages|Einstellungen öffnen|सेटिंग्स खोलें
+Resume focus|Reanudar concentración|Reprendre la concentration|Fokus fortsetzen|फ़ोकस फिर शुरू करें
+Pause focus|Pausar concentración|Suspendre la concentration|Fokus pausieren|फ़ोकस रोकें
+Pick focus music|Elegir música|Choisir la musique|Fokusmusik wählen|फ़ोकस संगीत चुनें
+Something else…|Otra cosa…|Autre chose…|Etwas anderes …|कुछ और…
+How long is this season?|¿Cuánto dura esta temporada?|Combien de temps dure cette saison ?|Wie lang ist diese Saison?|यह सीज़न कितना लंबा है?
+A season is a stretch where a few goals get most of your attention. Everything else waits its turn.|Una temporada es un periodo en que unas pocas metas reciben casi toda tu atención. Lo demás espera su turno.|Une saison est une période où quelques objectifs reçoivent l'essentiel de votre attention. Le reste attend son tour.|Eine Saison ist eine Zeit, in der wenige Ziele fast deine ganze Aufmerksamkeit bekommen. Alles andere wartet.|सीज़न वह समय है जब कुछ लक्ष्यों को सबसे ज़्यादा ध्यान मिलता है। बाकी अपनी बारी का इंतज़ार करते हैं।
+Long enough for real progress, short enough to stay urgent.|Suficiente para avanzar de verdad, corta para seguir siendo urgente.|Assez longue pour progresser, assez courte pour rester motivante.|Lang genug für echten Fortschritt, kurz genug, um dringend zu bleiben.|असली प्रगति के लिए काफ़ी लंबा, ज़रूरी बने रहने के लिए काफ़ी छोटा।
+Recommended|Recomendado|Recommandé|Empfohlen|सुझाया गया
+A sprint for one big push.|Un sprint para un gran empujón.|Un sprint pour un grand effort.|Ein Sprint für einen großen Schub.|एक बड़े प्रयास के लिए स्प्रिंट।
+Choose any length from 2 to 26 weeks.|Elige entre 2 y 26 semanas.|Choisissez de 2 à 26 semaines.|Wähle 2 bis 26 Wochen.|2 से 26 सप्ताह तक चुनें।
+Rank what matters this season|Ordena lo que importa esta temporada|Classez ce qui compte cette saison|Ordne, was diese Saison zählt|इस सीज़न जो मायने रखता है उसे क्रम दें
+Core goals get your best hours. Secondary goals are nice to have. Support areas keep life running. One to three core goals works best.|Las metas centrales reciben tus mejores horas. Las secundarias son un extra. Las áreas de apoyo mantienen la vida en marcha. Lo ideal es de una a tres metas centrales.|Les objectifs principaux ont vos meilleures heures. Les secondaires sont un plus. Les domaines de soutien font tourner le quotidien. Un à trois objectifs principaux, c'est l'idéal.|Kernziele bekommen deine besten Stunden. Zweitrangige sind ein Bonus. Unterstützende Bereiche halten den Alltag am Laufen. Ein bis drei Kernziele sind ideal.|मुख्य लक्ष्यों को सबसे अच्छे घंटे मिलते हैं। गौण लक्ष्य हों तो अच्छा। सहायक क्षेत्र जीवन चलाते हैं। एक से तीन मुख्य लक्ष्य सबसे अच्छे हैं।
+Support|Apoyo|Soutien|Unterstützung|सहायक
+Move up|Subir|Monter|Nach oben|ऊपर करें
+Move down|Bajar|Descendre|Nach unten|नीचे करें
+Remove goal|Quitar meta|Retirer l'objectif|Ziel entfernen|लक्ष्य हटाएँ
+Your coach is reading your goals…|Tu coach está leyendo tus metas…|Votre coach lit vos objectifs…|Dein Coach liest deine Ziele …|कोच आपके लक्ष्य पढ़ रहा है…
+A few sharp questions are coming. Pick the closest answer, or write your own.|Vienen unas preguntas precisas. Elige la respuesta más cercana o escribe la tuya.|Quelques questions précises arrivent. Choisissez la réponse la plus proche ou écrivez la vôtre.|Gleich kommen ein paar gezielte Fragen. Wähle die passendste Antwort oder schreib eine eigene.|कुछ सटीक प्रश्न आ रहे हैं। सबसे करीबी उत्तर चुनें या अपना लिखें।
+Your season is ready|Tu temporada está lista|Votre saison est prête|Deine Saison ist bereit|आपका सीज़न तैयार है
+Today's timeline|Cronología de hoy|Chronologie du jour|Heutige Zeitleiste|आज की समयरेखा
+Add a task for today|Añade una tarea para hoy|Ajouter une tâche pour aujourd'hui|Aufgabe für heute hinzufügen|आज के लिए काम जोड़ें
+Allow Screen Time…|Permitir Tiempo de uso…|Autoriser Temps d'écran…|Bildschirmzeit erlauben…|स्क्रीन टाइम की अनुमति दें…
+Bearing blocks apps and sites with Screen Time. Allow it once.|Bearing bloquea apps y sitios con Tiempo de uso. Permítelo una vez.|Bearing bloque les apps et les sites avec Temps d'écran. Autorisez-le une fois.|Bearing sperrt Apps und Websites mit der Bildschirmzeit. Erlaube es einmal.|Bearing स्क्रीन टाइम से ऐप और साइट ब्लॉक करता है। एक बार अनुमति दें।
+Choose Apps and Sites…|Elegir apps y sitios…|Choisir des apps et des sites…|Apps und Websites wählen…|ऐप और साइट चुनें…
+%lld apps, %lld categories, %lld sites|%lld apps, %lld categorías, %lld sitios|%lld apps, %lld catégories, %lld sites|%lld Apps, %lld Kategorien, %lld Websites|%lld ऐप, %lld श्रेणियाँ, %lld साइटें
+%lld distractions noted|%lld distracciones anotadas|%lld distractions notées|%lld Ablenkungen notiert|%lld भटकाव दर्ज
+1 distraction noted|1 distracción anotada|1 distraction notée|1 Ablenkung notiert|1 भटकाव दर्ज
+%lld%% of today done|%lld%% de hoy hecho|%lld%% de la journée faits|%lld%% von heute erledigt|आज का %lld%% पूरा
+of today done|de hoy hecho|de la journée faits|von heute erledigt|आज का पूरा
+Due today|Para hoy|Pour aujourd'hui|Heute fällig|आज देय
+I got distracted|Me he distraído|J'ai été distrait|Ich war abgelenkt|मेरा ध्यान भटका
+Nothing due. Pick something from Tasks, or enjoy the space.|Nada pendiente. Elige algo en Tareas o disfruta del hueco.|Rien à rendre. Choisissez une tâche ou profitez du temps libre.|Nichts fällig. Wähle etwas aus den Aufgaben oder genieße die Zeit.|कुछ देय नहीं। कामों में से चुनें, या खाली समय का आनंद लें।
+Open timer|Abrir temporizador|Ouvrir le minuteur|Timer öffnen|टाइमर खोलें
+Plan and reflect|Planifica y reflexiona|Planifier et faire le point|Planen und zurückblicken|योजना बनाएँ और सोचें
+Planning and look|Planificación y aspecto|Planification et apparence|Planung und Aussehen|योजना और रूप
+Turn Off Screen Time Blocking|Desactivar el bloqueo de Tiempo de uso|Désactiver le blocage Temps d'écran|Bildschirmzeit-Sperre ausschalten|स्क्रीन टाइम ब्लॉकिंग बंद करें
+NOW|AHORA|MAINTENANT|JETZT|अभी
+UP NEXT · %@|A CONTINUACIÓN · %@|ENSUITE · %@|ALS NÄCHSTES · %@|आगे · %@
+FOCUSING|CONCENTRACIÓN|CONCENTRATION|FOKUS|फ़ोकस
+BREAK|DESCANSO|PAUSE|PAUSE|विराम
+Good morning|Buenos días|Bonjour|Guten Morgen|सुप्रभात
+Good afternoon|Buenas tardes|Bon après-midi|Guten Tag|नमस्ते
+Good evening|Buenas noches|Bonsoir|Guten Abend|शुभ संध्या
+Paused|En pausa|En pause|Pausiert|रुका हुआ
+focused|de enfoque|de concentration|fokussiert|फ़ोकस
+planned|planificado|prévu|geplant|नियोजित
+due today|para hoy|pour aujourd'hui|heute fällig|आज देय
+Classes & Projects|Clases y proyectos|Cours et projets|Kurse und Projekte|कक्षाएँ और प्रोजेक्ट
+Eat the frog|Trágate el sapo|Avalez le crapaud|Iss den Frosch|सबसे कठिन काम पहले
+Do your hardest task first, before email or chat.|Haz primero la tarea más difícil, antes del correo o el chat.|Faites d'abord la tâche la plus dure, avant les e-mails et les messages.|Erledige die schwerste Aufgabe zuerst, vor E-Mails und Chats.|ईमेल या चैट से पहले सबसे कठिन काम करें।
+Time blocking|Bloques de tiempo|Blocs de temps|Zeitblöcke|टाइम ब्लॉकिंग
+Give every important task a slot on the calendar, not just a list entry.|Da a cada tarea importante un hueco en el calendario, no solo en una lista.|Donnez à chaque tâche importante un créneau dans le calendrier, pas seulement une ligne dans une liste.|Gib jeder wichtigen Aufgabe einen Platz im Kalender, nicht nur auf einer Liste.|हर ज़रूरी काम को सिर्फ़ सूची में नहीं, कैलेंडर में भी जगह दें।
+Two-minute rule|Regla de los dos minutos|Règle des deux minutes|Zwei-Minuten-Regel|दो मिनट का नियम
+If it takes under two minutes, do it now instead of tracking it.|Si lleva menos de dos minutos, hazlo ya en vez de anotarlo.|Si cela prend moins de deux minutes, faites-le tout de suite au lieu de le noter.|Dauert es unter zwei Minuten, erledige es sofort, statt es aufzuschreiben.|अगर दो मिनट से कम लगे, तो लिखने के बजाय अभी कर लें।
+Parkinson's law|Ley de Parkinson|Loi de Parkinson|Parkinsonsches Gesetz|पार्किंसन का नियम
+Work expands to fill the time. Give tasks a tighter block than feels comfortable.|El trabajo se expande hasta llenar el tiempo. Da a las tareas un bloque más corto de lo cómodo.|Le travail s'étale sur le temps disponible. Donnez aux tâches un bloc plus court que nécessaire.|Arbeit füllt die verfügbare Zeit. Gib Aufgaben einen knapperen Block, als dir angenehm ist.|काम मिले हुए समय में फैल जाता है। कामों को आरामदायक से थोड़ा छोटा ब्लॉक दें।
+Deep work|Trabajo profundo|Travail en profondeur|Konzentriertes Arbeiten|गहरा काम
+Protect one 90-minute block today with blocking on and notifications off.|Protege hoy un bloque de 90 minutos con el bloqueo activado y sin notificaciones.|Protégez aujourd'hui un bloc de 90 minutes, blocage activé et notifications coupées.|Schütze heute einen 90-Minuten-Block, mit Blockierung an und Mitteilungen aus.|आज 90 मिनट का एक ब्लॉक बचाएँ, ब्लॉकिंग चालू और सूचनाएँ बंद रखकर।
+Implementation intentions|Intenciones concretas|Intentions concrètes|Wenn-dann-Pläne|ठोस इरादे
+Write it as: when X happens, I will do Y. It doubles follow-through.|Escríbelo así: cuando pase X, haré Y. Duplica el cumplimiento.|Écrivez : quand X arrive, je fais Y. Cela double vos chances de le faire.|Schreib es so: Wenn X passiert, mache ich Y. Das verdoppelt die Umsetzung.|ऐसे लिखें: जब X हो, तो मैं Y करूँगा/करूँगी। इससे पूरा होने की संभावना दोगुनी होती है।
+Once a week, clear inboxes, check goals and plan next week's blocks.|Una vez a la semana, vacía las bandejas, revisa los objetivos y planifica los bloques de la siguiente.|Une fois par semaine, videz vos boîtes, vérifiez vos objectifs et planifiez les blocs suivants.|Leere einmal pro Woche die Eingänge, prüfe deine Ziele und plane die Blöcke der nächsten Woche.|हफ़्ते में एक बार इनबॉक्स ख़ाली करें, लक्ष्य देखें और अगले हफ़्ते के ब्लॉक बनाएँ।
+Single-tasking|Una sola tarea|Une tâche à la fois|Eins nach dem anderen|एक समय में एक काम
+One tab, one task. Switching costs minutes of focus each time.|Una pestaña, una tarea. Cada cambio cuesta minutos de concentración.|Un onglet, une tâche. Chaque changement coûte des minutes de concentration.|Ein Tab, eine Aufgabe. Jeder Wechsel kostet Minuten an Konzentration.|एक टैब, एक काम। हर बार बदलने में कई मिनट का ध्यान जाता है।
+Energy management|Gestión de la energía|Gestion de l'énergie|Energie einteilen|ऊर्जा प्रबंधन
+Put deep work in your peak hours and admin in your slump.|Pon el trabajo profundo en tus mejores horas y los trámites en las bajas.|Placez le travail de fond aux heures de pointe et l'administratif aux heures creuses.|Lege konzentrierte Arbeit in deine besten Stunden und Organisatorisches ins Tief.|गहरा काम सबसे अच्छे घंटों में और छोटे-मोटे काम सुस्त समय में रखें।
+Batching|Agrupar tareas|Regrouper|Bündeln|काम जोड़ना
+Group small similar tasks, like replies or calls, into one block.|Agrupa tareas pequeñas parecidas, como respuestas o llamadas, en un bloque.|Regroupez les petites tâches semblables, comme les réponses ou les appels, dans un seul bloc.|Fasse kleine ähnliche Aufgaben wie Antworten oder Anrufe in einem Block zusammen.|जवाब या कॉल जैसे छोटे मिलते-जुलते काम एक ब्लॉक में रखें।
+The one thing|Lo más importante|La chose essentielle|Die eine Sache|एक सबसे ज़रूरी काम
+Ask: what is the one thing that makes everything else easier or unnecessary?|Pregúntate: ¿qué única cosa hace todo lo demás más fácil o innecesario?|Demandez-vous : quelle seule chose rend tout le reste plus facile ou inutile ?|Frag dich: Welche eine Sache macht alles andere leichter oder überflüssig?|पूछें: वह एक काम कौन सा है जो बाकी सब आसान या ग़ैरज़रूरी बना दे?
+Pareto principle|Principio de Pareto|Principe de Pareto|Pareto-Prinzip|पैरेटो सिद्धांत
+20% of the work drives 80% of the result. Start with that 20%.|El 20 % del trabajo da el 80 % del resultado. Empieza por ese 20 %.|20 % du travail donne 80 % du résultat. Commencez par ces 20 %.|20 % der Arbeit bringen 80 % des Ergebnisses. Fang mit diesen 20 % an.|20% काम से 80% नतीजा आता है। उसी 20% से शुरू करें।
+Shutdown ritual|Ritual de cierre|Rituel de fin de journée|Feierabend-Ritual|दिन ख़त्म करने की आदत
+End the day by writing tomorrow's first task. Then stop.|Termina el día escribiendo la primera tarea de mañana. Luego para.|Finissez la journée en écrivant la première tâche de demain. Puis arrêtez.|Schreib zum Tagesende die erste Aufgabe für morgen auf. Dann hör auf.|दिन के अंत में कल का पहला काम लिखें। फिर रुक जाएँ।
+25 minutes on, 5 off. After four rounds, take a longer break.|25 minutos de trabajo y 5 de pausa. Tras cuatro rondas, descansa más.|25 minutes de travail, 5 de pause. Après quatre cycles, faites une pause plus longue.|25 Minuten Arbeit, 5 Pause. Nach vier Runden eine längere Pause.|25 मिनट काम, 5 मिनट आराम। चार दौर के बाद लंबा ब्रेक लें।
+Done beats perfect|Mejor hecho que perfecto|Mieux vaut fait que parfait|Fertig ist besser als perfekt|पूरा, परफ़ेक्ट से बेहतर
+Ship a rough first version today, then improve it.|Saca hoy una primera versión y mejórala después.|Livrez une première version aujourd'hui, puis améliorez-la.|Mach heute eine grobe erste Version fertig und verbessere sie dann.|आज एक कच्चा पहला रूप पूरा करें, फिर सुधारें।
+Say no|Di que no|Dire non|Nein sagen|ना कहें
+Every yes costs a block of time. Decline one thing that doesn't serve your goals.|Cada sí cuesta un bloque de tiempo. Rechaza una cosa que no sirva a tus objetivos.|Chaque oui coûte un bloc de temps. Refusez une chose qui ne sert pas vos objectifs.|Jedes Ja kostet einen Zeitblock. Lehne eine Sache ab, die deinen Zielen nicht dient.|हर हाँ में समय का एक ब्लॉक जाता है। एक ऐसी चीज़ को मना करें जो आपके लक्ष्यों के काम की नहीं।
+Habit stacking|Encadenar hábitos|Enchaîner les habitudes|Gewohnheiten koppeln|आदतें जोड़ना
+Attach a new habit to one you already do: after coffee, plan the day.|Une un hábito nuevo a otro que ya tienes: después del café, planifica el día.|Accrochez une nouvelle habitude à une ancienne : après le café, planifiez la journée.|Häng eine neue Gewohnheit an eine bestehende: nach dem Kaffee den Tag planen.|नई आदत को पुरानी से जोड़ें: कॉफ़ी के बाद दिन की योजना बनाएँ।
+Clear the desk|Despeja la mesa|Dégager le bureau|Schreibtisch aufräumen|मेज़ साफ़ करें
+A tidy space and closed apps lower the pull of distractions.|Un espacio ordenado y las apps cerradas reducen las distracciones.|Un espace rangé et des apps fermées limitent les distractions.|Ein aufgeräumter Platz und geschlossene Apps mindern die Ablenkung.|साफ़ जगह और बंद ऐप ध्यान भटकने से बचाते हैं।
+Not now|Ahora no|Pas maintenant|Nicht jetzt|अभी नहीं
+In Bearing|En Bearing|Dans Bearing|In Bearing|Bearing में
+Bearing AI|IA de Bearing|IA de Bearing|Bearing-KI|Bearing AI
+Add your key in Settings › AI after setup. The coach uses Bearing AI until then.|Añade tu clave en Ajustes › IA al terminar. Hasta entonces, el coach usa la IA de Bearing.|Ajoutez votre clé dans Réglages › IA ensuite. D'ici là, le coach utilise l'IA de Bearing.|Füge deinen Schlüssel danach in Einstellungen › KI hinzu. Bis dahin nutzt der Coach die Bearing-KI.|सेटअप के बाद सेटिंग › AI में अपनी कुंजी जोड़ें। तब तक कोच Bearing AI इस्तेमाल करेगा।
+Pick a few goals for the season. Each morning your coach turns them and your tasks into time blocks.|Elige unos pocos objetivos para la temporada. Cada mañana, el coach los convierte junto con tus tareas en bloques de tiempo.|Choisissez quelques objectifs pour la saison. Chaque matin, le coach les transforme avec vos tâches en blocs de temps.|Wähle ein paar Ziele für die Saison. Jeden Morgen macht der Coach daraus und aus deinen Aufgaben Zeitblöcke.|सीज़न के लिए कुछ लक्ष्य चुनें। हर सुबह कोच उन्हें और आपके कामों को टाइम ब्लॉक में बदलता है।
+Start a block to focus. Bearing blocks distracting sites and records the hours you really put in.|Inicia un bloque para concentrarte. Bearing bloquea los sitios que distraen y registra las horas reales.|Lancez un bloc pour vous concentrer. Bearing bloque les sites distrayants et note les heures réelles.|Starte einen Block zum Fokussieren. Bearing sperrt ablenkende Seiten und erfasst deine echten Stunden.|फ़ोकस के लिए ब्लॉक शुरू करें। Bearing ध्यान भटकाने वाली साइटें रोकता है और असली घंटे दर्ज करता है।
+Planned versus actual, side by side. A short check-in each night, and a weekly review with fixes.|Lo planificado y lo real, lado a lado. Un repaso breve cada noche y una revisión semanal con mejoras.|Le prévu et le réel, côte à côte. Un court point chaque soir et un bilan hebdomadaire avec des solutions.|Geplant und tatsächlich nebeneinander. Abends ein kurzer Check und ein Wochenrückblick mit Verbesserungen.|योजना और असलियत साथ-साथ। हर रात छोटी जाँच और सुधार वाली साप्ताहिक समीक्षा।
+Plan my afternoon|Planifica mi tarde|Planifie mon après-midi|Plane meinen Nachmittag|मेरी दोपहर की योजना बनाओ
+Reschedule what I didn't finish|Reprograma lo que no terminé|Replanifie ce que je n'ai pas fini|Verschiebe, was ich nicht geschafft habe|जो पूरा नहीं हुआ उसे फिर से तय करो
+Which goal should I drop?|¿Qué objetivo debería dejar?|Quel objectif abandonner ?|Welches Ziel soll ich aufgeben?|मुझे कौन सा लक्ष्य छोड़ना चाहिए?
+Write a one-page plan for my top goal|Escribe un plan de una página para mi objetivo principal|Écris un plan d'une page pour mon objectif principal|Schreib einen einseitigen Plan für mein wichtigstes Ziel|मेरे मुख्य लक्ष्य के लिए एक पन्ने की योजना लिखो
+All caught up|Todo al día|Tout est à jour|Alles erledigt|सब पूरा
+Need a date or a decision|Necesitan fecha o decisión|À dater ou à décider|Datum oder Entscheidung nötig|तारीख़ या फ़ैसला चाहिए
+This event|Este evento|Cet événement|Dieser Termin|यह इवेंट
+This and following events|Este y los siguientes|Celui-ci et les suivants|Dieser und folgende Termine|यह और आगे के इवेंट
+All events|Todos los eventos|Tous les événements|Alle Termine|सभी इवेंट
+Start with what went well. Aim for two wins for every thing to improve.|Empieza por lo que salió bien. Busca dos logros por cada cosa que mejorar.|Commencez par ce qui a bien marché. Visez deux réussites pour chaque point à améliorer.|Beginne mit dem, was gut lief. Nenne zwei Erfolge pro Verbesserung.|जो अच्छा रहा उससे शुरू करें। हर सुधार के लिए दो जीत लिखें।
+12 weeks|12 semanas|12 semaines|12 Wochen|12 हफ़्ते
+4 weeks|4 semanas|4 semaines|4 Wochen|4 हफ़्ते
+%lld weeks|%lld semanas|%lld semaines|%lld Wochen|%lld हफ़्ते
+Open %@ view|Abrir la vista %@|Ouvrir la vue %@|Ansicht %@ öffnen|%@ व्यू खोलें
+%lld%% of plan focused|%lld%% del plan cumplido|%lld%% du plan réalisé|%lld%% des Plans fokussiert|योजना का %lld%% पूरा
+Decrease %@|Reducir %@|Diminuer %@|%@ verringern|%@ घटाएँ
+Increase %@|Aumentar %@|Augmenter %@|%@ erhöhen|%@ बढ़ाएँ
+The hours are there, but you rated %lld days as little progress.|Las horas están, pero valoraste %lld días con poco avance.|Les heures y sont, mais vous avez noté %lld jours avec peu de progrès.|Die Stunden stimmen, aber du hast %lld Tage mit wenig Fortschritt bewertet.|घंटे पूरे हैं, पर आपने %lld दिनों को कम प्रगति वाला माना।
+Hours aren't the problem. Change what you do in them.|El problema no son las horas. Cambia lo que haces en ellas.|Le problème n'est pas le nombre d'heures. Changez ce que vous y faites.|Die Stunden sind nicht das Problem. Ändere, was du darin tust.|समस्या घंटों की नहीं है। उनमें जो करते हैं, वह बदलें।
+On pace: %@ of %@.|A buen ritmo: %@ de %@.|Dans les temps : %@ sur %@.|Im Plan: %@ von %@.|रफ़्तार सही है: %2$@ में से %1$@।
+Keep the same slots.|Mantén los mismos huecos.|Gardez les mêmes créneaux.|Behalte dieselben Zeiten bei.|यही समय बनाए रखें।
+You aren't putting it on the calendar. %@ planned against the %@ it needs.|No lo pones en el calendario. %@ planificadas frente a las %@ que necesita.|Vous ne le mettez pas au calendrier. %@ prévues contre %@ nécessaires.|Du trägst es nicht in den Kalender ein. %@ geplant, %@ nötig.|आप इसे कैलेंडर में नहीं रख रहे। %@ नियोजित, जबकि %@ चाहिए।
+Block %@h this week before anything else goes in.|Reserva %@ h esta semana antes que nada.|Bloquez %@ h cette semaine avant toute autre chose.|Blocke diese Woche zuerst %@ Std. dafür.|इस हफ़्ते सबसे पहले %@ घंटे ब्लॉक करें।
+You plan it, then skip it. Only %@ of %@ planned happened.|Lo planificas y luego te lo saltas. Solo se cumplieron %@ de %@.|Vous le prévoyez, puis vous le sautez. Seulement %@ sur %@ prévues ont eu lieu.|Du planst es und lässt es aus. Nur %@ von %@ fanden statt.|आप योजना बनाकर छोड़ देते हैं। नियोजित %2$@ में से सिर्फ़ %1$@ हुए।
+Fewer, shorter blocks at your best-energy time beat a full calendar you ignore.|Menos bloques y más cortos en tu mejor momento valen más que un calendario lleno que ignoras.|Des blocs moins nombreux et plus courts au bon moment valent mieux qu'un calendrier plein que vous ignorez.|Weniger, kürzere Blöcke zu deiner besten Zeit schlagen einen vollen Kalender, den du ignorierst.|अनदेखे भरे कैलेंडर से बेहतर हैं अच्छी ऊर्जा के समय कम और छोटे ब्लॉक।
+Behind pace by %@.|Vas %@ por detrás.|En retard de %@.|%@ im Rückstand.|%@ पीछे।
+Add %@h a week for the next four weeks, or lower the target.|Añade %@ h por semana durante cuatro semanas o baja el objetivo.|Ajoutez %@ h par semaine pendant quatre semaines, ou baissez l'objectif.|Plane vier Wochen lang %@ Std. mehr pro Woche ein oder senke das Ziel.|अगले चार हफ़्ते हर हफ़्ते %@ घंटे और जोड़ें, या लक्ष्य घटाएँ।
+%@ got %@h, more than your core goal %@ (%@h). That's backwards for this season.|%@ recibió %@ h, más que tu objetivo principal %@ (%@ h). Esta temporada debería ser al revés.|%@ a reçu %@ h, plus que votre objectif principal %@ (%@ h). C'est l'inverse qu'il faut cette saison.|%@ bekam %@ Std., mehr als dein Hauptziel %@ (%@ Std.). Diese Saison sollte es umgekehrt sein.|%@ को %@ घंटे मिले, जो आपके मुख्य लक्ष्य %@ (%@ घंटे) से ज़्यादा हैं। इस सीज़न में यह उल्टा है।
+Spent|Dedicado|Passé|Aufgewendet|लगाया
+Needed|Necesario|Nécessaire|Nötig|ज़रूरी
+Nothing new in the last few days|Nada nuevo en los últimos días|Rien de nouveau ces derniers jours|Nichts Neues in den letzten Tagen|पिछले कुछ दिनों में कुछ नया नहीं
+Nothing new in the last week|Nada nuevo en la última semana|Rien de nouveau cette semaine|Nichts Neues in der letzten Woche|पिछले हफ़्ते में कुछ नया नहीं
+Added:|Añadido:|Ajouté :|Hinzugefügt:|जोड़ा गया:
+Added by you|Añadido por ti|Ajouté par vous|Von dir hinzugefügt|आपने जोड़ा
+What did you just do?|¿Qué acabas de hacer?|Que venez-vous de faire ?|Was hast du gerade gemacht?|आपने अभी क्या किया?
+Couldn't open a local port for sign-in.|No se pudo abrir un puerto local para iniciar sesión.|Impossible d'ouvrir un port local pour la connexion.|Für die Anmeldung ließ sich kein lokaler Port öffnen.|साइन-इन के लिए लोकल पोर्ट नहीं खुला।
+Finish signing in with Google in your browser…|Termina de iniciar sesión con Google en el navegador…|Terminez la connexion Google dans votre navigateur…|Schließe die Google-Anmeldung im Browser ab…|अपने ब्राउज़र में Google साइन-इन पूरा करें…
+Finish signing in to %@ in your browser…|Termina de iniciar sesión en %@ en el navegador…|Terminez la connexion à %@ dans votre navigateur…|Schließe die Anmeldung bei %@ im Browser ab…|अपने ब्राउज़र में %@ में साइन-इन पूरा करें…
+Sign-in timed out. Try again.|Se agotó el tiempo. Inténtalo de nuevo.|Délai de connexion dépassé. Réessayez.|Zeit für die Anmeldung abgelaufen. Versuch es erneut.|साइन-इन का समय ख़त्म हुआ। फिर कोशिश करें।
+Google sign-in didn't finish: %@.|El inicio de sesión con Google no terminó: %@.|La connexion Google n'a pas abouti : %@.|Google-Anmeldung nicht abgeschlossen: %@.|Google साइन-इन पूरा नहीं हुआ: %@।
+Google didn't return a refresh token. Try again.|Google no devolvió el permiso. Inténtalo de nuevo.|Google n'a pas renvoyé l'autorisation. Réessayez.|Google hat keine Berechtigung zurückgegeben. Versuch es erneut.|Google ने अनुमति नहीं लौटाई। फिर कोशिश करें।
+Google sign-in expired. Connect again.|La sesión de Google caducó. Vuelve a conectar.|La connexion Google a expiré. Reconnectez-vous.|Google-Anmeldung abgelaufen. Verbinde dich erneut.|Google साइन-इन की अवधि ख़त्म हुई। फिर से जोड़ें।
+Connected · 1 calendar|Conectado · 1 calendario|Connecté · 1 calendrier|Verbunden · 1 Kalender|जुड़ा है · 1 कैलेंडर
+Connected · %lld calendars|Conectado · %lld calendarios|Connecté · %lld calendriers|Verbunden · %lld Kalender|जुड़ा है · %lld कैलेंडर
+%@ didn't accept the sign-in request.|%@ no aceptó la solicitud de inicio de sesión.|%@ a refusé la demande de connexion.|%@ hat die Anmeldung nicht angenommen.|%@ ने साइन-इन अनुरोध स्वीकार नहीं किया।
+%@ sign-in didn't finish.|El inicio de sesión en %@ no terminó.|La connexion à %@ n'a pas abouti.|Anmeldung bei %@ nicht abgeschlossen.|%@ साइन-इन पूरा नहीं हुआ।
+%@ has no meeting tools.|%@ no ofrece herramientas de reuniones.|%@ n'a pas d'outils de réunion.|%@ bietet keine Besprechungsfunktionen.|%@ में मीटिंग टूल नहीं हैं।
+%@ sign-in expired. Connect again.|La sesión de %@ caducó. Vuelve a conectar.|La connexion à %@ a expiré. Reconnectez-vous.|Anmeldung bei %@ abgelaufen. Verbinde dich erneut.|%@ साइन-इन की अवधि ख़त्म हुई। फिर से जोड़ें।
+Connected, no recent meetings|Conectado, sin reuniones recientes|Connecté, aucune réunion récente|Verbunden, keine aktuellen Besprechungen|जुड़ा है, हाल की कोई मीटिंग नहीं
+Connected · updated %@|Conectado · actualizado %@|Connecté · mis à jour %@|Verbunden · aktualisiert %@|जुड़ा है · %@ पर अपडेट
+Not connected|Sin conectar|Non connecté|Nicht verbunden|जुड़ा नहीं है
+Token missing|Falta el token|Jeton manquant|Token fehlt|टोकन नहीं है
+Todoist rejected this token|Todoist rechazó este token|Todoist a refusé ce jeton|Todoist hat dieses Token abgelehnt|Todoist ने यह टोकन अस्वीकार किया
+Todoist rate limit, retrying shortly|Límite de Todoist, se reintentará pronto|Limite Todoist atteinte, nouvel essai bientôt|Todoist-Limit erreicht, neuer Versuch in Kürze|Todoist की सीमा, थोड़ी देर में फिर कोशिश होगी
+Offline. Changes will sync when you reconnect|Sin conexión. Los cambios se sincronizarán al volver|Hors ligne. Les changements seront synchronisés au retour|Offline. Änderungen werden später synchronisiert|ऑफ़लाइन। जुड़ने पर बदलाव सिंक होंगे
+Connect Todoist in Settings to sync.|Conecta Todoist en Ajustes para sincronizar.|Connectez Todoist dans Réglages pour synchroniser.|Verbinde Todoist in den Einstellungen zum Synchronisieren.|सिंक के लिए सेटिंग में Todoist जोड़ें।
+Coach reads your recent meetings through %@'s official connector.|El coach lee tus reuniones recientes con el conector oficial de %@.|Le coach lit vos réunions récentes via le connecteur officiel de %@.|Der Coach liest deine letzten Besprechungen über den offiziellen Zugang von %@.|कोच %@ के आधिकारिक कनेक्टर से आपकी हाल की मीटिंग पढ़ता है।
+Connecting…|Conectando…|Connexion…|Verbinden…|जोड़ रहे हैं…
+macOS can't transcribe this language on this Mac yet.|macOS aún no puede transcribir este idioma en este Mac.|macOS ne peut pas encore transcrire cette langue sur ce Mac.|macOS kann diese Sprache auf diesem Mac noch nicht transkribieren.|macOS इस Mac पर यह भाषा अभी नहीं लिख सकता।
+Speech recognition isn't available for this language.|El reconocimiento de voz no está disponible en este idioma.|La reconnaissance vocale n'existe pas pour cette langue.|Spracherkennung ist für diese Sprache nicht verfügbar.|इस भाषा के लिए वाक् पहचान उपलब्ध नहीं है।
+The model didn't return a usable plan. Try again, or choose a stronger model.|El modelo no devolvió un plan útil. Inténtalo de nuevo o elige un modelo mejor.|Le modèle n'a pas renvoyé de plan utilisable. Réessayez ou choisissez un modèle plus puissant.|Das Modell lieferte keinen brauchbaren Plan. Versuch es erneut oder wähle ein stärkeres Modell.|मॉडल ने काम की योजना नहीं दी। फिर कोशिश करें या बेहतर मॉडल चुनें।
+The model didn't return usable tasks. Try again.|El modelo no devolvió tareas útiles. Inténtalo de nuevo.|Le modèle n'a pas renvoyé de tâches utilisables. Réessayez.|Das Modell lieferte keine brauchbaren Aufgaben. Versuch es erneut.|मॉडल ने काम के टास्क नहीं दिए। फिर कोशिश करें।
+The model didn't return a usable review. Try again.|El modelo no devolvió una revisión útil. Inténtalo de nuevo.|Le modèle n'a pas renvoyé de bilan utilisable. Réessayez.|Das Modell lieferte keinen brauchbaren Rückblick. Versuch es erneut.|मॉडल ने काम की समीक्षा नहीं दी। फिर कोशिश करें।
+The model didn't return usable goals. Try again.|El modelo no devolvió objetivos útiles. Inténtalo de nuevo.|Le modèle n'a pas renvoyé d'objectifs utilisables. Réessayez.|Das Modell lieferte keine brauchbaren Ziele. Versuch es erneut.|मॉडल ने काम के लक्ष्य नहीं दिए। फिर कोशिश करें।
+No suggestion came back. Try again.|No llegó ninguna sugerencia. Inténtalo de nuevo.|Aucune suggestion reçue. Réessayez.|Kein Vorschlag erhalten. Versuch es erneut.|कोई सुझाव नहीं आया। फिर कोशिश करें।
+Choose a model in Settings → AI first.|Elige antes un modelo en Ajustes → IA.|Choisissez d'abord un modèle dans Réglages → IA.|Wähle zuerst ein Modell unter Einstellungen → KI.|पहले सेटिंग → AI में मॉडल चुनें।
+Sign in with Google in Settings → Accounts to use Bearing AI.|Inicia sesión con Google en Ajustes → Cuentas para usar la IA de Bearing.|Connectez-vous avec Google dans Réglages → Comptes pour utiliser l'IA de Bearing.|Melde dich unter Einstellungen → Konten mit Google an, um die Bearing-KI zu nutzen.|Bearing AI के लिए सेटिंग → खाते में Google से साइन इन करें।
+Add your %@ API key in Settings → AI, or switch to free local Ollama.|Añade tu clave de %@ en Ajustes → IA o cambia a Ollama, que es local y gratis.|Ajoutez votre clé %@ dans Réglages → IA, ou passez à Ollama, local et gratuit.|Füge deinen %@-Schlüssel unter Einstellungen → KI hinzu oder nutze das kostenlose lokale Ollama.|सेटिंग → AI में अपनी %@ कुंजी जोड़ें, या मुफ़्त लोकल Ollama चुनें।
+That server address isn't valid.|Esa dirección de servidor no es válida.|Cette adresse de serveur n'est pas valide.|Diese Serveradresse ist ungültig.|यह सर्वर पता सही नहीं है।
+Sign in to Google again in Settings so Bearing can read email.|Vuelve a iniciar sesión con Google en Ajustes para que Bearing lea el correo.|Reconnectez-vous à Google dans Réglages pour que Bearing lise vos e-mails.|Melde dich in den Einstellungen erneut bei Google an, damit Bearing E-Mails lesen kann.|सेटिंग में Google से फिर साइन इन करें ताकि Bearing ईमेल पढ़ सके।
+Nothing to read yet. Connect Google or a meeting-notes app in Settings › Accounts.|Aún no hay nada que leer. Conecta Google o una app de notas de reuniones en Ajustes › Cuentas.|Rien à lire pour l'instant. Connectez Google ou une app de notes de réunion dans Réglages › Comptes.|Noch nichts zu lesen. Verbinde Google oder eine App für Besprechungsnotizen unter Einstellungen › Konten.|अभी पढ़ने को कुछ नहीं। सेटिंग › खाते में Google या मीटिंग-नोट्स ऐप जोड़ें।
+Bearing %@ is up to date.|Bearing %@ está al día.|Bearing %@ est à jour.|Bearing %@ ist aktuell.|Bearing %@ अप टू डेट है।
+You're up to date|Estás al día|Vous êtes à jour|Alles aktuell|आप अप टू डेट हैं
+Bearing %@ is the latest version.|Bearing %@ es la última versión.|Bearing %@ est la dernière version.|Bearing %@ ist die neueste Version.|Bearing %@ सबसे नया संस्करण है।
+Downloading Bearing %@…|Descargando Bearing %@…|Téléchargement de Bearing %@…|Bearing %@ wird geladen…|Bearing %@ डाउनलोड हो रहा है…
+Bearing %@ is installed. Restart to use it.|Bearing %@ está instalado. Reinicia para usarlo.|Bearing %@ est installé. Redémarrez pour l'utiliser.|Bearing %@ ist installiert. Starte neu, um es zu nutzen.|Bearing %@ इंस्टॉल हो गया। इस्तेमाल के लिए फिर से शुरू करें।
+Couldn't update: %@|No se pudo actualizar: %@|Mise à jour impossible : %@|Update fehlgeschlagen: %@|अपडेट नहीं हुआ: %@
+Couldn't update|No se pudo actualizar|Mise à jour impossible|Update fehlgeschlagen|अपडेट नहीं हुआ
+You can download the latest version from GitHub.|Puedes descargar la última versión en GitHub.|Vous pouvez télécharger la dernière version sur GitHub.|Du kannst die neueste Version auf GitHub laden.|आप GitHub से सबसे नया संस्करण डाउनलोड कर सकते हैं।
+Open GitHub|Abrir GitHub|Ouvrir GitHub|GitHub öffnen|GitHub खोलें
+Bearing %@ is ready|Bearing %@ está listo|Bearing %@ est prêt|Bearing %@ ist bereit|Bearing %@ तैयार है
+Restart now to finish updating.|Reinicia ahora para terminar de actualizar.|Redémarrez pour terminer la mise à jour.|Starte jetzt neu, um das Update abzuschließen.|अपडेट पूरा करने के लिए अभी फिर से शुरू करें।
+Restart Now|Reiniciar ahora|Redémarrer|Jetzt neu starten|अभी फिर से शुरू करें
+Bearing %@ installed|Bearing %@ instalado|Bearing %@ installé|Bearing %@ installiert|Bearing %@ इंस्टॉल हुआ
+It opens the next time you start Bearing.|Se abrirá la próxima vez que inicies Bearing.|Il s'ouvrira au prochain lancement de Bearing.|Sie startet beim nächsten Öffnen von Bearing.|अगली बार Bearing शुरू करने पर यह खुलेगा।
+Bearing checks for updates on its own and installs them in the background.|Bearing busca actualizaciones por su cuenta y las instala en segundo plano.|Bearing cherche les mises à jour et les installe en arrière-plan.|Bearing sucht selbst nach Updates und installiert sie im Hintergrund.|Bearing ख़ुद अपडेट जाँचता है और बैकग्राउंड में इंस्टॉल करता है।
+Ask Again|Preguntar otra vez|Redemander|Erneut fragen|फिर पूछें
+Planning…|Planificando…|Planification…|Plant…|योजना बन रही है…
+No folder chosen|Ninguna carpeta elegida|Aucun dossier choisi|Kein Ordner gewählt|कोई फ़ोल्डर नहीं चुना
+Coach is reading…|El coach está leyendo…|Le coach lit…|Coach liest…|कोच पढ़ रहा है…
+Pulling out goals and tasks…|Extrayendo objetivos y tareas…|Extraction des objectifs et des tâches…|Ziele und Aufgaben werden erkannt…|लक्ष्य और काम निकाल रहे हैं…
+%@ a day|%@ al día|%@ par jour|%@ pro Tag|रोज़ %@
+%lld of %lld|%lld de %lld|%lld sur %lld|%lld von %lld|%2$lld में से %1$lld
+%lld sessions|%lld sesiones|%lld sessions|%lld Sitzungen|%lld सत्र
+%lld people|%lld personas|%lld personnes|%lld Personen|%lld लोग
+%@ hours a week|%@ horas por semana|%@ heures par semaine|%@ Stunden pro Woche|हफ़्ते में %@ घंटे
+Wait %lld seconds to end early|Esperar %lld segundos para terminar antes|Attendre %lld secondes pour arrêter plus tôt|%lld Sekunden warten, um früher zu beenden|जल्दी ख़त्म करने के लिए %lld सेकंड रुकें
+Due %@|Para el %@|Pour le %@|Fällig %@|%@ तक
+Task reminder|Recordatorio de tarea|Rappel de tâche|Aufgabenerinnerung|काम का रिमाइंडर
+%lld weeks, starting today. Your coach will use this to plan your days and keep you honest.|%lld semanas desde hoy. El coach lo usará para planificar tus días y mantenerte en el rumbo.|%lld semaines à partir d'aujourd'hui. Le coach s'en servira pour planifier vos journées et vous garder sur la voie.|%lld Wochen ab heute. Der Coach plant damit deine Tage und hält dich auf Kurs.|आज से %lld हफ़्ते। कोच इसी से आपके दिन की योजना बनाएगा और आपको सही राह पर रखेगा।
+On task|En la tarea|Concentré|Bei der Sache|काम पर
+Distraction|Distracción|Distraction|Ablenkung|ध्यान भटका
+Idle or away|Inactivo o ausente|Inactif ou absent|Inaktiv oder weg|निष्क्रिय या दूर
+Important, urgent|Importante, urgente|Important, urgent|Wichtig, dringend|ज़रूरी, तुरंत
+Important|Importante|Important|Wichtig|ज़रूरी
+Urgent|Urgente|Urgent|Dringend|तुरंत
+day to go|día restante|jour restant|Tag übrig|दिन बाकी
+days to go|días restantes|jours restants|Tage übrig|दिन बाकी
+day ago|día transcurrido|jour écoulé|Tag her|दिन पहले
+days ago|días transcurridos|jours écoulés|Tage her|दिन पहले
+It's already fully booked, or there's no free time in the next two weeks.|Ya está todo reservado o no hay tiempo libre en las próximas dos semanas.|Tout est déjà réservé, ou il n'y a pas de temps libre ces deux prochaines semaines.|Schon vollständig verplant, oder in den nächsten zwei Wochen ist keine Zeit frei.|यह पहले से पूरा बुक है, या अगले दो हफ़्ते में ख़ाली समय नहीं है।
+Booked 1 block.|1 bloque reservado.|1 bloc réservé.|1 Block gebucht.|1 ब्लॉक बुक हुआ।
+Booked %lld blocks.|%lld bloques reservados.|%lld blocs réservés.|%lld Blöcke gebucht.|%lld ब्लॉक बुक हुए।
+Green|Verde|Vert|Grün|हरा
+Blue|Azul|Bleu|Blau|नीला
+Purple|Morado|Violet|Lila|बैंगनी
+Pink|Rosa|Rose|Rosa|गुलाबी
+Orange|Naranja|Orange|Orange|नारंगी
+Red|Rojo|Rouge|Rot|लाल
+Teal|Turquesa|Turquoise|Türkis|फ़िरोज़ी
+Slack said: %@|Slack respondió: %@|Slack a répondu : %@|Slack meldet: %@|Slack ने कहा: %@
+Allow Bearing under Reminders in the system's privacy settings.|Permite Bearing en Recordatorios, en los ajustes de privacidad del sistema.|Autorisez Bearing sous Rappels dans les réglages de confidentialité du système.|Erlaube Bearing unter Erinnerungen in den Datenschutzeinstellungen des Systems.|सिस्टम की गोपनीयता सेटिंग में रिमाइंडर के तहत Bearing को अनुमति दें।
+That did not work|No funcionó|Cela n'a pas fonctionné|Das hat nicht geklappt|यह काम नहीं किया
+1 block|1 bloque|1 bloc|1 Block|1 ब्लॉक
+%lld blocks|%lld bloques|%lld blocs|%lld Blöcke|%lld ब्लॉक
+Now|Ahora|Maintenant|Jetzt|अभी
+UP NEXT|A CONTINUACIÓN|ENSUITE|ALS NÄCHSTES|इसके बाद
+No date|Sin fecha|Sans date|Ohne Datum|बिना तारीख़
+Tomorrow|Mañana|Demain|Morgen|कल
+Next 7 days|Próximos 7 días|7 prochains jours|Nächste 7 Tage|अगले 7 दिन
+Inbox|Bandeja|Boîte de réception|Eingang|इनबॉक्स
+Welcome|Te damos la bienvenida|Bienvenue|Willkommen|स्वागत है
+Your system|Tu sistema|Votre système|Dein System|आपका सिस्टम
+How it works|Cómo funciona|Fonctionnement|So funktioniert es|यह कैसे काम करता है
+Your coach|Tu coach|Votre coach|Dein Coach|आपका कोच
+Ready|Listo|Prêt|Bereit|तैयार
+A massive amount|Muchísimo|Énormément|Sehr viel|बहुत ज़्यादा
+Solid progress|Buen avance|Bons progrès|Guter Fortschritt|अच्छी प्रगति
+Mixed|Regular|Mitigé|Gemischt|मिला-जुला
+Little progress|Poco avance|Peu de progrès|Wenig Fortschritt|कम प्रगति
+Not relevant|No aplica|Sans objet|Nicht relevant|लागू नहीं
+What makes a day feel like a win?|¿Qué hace que un día sea un éxito?|Qu'est-ce qui rend une journée réussie ?|Was macht einen Tag zum Erfolg?|किससे दिन सफल लगता है?
+When do you do your best thinking?|¿Cuándo piensas mejor?|Quand réfléchissez-vous le mieux ?|Wann denkst du am besten?|आप सबसे अच्छा कब सोचते हैं?
+What drains you most in a work day?|¿Qué te agota más en un día de trabajo?|Qu'est-ce qui vous fatigue le plus au travail ?|Was kostet dich am Arbeitstag am meisten Kraft?|काम के दिन में सबसे ज़्यादा क्या थकाता है?
+How do you want me to push you?|¿Cómo quieres que te motive?|Comment voulez-vous que je vous pousse ?|Wie soll ich dich antreiben?|मैं आपको कैसे प्रेरित करूँ?
+Early morning|Primera hora|Tôt le matin|Früh am Morgen|सुबह जल्दी
+Late morning|Media mañana|Fin de matinée|Später Vormittag|देर सुबह
+Afternoon|Tarde|Après-midi|Nachmittag|दोपहर
+Finishing one big thing|Terminar algo grande|Finir une grande chose|Eine große Sache abschließen|एक बड़ा काम पूरा करना
+Clearing lots of small tasks|Quitar muchas tareas pequeñas|Régler beaucoup de petites tâches|Viele kleine Aufgaben erledigen|कई छोटे काम निपटाना
+Time with people I love|Tiempo con mis seres queridos|Du temps avec mes proches|Zeit mit meinen Liebsten|अपनों के साथ समय
+Learning something new|Aprender algo nuevo|Apprendre quelque chose|Etwas Neues lernen|कुछ नया सीखना
+Context switching|Cambiar de tarea|Changer sans cesse de sujet|Ständige Wechsel|बार-बार काम बदलना
+Messages and email|Mensajes y correo|Messages et e-mails|Nachrichten und E-Mails|संदेश और ईमेल
+Unclear priorities|Prioridades poco claras|Priorités floues|Unklare Prioritäten|अस्पष्ट प्राथमिकताएँ
+Gently, with encouragement|Con suavidad y ánimo|En douceur, avec des encouragements|Sanft und ermutigend|नरमी और हौसले से
+Directly, call it out|Directo y sin rodeos|Directement, sans détour|Direkt und offen|सीधे, साफ़-साफ़
+With data and numbers|Con datos y números|Avec des chiffres|Mit Daten und Zahlen|आँकड़ों के साथ
+Only when I ask|Solo cuando lo pida|Seulement si je demande|Nur wenn ich frage|सिर्फ़ जब मैं पूछूँ
+Which goal is most likely to slip first?|¿Qué objetivo es más probable que falle primero?|Quel objectif risque de décrocher en premier ?|Welches Ziel rutscht am ehesten weg?|कौन सा लक्ष्य सबसे पहले छूट सकता है?
+None, I'm confident in all of them|Ninguno, confío en todos|Aucun, j'ai confiance en tous|Keins, ich bin bei allen zuversichtlich|कोई नहीं, सब पर भरोसा है
+What usually gets in the way when you fall behind?|¿Qué suele estorbar cuando te atrasas?|Qu'est-ce qui vous gêne quand vous prenez du retard ?|Was kommt dir meist dazwischen, wenn du zurückfällst?|पिछड़ने पर आम तौर पर क्या आड़े आता है?
+Work spills into my evenings|El trabajo invade mis noches|Le travail déborde sur mes soirées|Arbeit reicht in meine Abende|काम शाम तक खिंच जाता है
+Low energy by the afternoon|Poca energía por la tarde|Peu d'énergie l'après-midi|Wenig Energie am Nachmittag|दोपहर तक ऊर्जा कम
+Saying yes to too much|Decir que sí a demasiado|Dire oui à trop de choses|Zu oft Ja sagen|बहुत चीज़ों को हाँ कहना
+Losing momentum after a missed day|Perder el ritmo tras un día fallido|Perdre l'élan après un jour manqué|Schwung verlieren nach einem verpassten Tag|एक दिन छूटने पर रफ़्तार टूटना
+What's the earliest sign you're drifting?|¿Cuál es la primera señal de que te desvías?|Quel est le premier signe que vous déviez ?|Woran merkst du zuerst, dass du abdriftest?|भटकने का पहला संकेत क्या है?
+Skipping planned blocks|Saltarme bloques planificados|Sauter des blocs prévus|Geplante Blöcke auslassen|नियोजित ब्लॉक छोड़ना
+Late nights on my phone|Noches largas con el móvil|Des soirées tardives sur le téléphone|Lange Nächte am Handy|देर रात तक फ़ोन
+Not reviewing my week|No revisar mi semana|Ne pas faire le bilan de ma semaine|Meine Woche nicht durchgehen|हफ़्ते की समीक्षा न करना
+Feeling busy but not moving|Mucho ajetreo y poco avance|Être occupé sans avancer|Beschäftigt, aber ohne Fortschritt|व्यस्त पर आगे नहीं बढ़ना
+How often will you work on your top goal?|¿Con qué frecuencia trabajarás en tu objetivo principal?|À quelle fréquence travaillerez-vous à votre objectif principal ?|Wie oft arbeitest du an deinem wichtigsten Ziel?|मुख्य लक्ष्य पर कितनी बार काम करेंगे?
+Every day|Todos los días|Tous les jours|Jeden Tag|हर दिन
+4 to 5 times a week|4 o 5 veces por semana|4 à 5 fois par semaine|4- bis 5-mal pro Woche|हफ़्ते में 4 से 5 बार
+2 to 3 times a week|2 o 3 veces por semana|2 à 3 fois par semaine|2- bis 3-mal pro Woche|हफ़्ते में 2 से 3 बार
+Once a week in a long block|Una vez por semana en un bloque largo|Une fois par semaine, en un long bloc|Einmal pro Woche in einem langen Block|हफ़्ते में एक बार लंबे ब्लॉक में
+If you could only protect one thing this season, what would it be?|Si solo pudieras proteger una cosa esta temporada, ¿cuál sería?|Si vous ne pouviez protéger qu'une chose cette saison, laquelle ?|Wenn du diese Saison nur eine Sache schützen könntest, welche?|इस सीज़न सिर्फ़ एक चीज़ बचा सकें, तो वह क्या होगी?
+My health and energy|Mi salud y energía|Ma santé et mon énergie|Meine Gesundheit und Energie|मेरी सेहत और ऊर्जा
+What gave you energy yesterday, and what drained it?|¿Qué te dio energía ayer y qué te la quitó?|Qu'est-ce qui vous a donné de l'énergie hier, et qu'est-ce qui vous en a pris ?|Was hat dir gestern Energie gegeben, was hat sie gekostet?|कल किससे ऊर्जा मिली और किससे घटी?
+What would make today feel worthwhile, even if nothing else got done?|¿Qué haría que hoy valiera la pena, aunque no hicieras nada más?|Qu'est-ce qui donnerait du sens à cette journée, même sans rien d'autre ?|Was würde den heutigen Tag lohnenswert machen, selbst wenn sonst nichts klappt?|और कुछ न हो, तब भी आज को सार्थक क्या बनाएगा?
+What are you avoiding right now? What's the smallest step toward it?|¿Qué estás evitando? ¿Cuál es el paso más pequeño hacia ello?|Qu'évitez-vous en ce moment ? Quel est le plus petit pas à faire ?|Was schiebst du gerade auf? Was wäre der kleinste Schritt?|अभी आप किससे बच रहे हैं? उस ओर सबसे छोटा कदम क्या है?
+If this season ended tomorrow, what would you wish you'd spent more time on?|Si la temporada acabara mañana, ¿a qué te gustaría haber dedicado más tiempo?|Si la saison finissait demain, à quoi auriez-vous voulu consacrer plus de temps ?|Wenn die Saison morgen endete, wofür hättest du gern mehr Zeit gehabt?|अगर यह सीज़न कल ख़त्म हो, तो किस पर ज़्यादा समय देना चाहते?
+What's one thing you've said yes to that you'd like to say no to?|¿A qué dijiste que sí y te gustaría decir que no?|À quoi avez-vous dit oui alors que vous voudriez dire non ?|Wozu hast du Ja gesagt, obwohl du Nein sagen möchtest?|किस चीज़ को हाँ कहा, जिसे ना कहना चाहते हैं?
+Who do you want to show up for this week, and how?|¿Por quién quieres estar presente esta semana y cómo?|Pour qui voulez-vous être présent cette semaine, et comment ?|Für wen möchtest du diese Woche da sein, und wie?|इस हफ़्ते किसके लिए मौजूद रहना चाहते हैं, और कैसे?
+What went better than you expected recently? Why?|¿Qué salió mejor de lo esperado hace poco? ¿Por qué?|Qu'est-ce qui s'est mieux passé que prévu récemment ? Pourquoi ?|Was lief zuletzt besser als erwartet? Warum?|हाल में क्या उम्मीद से बेहतर हुआ? क्यों?
+Which of your goals still excites you? Which feels like an obligation?|¿Qué objetivo te sigue ilusionando? ¿Cuál parece una obligación?|Lequel de vos objectifs vous enthousiasme encore ? Lequel ressemble à une obligation ?|Welches Ziel begeistert dich noch? Welches fühlt sich wie Pflicht an?|कौन सा लक्ष्य अब भी उत्साहित करता है? कौन सा बोझ लगता है?
+What are you learning about how you work best?|¿Qué estás aprendiendo sobre cómo trabajas mejor?|Qu'apprenez-vous sur votre meilleure façon de travailler ?|Was lernst du darüber, wie du am besten arbeitest?|आप सबसे अच्छा कैसे काम करते हैं, इस बारे में क्या सीख रहे हैं?
+What would you do today if it had to be easy?|¿Qué harías hoy si tuviera que ser fácil?|Que feriez-vous aujourd'hui si cela devait être facile ?|Was würdest du heute tun, wenn es leicht sein müsste?|अगर आज सब आसान होना हो, तो क्या करेंगे?
+What's worrying you? What part of it is in your control?|¿Qué te preocupa? ¿Qué parte depende de ti?|Qu'est-ce qui vous inquiète ? Quelle part dépend de vous ?|Was macht dir Sorgen? Welchen Teil hast du in der Hand?|किस बात की चिंता है? उसका कौन सा हिस्सा आपके हाथ में है?
+What are you grateful for that you usually overlook?|¿Qué agradeces que sueles pasar por alto?|De quoi êtes-vous reconnaissant sans y penser d'habitude ?|Wofür bist du dankbar, das du sonst übersiehst?|किस चीज़ के आभारी हैं जिसे अक्सर अनदेखा करते हैं?
+What would the person you want to be in five years do today?|¿Qué haría hoy la persona que quieres ser en cinco años?|Que ferait aujourd'hui la personne que vous voulez être dans cinq ans ?|Was würde die Person, die du in fünf Jahren sein willst, heute tun?|पाँच साल बाद आप जो बनना चाहते हैं, वह व्यक्ति आज क्या करता?
+Where did your time go this week, and does that match what you value?|¿En qué se fue tu tiempo esta semana? ¿Encaja con lo que valoras?|Où est passé votre temps cette semaine, et est-ce fidèle à vos valeurs ?|Wohin ging deine Zeit diese Woche, und passt das zu deinen Werten?|इस हफ़्ते समय कहाँ गया, और क्या वह आपके मूल्यों से मेल खाता है?

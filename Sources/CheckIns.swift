@@ -70,8 +70,8 @@ struct CheckIn: Codable, Identifiable, Hashable {
     }
     private func content(_ end: Date) -> UNMutableNotificationContent {
         let c = UNMutableNotificationContent()
-        c.title = "What did you just do?"
-        c.body = "\(end.addingTimeInterval(-Double(Self.minutes) * 60).clock) to \(end.clock)"
+        c.title = L("What did you just do?")
+        c.body = "\(end.addingTimeInterval(-Double(Self.minutes) * 60).clock) – \(end.clock)"
         c.sound = .default; c.categoryIdentifier = Self.category; c.threadIdentifier = Self.category
         c.userInfo = ["end": end.timeIntervalSince1970, "minutes": Self.minutes]
         return c
