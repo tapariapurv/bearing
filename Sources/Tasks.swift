@@ -7,6 +7,7 @@ enum AppSystem: String, Codable, CaseIterable { case gps = "GPS: goals, plan, sy
 struct Area: Codable, Identifiable, Hashable {
     var id = UUID(); var name = ""; var isClass = true; var subs: [String]?; var goal: UUID?
     var color: Int?; var archived: Bool?; var notes: String?
+    var hours: [Int]?   // its own working hours
     var hex: String?; var icon: String?; var done: Bool?; var priority: Bool?   // icon: an SF Symbol name (older data: one emoji), the same on every device
     /// Its own hex color, else its palette color, else a stable one picked from its id.
     var tint: Color { hex.flatMap(Color.init(hex:)) ?? goalColor(color ?? Int(id.uuid.0)) }
@@ -19,6 +20,7 @@ struct TaskView: Codable, Identifiable, Hashable {
     var id = UUID(), name = "All tasks", icon = "tray"
     var group = TaskGrouping.due, sort = TaskSort.due
     var area: UUID?, sub: String?, showDone = false
+    var filter: String?   // smart filter: #tag p1 today overdue week nodate <30m, or words
 }
 
 /// One section of tasks, and what a task added to it inherits.
@@ -35,7 +37,7 @@ extension TaskView {
     }
     @MainActor func buckets(_ s: Store) -> [TaskBucket] {
         let areas = (s.data.areas ?? []).filter(\.active)
-        let list = s.data.tasks.filter { (showDone || !$0.done) && (area == nil || $0.areaID == area) && (sub == nil || $0.sub == sub) }
+        let list = s.data.tasks.filter { (showDone || !$0.done) && (area == nil || $0.areaID == area) && (sub == nil || $0.sub == sub) && $0.matches(filter ?? "") }
             .sorted { a, b in
                 switch sort {
                 case .due: (a.due ?? .distantFuture, -a.priority) < (b.due ?? .distantFuture, -b.priority)
@@ -195,6 +197,10 @@ struct TaskMeta: View {
             if let d = t.due { Text(d.formatted(.dateTime.month(.abbreviated).day())).foregroundStyle(d < Date().startOfDay && !t.done ? .red : .secondary) }
             ForEach(s.data.labels(for: t), id: \.self) { Text("#" + $0).foregroundStyle(.secondary) }
             if let g = s.goal(t.goalID) { GoalTag(goal: g) }
+            if let e = t.estimate { Text("\(e)m").foregroundStyle(.secondary) }
+            if let s = t.subtasks, !s.isEmpty { Label("\(s.filter(\.done).count)/\(s.count)", systemImage: "checklist").foregroundStyle(.secondary) }
+            ForEach(t.tags ?? [], id: \.self) { Text("#" + $0).foregroundStyle(Color.brand) }
+            if t.reminders?.contains(where: { $0 > Date() }) == true || t.place != nil { Image(systemName: "bell").foregroundStyle(.secondary).accessibilityLabel("Has a reminder") }
             if let r = t.resources, !r.isEmpty { Label("\(r.count)", systemImage: "paperclip").foregroundStyle(.secondary) }
         }.font(.app(.caption)).lineLimit(1)
     }
@@ -223,6 +229,8 @@ struct ViewOptions: View {
     @State private var naming = false
     @State private var name = ""
     @State private var icon = "star"
+    @State private var filtering = false
+    @State private var query = ""
     static let icons = ["star", "flag", "calendar", "book", "graduationcap", "briefcase", "folder", "bolt", "heart", "tray"]
     var body: some View {
         let custom = store.data.prefs.system == .classes
@@ -230,6 +238,8 @@ struct ViewOptions: View {
             Picker("Group by", selection: $v.group) { ForEach(TaskGrouping.allCases.filter { custom ? $0 != .goal : $0 != .area }, id: \.self) { Text($0.rawValue).tag($0) } }
             Picker("Sort by", selection: $v.sort) { ForEach(TaskSort.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
             Toggle("Show done", isOn: $v.showDone)
+            Button(v.filter == nil ? "Smart Filter…" : "Change Filter…") { query = v.filter ?? ""; filtering = true }
+            if v.filter != nil { Button("Clear Filter") { v.filter = nil } }
             Divider()
             Menu("Save as View") { ForEach(Self.icons, id: \.self) { i in Button { icon = i; name = ""; naming = true } label: { Label(i.capitalized, systemImage: i) } } }
             if store.data.views?.contains(where: { $0.id == v.id }) == true {
@@ -239,6 +249,11 @@ struct ViewOptions: View {
         } label: { Image(systemName: "line.3.horizontal.decrease").font(.system(size: 12, weight: .medium)) }
         .toggleStyle(.automatic)   // the app-wide SwitchToggle can't draw in a menu: greys out the Pickers and Toggle, adds a blank row
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().hint("View options", does: "Group, sort, filter", important: true).accessibilityLabel("View options")
+        .alert("Smart filter", isPresented: $filtering) {
+            TextField("#work p1 week <30m", text: $query)
+            Button("Apply") { let q = query.trimmingCharacters(in: .whitespaces); v.filter = q.isEmpty ? nil : q }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Tags like #work, p1 to p4, today, overdue, week, nodate, <30m, or any words. Save it as a view to keep it.") }
         .alert("Name this view", isPresented: $naming) {
             TextField("Name", text: $name)
             Button("Save") { var n = v; n.id = UUID(); n.name = name.isEmpty ? "View" : name; n.icon = icon; store.data.views = (store.data.views ?? []) + [n]; v = n }
@@ -266,6 +281,7 @@ struct TaskEditor: View {
             Dropdown("Priority", selection: $task.priority, options: [Opt("P1", 4), Opt("P2", 3), Opt("P3", 2), Opt("P4", 1)])
             Toggle("Due date", isOn: Binding(get: { task.due != nil }, set: { task.due = $0 ? Date() : nil }))
             if task.due != nil { DatePicker("Due", selection: Binding(get: { task.due ?? Date() }, set: { task.due = $0 }), displayedComponents: .date) }
+            PlanFields(task: $task)
             Section("Resources") {
                 ForEach(task.resources ?? [], id: \.self) { r in
                     HStack {

@@ -1,11 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Bearing Focus",
-  "version": "1.0.0",
-  "description": "Blocks distracting sites and YouTube Shorts while you focus in Bearing, and shows how long you spend on them.",
-  "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs"],
+  "version": "1.2.0",
+  "description": "Blocks distracting sites while you focus, on a schedule or always, and shows how long you spend on them.",
+  "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs", "contextMenus"],
   "host_permissions": ["http://127.0.0.1:47321/*"],
   "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "content_scripts": [{ "matches": ["https://bearing-planner.vercel.app/app/*"], "js": ["web.js"], "run_at": "document_idle" }],
+  "minimum_chrome_version": "103",
   "action": { "default_popup": "popup.html", "default_icon": "icon.png" },
   "icons": { "128": "icon.png" }
 }

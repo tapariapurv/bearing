@@ -39,6 +39,7 @@ cat > "$A/Contents/Info.plist" <<EOF
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSRemindersFullAccessUsageDescription</key><string>Bearing can bring in your reminders as tasks.</string>
 <key>NSCalendarsFullAccessUsageDescription</key><string>Bearing shows your calendar and saves time blocks to it.</string>
 <key>NSMicrophoneUsageDescription</key><string>Bearing records your voice notes and brain dumps.</string>
 <key>NSSpeechRecognitionUsageDescription</key><string>Bearing turns your voice notes into text on this Mac.</string>

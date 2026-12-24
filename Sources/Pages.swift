@@ -327,7 +327,7 @@ struct TaskBlockMenu: View {
 }
 // MARK: - Week (time blocking)
 
-func hhmm(_ d: Date) -> String { let c = Calendar.current.dateComponents([.hour, .minute], from: d); return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0) }
+func hhmm(_ d: Date, in z: TimeZone = .current) -> String { let c = Calendar.current.dateComponents(in: z, from: d); return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0) }
 
 /// The calendar: one day beside what actually happened, or the whole week.
 struct WeekPage: View {
@@ -349,6 +349,7 @@ struct WeekPage: View {
                     round("chevron.left", dayMode ? "Previous day" : "Previous week") { start = start.adding(days: dayMode ? -1 : -7) }
                     round("chevron.right", dayMode ? "Next day" : "Next week") { start = start.adding(days: dayMode ? 1 : 7) }
                     Button(dayMode ? "Today" : "This week") { start = Date().startOfDay }.buttonStyle(QuietButton()).disabled(isCurrent)
+                    if !store.undos.isEmpty { round("arrow.uturn.backward", "Undo schedule change") { store.undoSchedule() }.keyboardShortcut("z", modifiers: [.command, .option]) }
                     Spacer()
                     #if os(macOS)
                     IconButton(icon: store.data.prefs.blockDuringFocus ? "shield.fill" : "shield", label: "Block distractions while focusing", on: store.data.prefs.blockDuringFocus, does: "Block distractions", important: true) { store.data.prefs.blockDuringFocus.toggle() }
@@ -423,6 +424,11 @@ struct WeekPage: View {
                             Text(h == 0 ? "" : String(format: "%02d:00", h)).font(.app(.caption2)).monospacedDigit().foregroundStyle(.secondary)
                                 .opacity(abs(nowY - CGFloat(h - Self.firstHour) * Self.hourH) < 12 ? 0 : 1)   // the now badge sits here
                                 .frame(width: Self.gutter - 8, height: Self.hourH, alignment: .topTrailing).offset(y: -6).id(h)
+                                .overlay(alignment: .topTrailing) {   // the same hour in the second time zone
+                                    if h > 0, let z = Store.shared.data.prefs.zone.flatMap(TimeZone.init(identifier:)), let d = days.first {
+                                        Text(hhmm(d.startOfDay.addingTimeInterval(Double(h) * 3600), in: z)).font(.app(size: 9)).monospacedDigit().foregroundStyle(.tertiary).offset(y: 8)
+                                    }
+                                }
                         }
                     }
                 }.padding(.trailing, 8)
@@ -1302,6 +1308,8 @@ struct SettingsView: View {
         List {
             NavigationLink { ConnectSettings().navigationTitle("Accounts") } label: { Label("Accounts", systemImage: "person.crop.circle") }
             SystemSettings()
+            NavigationLink { Form { PlanSettings() }.navigationTitle("Planning") } label: { Label("Planning and look", systemImage: "calendar.badge.clock") }
+            NavigationLink { Form { AppsSettings() }.navigationTitle("Other apps") } label: { Label("Other apps", systemImage: "square.and.arrow.down") }
             NavigationLink { AISettings().navigationTitle("AI") } label: { Label("AI", systemImage: "sparkles") }
             NavigationLink { Form { AgentSettings() }.navigationTitle("Agents") } label: { Label("Agents", systemImage: "point.3.connected.trianglepath.dotted") }
             NavigationLink { BlockSettings().navigationTitle("Blocking") } label: { Label("Blocking", systemImage: "hand.raised") }
@@ -1311,6 +1319,8 @@ struct SettingsView: View {
         TabView {
             ConnectSettings().tabItem { Label("Accounts", systemImage: "person.crop.circle") }
             Form { SystemSettings(); UpdateSettings() }.formStyle(.grouped).tabItem { Label("System", systemImage: "square.grid.2x2") }
+            Form { PlanSettings() }.formStyle(.grouped).tabItem { Label("Planning", systemImage: "calendar.badge.clock") }
+            Form { AppsSettings() }.formStyle(.grouped).tabItem { Label("Other apps", systemImage: "square.and.arrow.down") }
             AISettings().tabItem { Label("AI", systemImage: "sparkles") }
             Form { AgentSettings() }.formStyle(.grouped).tabItem { Label("Agents", systemImage: "point.3.connected.trianglepath.dotted") }
             BlockSettings().tabItem { Label("Blocking", systemImage: "hand.raised") }

@@ -7,6 +7,7 @@
 <meta name="description" content="Bearing on the web: plan your day, focus, and reflect with an AI coach, synced with the Mac and iPhone apps.">
 <meta name="theme-color" content="#F3F6F4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C0F0E" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'self' https://bearing-planner.vercel.app">
 <link rel="icon" href="../icon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,6 +15,9 @@
 :root { --bg:#F3F6F4; --card:#fff; --ink:#18181B; --mute:#71717A; --faint:#A1A1AA; --line:#E9E9EE; --hover:rgba(0,0,0,.04); --brand:#2E9E74; --soft:#E3F2EC; --now:#E5484D;
   --r:22px; --ease:cubic-bezier(.23,1,.32,1); color-scheme:light dark }
 @media (prefers-color-scheme: dark) { :root { --bg:#0C0F0E; --card:#18181D; --ink:#F4F4F5; --mute:#A1A1AA; --faint:#6B6B75; --line:#2A2A31; --hover:rgba(255,255,255,.05); --brand:#5FD3A5; --soft:#1A3329 } }
+:root[data-look=dark] { --bg:#0C0F0E; --card:#18181D; --ink:#F4F4F5; --mute:#A1A1AA; --faint:#6B6B75; --line:#2A2A31; --hover:rgba(255,255,255,.05); --brand:#5FD3A5; --soft:#1A3329  color-scheme:dark }
+:root[data-look=light] { --bg:#F3F6F4; --card:#fff; --ink:#18181B; --mute:#71717A; --faint:#A1A1AA; --line:#E9E9EE; --hover:rgba(0,0,0,.04); --brand:#2E9E74; --soft:#E3F2EC; --now:#E5484D; color-scheme:light }
+:root[data-accent] { --brand:var(--accent); --soft:color-mix(in srgb, var(--accent) 18%, var(--card)) }
 * { box-sizing:border-box } html, body { margin:0; height:100% }
 body { font:15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased }
 button, input, select, textarea { font:inherit; color:inherit }
@@ -51,7 +55,7 @@ h1 { font-size:30px; letter-spacing:-.02em; margin:0 0 6px } h2 { font-size:13px
 .task .t { flex:1; min-width:0 } .task .meta { font-size:12px; color:var(--mute) } .done .t { text-decoration:line-through; color:var(--faint) }
 .addrow { padding:4px 0 4px 48px } .addrow input { background:none; padding:6px 0; color:var(--mute) }
 .cal { display:flex; flex-direction:column; padding:0; overflow:hidden }
-.calhead { display:flex; align-items:center; gap:8px; padding:20px 24px 8px }
+.calhead { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:20px 24px 8px }
 .dnum { display:inline-grid; place-items:center; min-width:32px; height:32px; border-radius:999px; background:var(--now); color:#fff; font-weight:700; margin-left:6px; padding:0 6px }
 .cols { display:grid; grid-template-columns:64px 1fr 1fr; font-size:13px; color:var(--mute); font-weight:500; text-align:center; padding-bottom:8px; border-bottom:1px solid var(--line) }
 .grid { position:relative; overflow:auto; flex:1 }
@@ -100,6 +104,18 @@ input[type=checkbox].switch::after, .field input[type=checkbox]::after { content
 input[type=checkbox].switch:checked, .field input[type=checkbox]:checked { background:var(--brand) } input[type=checkbox].switch:checked::after, .field input[type=checkbox]:checked::after { transform:translateX(16px) }
 input[type=range] { accent-color:var(--brand); padding:0; background:none }
 .chart { display:flex; align-items:flex-end; gap:6px; height:120px } .chart div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; height:100% } .chart i { width:100%; max-width:28px; background:var(--brand); border-radius:6px 6px 2px 2px; min-height:2px; transition:height .3s var(--ease) }
+.tag { font-size:12px; padding:1px 7px; border-radius:999px; background:var(--soft); color:var(--ink); font-weight:500 }
+.swatch { width:24px; height:24px; padding:0; border-radius:50% } .swatch[aria-pressed=true] { outline:2px solid var(--ink); outline-offset:2px }
+.kan { display:grid; grid-template-columns:repeat(var(--n), minmax(220px,1fr)); gap:12px; overflow-x:auto } .quad { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.kcol { background:var(--hover); border-radius:18px; padding:12px; min-height:220px } .khead { display:flex; justify-content:space-between; gap:8px; font-weight:700; padding:2px 6px 10px } .khead .mute { font-weight:400; font-size:13px }
+.plugs { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr)); gap:16px; align-items:start } .plugs .card { margin:0; min-width:0 }
+.kcard { background:var(--card); border-radius:14px; padding:10px 12px; margin-bottom:8px; box-shadow:0 1px 2px rgba(0,0,0,.05); cursor:grab; border-left:3px solid var(--c) } .kt { background:none; padding:0; text-align:left; width:100%; white-space:normal }
+.gantt { position:relative; overflow:hidden } .ghours { display:grid; grid-template-columns:repeat(5,1fr); font-size:12px; color:var(--mute); padding-bottom:10px } .gnow { position:absolute; top:44px; bottom:12px; width:2px; background:var(--now); border-radius:2px }
+.grow1 { padding:3px 0 } .gbar { position:relative; display:block; height:28px; padding:0 8px; border-radius:8px; text-align:left; background:color-mix(in srgb, var(--c) 28%, var(--card)); color:var(--ink); font-size:12px; white-space:nowrap }
+.year { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:12px } .year .card { padding:16px; margin:0 } .ymonth { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-top:10px }
+.ymonth button { position:relative; padding:0; height:26px; border-radius:7px; font-size:11px; font-weight:500; background:color-mix(in srgb, var(--brand) var(--h), var(--hover)) } .ymonth .today { outline:2px solid var(--now) } .ymonth u { position:absolute; bottom:2px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--now) }
+.hdays { display:flex; gap:4px; flex-wrap:wrap } .hdays button { width:28px; height:28px; padding:0; border-radius:9px; font-size:11px; background:var(--hover); color:var(--mute) } .hdays .on { background:var(--brand); color:var(--card) }
+@media (max-width:600px) { .quad { grid-template-columns:1fr } }
 @media (max-width:700px) { .prow .row { flex-wrap:wrap } .mday { min-height:64px } .mitem { display:none } }
 @media (max-width:1000px) { .panel.first { order:-1 } .day { grid-template-columns:1fr; height:auto } .cal { height:75vh } .top { grid-template-columns:1fr auto } .top .modes { grid-column:1/-1; grid-row:2 } }
 @media (max-width:600px) { .calhead { flex-wrap:wrap; padding:16px 16px 8px } .calhead .primary { width:100%; order:9 } .top, .day, .page { padding-left:16px; padding-right:16px } .panel, .card { padding:18px } .timer { font-size:64px } }

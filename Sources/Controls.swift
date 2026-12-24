@@ -31,7 +31,7 @@ extension EnvironmentValues { @Entry var fillRow = false }
 
 extension View {
     func bearingStyle() -> some View {
-        tint(.brand).buttonStyle(QuietButton()).toggleStyle(SwitchToggle()).font(.app(.body))
+        tint(.brand).preferredColorScheme(Store.shared.data.prefs.appearance.map { $0 == "dark" ? .dark : .light }).buttonStyle(QuietButton()).toggleStyle(SwitchToggle()).font(.app(.body))
     }
     func field() -> some View { modifier(FieldStyle()) }
 }
