@@ -82,6 +82,9 @@ h1 { font-size:30px; letter-spacing:-.02em; margin:0 0 6px } h2 { font-size:13px
 .week .blk { position:static; margin-bottom:8px }
 .chat { display:flex; flex-direction:column; gap:14px; margin:18px 0 } .msg { padding:12px 16px; border-radius:18px; max-width:85%; white-space:pre-wrap }
 .msg.user { align-self:flex-end; background:var(--brand); color:#fff } .msg.assistant { background:var(--card) }
+.msg.assistant { white-space:normal; max-width:100%; line-height:1.55 } .msg p, .brief p { margin:0 0 10px; white-space:pre-line } .msg p:last-child, .msg .visual:last-child { margin-bottom:0 }
+.msg .li, .msg .ol, .brief .li, .brief .ol { display:flex; gap:8px; margin-bottom:6px } .msg i, .brief i { font-style:normal; color:var(--mute) } .msg h3, .brief h3 { font-size:15px; margin:14px 0 6px }
+.visual { max-width:592px; box-sizing:border-box; margin:14px 0; padding:16px; border-radius:14px; background:var(--bg) } .visual svg { display:block; width:100%; max-width:560px; height:auto } .brief .visual { padding:12px } .brief p:first-of-type { margin-top:8px } .starters { flex-wrap:wrap; margin-bottom:12px }
 .actions { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px }
 .timer { font-size:84px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:-.03em }
 .ring { width:280px; height:280px; margin:10px auto; position:relative; display:grid; place-items:center } .ring svg { position:absolute; inset:0; transform:rotate(-90deg) }

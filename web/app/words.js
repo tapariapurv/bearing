@@ -68,7 +68,6 @@ export const WORDS = {
   "Coach": ["Coach", "Coach", "Coach", "कोच"],
   "Memory ·": ["Memoria ·", "Mémoire ·", "Gedächtnis ·", "स्मृति ·"],
   "New chat": ["Nuevo chat", "Nouveau chat", "Neuer Chat", "नई चैट"],
-  "Runs on Claude. It knows your goals, tasks, calendar and what it has learned about you.": ["Funciona con Claude. Conoce tus metas, tareas, calendario y lo que ha aprendido de ti.", "Fonctionne avec Claude. Il connaît vos objectifs, tâches, calendrier et ce qu'il a appris de vous.", "Läuft mit Claude. Er kennt deine Ziele, Aufgaben, deinen Kalender und was er über dich gelernt hat.", "Claude पर चलता है। यह आपके लक्ष्य, कार्य, कैलेंडर और आपके बारे में सीखी बातें जानता है।"],
   "Ask your coach, or tell it what to plan": ["Pregunta a tu coach o dile qué planificar", "Interrogez votre coach ou dites-lui quoi planifier", "Frag deinen Coach oder sag ihm, was er planen soll", "कोच से पूछें या बताएँ कि क्या योजना बनानी है"],
   "Journal": ["Diario", "Journal", "Tagebuch", "जर्नल"],
   "Recent": ["Recientes", "Récents", "Zuletzt", "हाल के"],
@@ -393,5 +392,15 @@ export const WORDS = {
   "How satisfied are you with each area, from 0 to 10? The lowest ones are worth a little attention next.": ["¿Qué satisfacción te da cada área, de 0 a 10? Las más bajas merecen algo de atención.", "Votre satisfaction dans chaque domaine, de 0 à 10 ? Les plus bas méritent un peu d'attention.", "Wie zufrieden bist du mit jedem Bereich, von 0 bis 10? Die niedrigsten verdienen als Nächstes Aufmerksamkeit.", "हर क्षेत्र से आप कितने संतुष्ट हैं, 0 से 10? सबसे कम वालों पर अब थोड़ा ध्यान दें।"],
   "Accent": ["Acento", "Accent", "Akzent", "एक्सेंट"],
   "Color theme": ["Tema de color", "Thème de couleurs", "Farbschema", "रंग थीम"],
-  "That code ran out. Try again.": ["Ese código caducó. Inténtalo de nuevo.", "Ce code a expiré. Réessayez.", "Der Code ist abgelaufen. Versuch es erneut.", "कोड की अवधि खत्म हुई। फिर कोशिश करें।"]
+  "That code ran out. Try again.": ["Ese código caducó. Inténtalo de nuevo.", "Ce code a expiré. Réessayez.", "Der Code ist abgelaufen. Versuch es erneut.", "कोड की अवधि खत्म हुई। फिर कोशिश करें।"],
+  "Runs on Claude. It knows your goals, tasks, calendar, focus history and what it has learned about you.": ["Funciona con Claude. Conoce tus metas, tareas, calendario, historial de concentración y lo que ha aprendido de ti.", "Fonctionne avec Claude. Il connaît vos objectifs, tâches, calendrier, historique de concentration et ce qu'il a appris sur vous.", "Läuft mit Claude. Er kennt deine Ziele, Aufgaben, deinen Kalender, deinen Fokusverlauf und was er über dich gelernt hat.", "Claude पर चलता है। यह आपके लक्ष्य, काम, कैलेंडर, फ़ोकस का इतिहास और आपके बारे में सीखी बातें जानता है।"],
+  "Morning brief": ["Resumen de la mañana", "Point du matin", "Morgenbriefing", "सुबह का सार"],
+  "Reply": ["Responder", "Répondre", "Antworten", "जवाब दें"],
+  "Hide": ["Ocultar", "Masquer", "Ausblenden", "छिपाएँ"],
+  "Your coach is writing it…": ["Tu coach lo está escribiendo…", "Votre coach l'écrit…", "Dein Coach schreibt es gerade…", "आपका कोच इसे लिख रहा है…"],
+  "What am I doing wrong?": ["¿Qué estoy haciendo mal?", "Qu'est-ce que je fais mal ?", "Was mache ich falsch?", "मैं क्या गलत कर रहा/रही हूँ?"],
+  "Show my week in charts": ["Muestra mi semana en gráficos", "Montre ma semaine en graphiques", "Zeig meine Woche in Diagrammen", "मेरा हफ़्ता चार्ट में दिखाओ"],
+  "Plan my day": ["Planifica mi día", "Planifie ma journée", "Plane meinen Tag", "मेरा दिन प्लान करो"],
+  "What should I drop?": ["¿Qué debería dejar?", "Que devrais-je laisser tomber ?", "Was sollte ich weglassen?", "मुझे क्या छोड़ देना चाहिए?"],
+  "Write a morning brief on Today": ["Escribir un resumen de la mañana en Hoy", "Écrire un point du matin dans Aujourd'hui", "Morgenbriefing auf Heute schreiben", "आज में सुबह का सार लिखें"]
 }

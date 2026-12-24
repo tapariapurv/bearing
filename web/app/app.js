@@ -7,6 +7,7 @@ import * as C from '../core.js'
 import { THEMES } from './themes.js'
 import { Views, Meta, tick, upcoming } from './more.js'
 import { Place, watchPlaces } from './places.js'
+import { system, parts, svg, BRIEF } from './coach.js'
 import { Connections, toLog, sendLog } from './connect.js'
 export { auth, notify, data, save, toast, BASE, tint, ls, go, addDays, sameDay, complete, TaskEditor }
 
@@ -81,26 +82,10 @@ const go = d => { jump = d; location.hash = 'Day' }
 const editArea = (id, f) => save(d => f(d.areas.find(a => a.id === id)))
 
 // ---- AI: Claude through /api/ai, with the same context and memory the Mac app uses ----
-const persona = `You are the Bearing coach: a direct but kind productivity coach. Name problems plainly, propose one specific change, and ask for approval. Principles: Goal, Plan, System: productivity means moving toward goals that matter, enjoyably and efficiently. Fewer goals, done better; help the person choose what to drop. Turn intentions into time on the calendar ("I will do X at time Y"). Protect deep work. Use the person's real data below; never invent facts about them. Keep replies short.`
 const actionGuide = `You can act on the person's schedule. Only when they ask you to change, plan, reschedule, add or create something, end your reply with one block:
 <actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"...","area":"class or project name or null"}]}</actions>
 "tasks" are to-do items; "changes" are calendar blocks. Omit empty keys. Never overlap events. Keep the prose before it to one or two sentences; they will review and apply it.
 Memory: when you learn something lasting about me (a preference, constraint, routine, recurring struggle, deadline, what works for me), add it on its own line as <remember>one short fact</remember>. Skip anything already in Memory. Most replies need none.`
-function context() {
-  const d = data, now = new Date(), k = C.dayKey()
-  let o = `Today is ${now.toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })}.\nCompass: ${d.compass || 'not set'}\n`
-  o += Object.keys(C.rituals(d)).length ? `One thing, weekly review and life check: ${JSON.stringify(C.rituals(d))}\n` : ''
-  o += 'Goals:\n' + C.goals(d).map(g => `- ${g.title} (${g.weeklyHours || 0} h/week, ${(C.focused(d, g.id, addDays(now, -7)) / 3600).toFixed(1)} h focused this week)${g.why ? ': ' + g.why : ''}`).join('\n') + '\n'
-  if (areas().length) o += 'Classes and projects: ' + areas().map(a => a.name + (a.subs?.length ? ` (${a.subs.join(', ')})` : '')).join('; ') + '\n'
-  const open = d.tasks.filter(t => !t.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1).slice(0, 60)
-  o += 'Open tasks:\n' + open.map(t => `- ${t.title}${t.due ? ' (due ' + C.dayKey(t.due) + ')' : ''}${C.areaName(d, t.areaID) ? ' [' + C.areaName(d, t.areaID) + ']' : ''}`).join('\n') + '\n'
-  const bl = d.blocks.filter(b => new Date(b.start) >= addDays(now, -1) && new Date(b.start) <= addDays(now, 7)).sort((a, b) => a.start < b.start ? -1 : 1)
-  o += 'Calendar blocks, next 7 days:\n' + bl.map(b => `- id ${b.id}: ${C.dayKey(b.start)} ${clock(b.start)}-${clock(b.end)} ${b.title}`).join('\n') + '\n'
-  if (d.memory?.length) o += 'Memory (what you\'ve learned about me):\n' + d.memory.map(f => '- ' + f).join('\n') + '\n'
-  const j = d.journal.filter(x => x.text && x.id <= k).sort((a, b) => a.id < b.id ? 1 : -1).slice(0, 3)
-  if (j.length) o += 'Recent journal:\n' + j.map(x => `- ${x.id}: ${x.text.slice(0, 300)}`).join('\n') + '\n'
-  return o
-}
 async function ai(messages, onTok, aiSessionId) {
   const r = await fetch(BASE + '/api/ai', { method: 'POST', headers: auth(), body: JSON.stringify({ model: data.prefs.models?.bearing || 'anthropic/claude-sonnet-5.5', messages, stream: !!onTok, max_tokens: 2048, ...(aiSessionId && { aiSessionId }) }) })
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error?.message || j.error || `The coach is unavailable (${r.status}).`) }
@@ -116,7 +101,7 @@ async function ai(messages, onTok, aiSessionId) {
 }
 const json = s => { try { return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)) } catch { return null } }
 function split(text) {
-  const shown = text.replace(/<remember>[^<]*(<\/remember>)?/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').trim()
+  const shown = text.replace(/<(remember|visual)>[\s\S]*?(<\/\1>|$)/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').trim()
   const m = /<actions>([\s\S]*?)<\/actions>/.exec(text)
   return [shown, m ? json(m[1]) : null]
 }
@@ -302,7 +287,7 @@ function DayPanel({ day, onPlan }) {
   const load = C.workload(data, day), next = upcoming().find(c => c.left >= 0)
   const [sheet, setSheet] = useState(null), review = C.latest(data.weekReviews), life = C.latest(data.lifeChecks)
   return html`<div class="panel first">${sheet === 'review' && html`<${ReviewModal} close=${() => setSheet(null)}/>`}${sheet === 'life' && html`<${LifeModal} close=${() => setSheet(null)}/>`}
-    ${k === C.dayKey() && html`<${OneThing}/>`}<div class="big">${pct}%</div><div class="bar"><i style=${`width:${pct}%`}/></div>
+    ${k === C.dayKey() && html`<${Brief}/><${OneThing}/>`}<div class="big">${pct}%</div><div class="bar"><i style=${`width:${pct}%`}/></div>
     <p class="sub small">${dur(focused)} focused / ${dur(planned)} planned · ${due.length} due</p>
     ${load.planned > 0 && html`<p class="small" style=${load.over ? 'color:var(--now);font-weight:600' : 'color:var(--mute)'}>${load.over ? fill('Overloaded: {0} of work for a {1} day. Move {2} elsewhere.', dur(load.planned * 60), dur(load.limit * 60), dur((load.planned - load.limit) * 60)) : fill('{0} left before the day is full', dur((load.limit - load.planned) * 60))}</p>`}
     <div class="pills">${steps.map(([l, on, f]) => html`<button class="pill" onClick=${f}><span class=${'dot' + (on ? ' on' : '')}>${on ? '✓' : ''}</span>${tr(l)}</button>`)}</div>
@@ -456,15 +441,35 @@ function Focus() {
 }
 
 // ---- Coach: chat on Claude, with memory ----
+const COLORS = { ink: 'var(--ink)', sub: 'var(--mute)', track: 'var(--line)', accent: 'var(--brand)' }
+const bold = t => t.split(/\*\*(.+?)\*\*/).map((x, i) => i % 2 ? html`<b>${x}</b>` : x.replace(/`([^`]+)`/g, '$1'))
+/** A coach reply: headings, lists and visuals. */
+const Reply = ({ text }) => parts(text).map(b => b.k === 'v' ? html`<div class="visual" dangerouslySetInnerHTML=${{ __html: svg(b.v, COLORS, 460) }}/>` : b.k === 'h' ? html`<h3>${bold(b.text)}</h3>`
+  : html`<p class=${b.k}>${b.k === 'li' ? html`<i>•</i>` : b.k === 'ol' ? html`<i>${b.n}.</i>` : ''}<span>${bold(b.text)}</span></p>`)
+const tongue = () => lang() && lang() !== 'en' ? `\nWrite it in ${LANGS.find(l => l[0] === lang())?.[1]}.` : ''
+let briefing = false
+/** The morning brief: written once a day, the first time Today is opened before noon, and shared by every device. */
+function Brief() {
+  const k = C.dayKey(), b = data.brief?.id === k ? data.brief : null, off = data.prefs.morningBrief === false, h = new Date().getHours()
+  useEffect(() => {
+    if (b || off || briefing || h < 4 || h >= 12 || ls('brief') === k || !data.goals.length && !data.tasks.length) return
+    briefing = true; ls('brief', k); rerender()
+    ai([{ role: 'system', content: system(data) }, { role: 'user', content: BRIEF + tongue() }]).then(text => text && save(d => { d.brief = { id: k, text } })).catch(() => {}).finally(() => { briefing = false; rerender() })
+  }, [k])
+  if (off || b?.hidden || !b && !briefing) return null
+  const chat = () => { save(d => { d.chat ||= []; if (!d.chat.some(m => m.text === b.text)) d.chat.push({ id: C.uuid(), role: 'assistant', text: b.text }) }); go('Coach') }
+  return html`<div class="card one brief"><span class="small mute">Morning brief</span>${b ? html`<${Reply} text=${b.text}/><div class="row"><button onClick=${chat}>Reply</button><button class="ghost" onClick=${() => save(d => { d.brief.hidden = true })}>Hide</button></div>` : html`<p class="mute">Your coach is writing it…</p>`}</div>`
+}
+const STARTERS = ['What am I doing wrong?', 'Show my week in charts', 'Plan my day', 'What should I drop?']
 function Coach() {
   const [v, setV] = useState(''), [busy, setBusy] = useState(false), [mem, setMem] = useState(false), end = useRef()
   useEffect(() => end.current?.scrollIntoView({ block: 'end' }))
-  const send = async () => {
-    const text = v.trim(); if (!text || busy) return; setV(''); setBusy(true)
+  const send = async said => {
+    const text = (said || v).trim(); if (!text || busy) return; setV(''); setBusy(true)
     const reply = { id: C.uuid(), role: 'assistant', text: '' }
     data.chat ||= []; data.chat.push({ id: C.uuid(), role: 'user', text }, reply); rerender()
     try {
-      const msgs = [{ role: 'system', content: persona + '\n\n' + actionGuide + '\n\n' + context() }, ...data.chat.slice(-13, -1).map(m => ({ role: m.role, content: split(m.text)[0] || m.text }))]
+      const msgs = [{ role: 'system', content: system(data) + '\n\n' + actionGuide }, ...data.chat.slice(-21, -1).map(m => ({ role: m.role, content: split(m.text)[0] || m.text }))]
       await ai(msgs, tok => { reply.text += tok; rerender() }, data.chat[0]?.id)
       learn(reply.text)
     } catch (e) { reply.text = e.message }
@@ -473,10 +478,11 @@ function Coach() {
   const apply = (m, x) => save(d => { perform(d, x); const y = d.chat.find(c => c.id === m.id); if (y) y.applied = true })
   return html`<div class="page" style="max-width:760px"><div class="row"><h1 class="grow">Coach</h1><button onClick=${() => setMem(true)}>Memory · ${data.memory?.length || 0}</button>
     <button class="ghost" onClick=${() => confirm('Start a new chat?') && save(d => { d.chat = [] })}>New chat</button></div>
-    <p class="sub">Runs on Claude. It knows your goals, tasks, calendar and what it has learned about you.</p>
+    <p class="sub">Runs on Claude. It knows your goals, tasks, calendar, focus history and what it has learned about you.</p>
     <div class="chat">${(data.chat || []).map(m => { const [shown, x] = split(m.text)
-      return html`<div class=${'msg ' + m.role}>${shown || (busy ? '…' : '')}${x && html`<div class="actions">${(x.changes || []).map(c => html`<div>${c.action} block: ${c.title || ''} ${c.day || ''} ${c.start || ''}</div>`)}${(x.tasks || []).map(t => html`<div>add task: ${t.title}</div>`)}
+      return html`<div class=${'msg ' + m.role}>${m.role === 'user' ? shown : m.text ? html`<${Reply} text=${m.text}/>` : busy ? '…' : ''}${x && html`<div class="actions">${(x.changes || []).map(c => html`<div>${c.action} block: ${c.title || ''} ${c.day || ''} ${c.start || ''}</div>`)}${(x.tasks || []).map(t => html`<div>add task: ${t.title}</div>`)}
         <button class="primary" style="margin-top:8px" disabled=${m.applied} onClick=${() => apply(m, x)}>${m.applied ? tr('Applied') : tr('Apply')}</button></div>`}</div>` })}<div ref=${end}/></div>
+    ${!data.chat?.length && html`<div class="row starters">${STARTERS.map(s => html`<button onClick=${() => send(tr(s))}>${tr(s)}</button>`)}</div>`}
     <form class="row" onSubmit=${e => { e.preventDefault(); send() }}><input placeholder="Ask your coach, or tell it what to plan" value=${v} onInput=${e => setV(e.target.value)}/><button class="primary" disabled=${busy}>${busy ? '…' : tr('Send')}</button></form>
     ${mem && html`<div class="modal" onClick=${e => e.target === e.currentTarget && setMem(false)}><div><h1 style="font-size:22px">What the coach remembers</h1><p class="sub small">It learns these from your chats and reflections and uses them in every plan and reply.</p>
       ${(data.memory || []).slice().reverse().map(f => html`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="grow">${f}</span><button class="ghost" title="Forget" onClick=${() => save(d => { d.memory = d.memory.filter(x => x !== f) })}>✕</button></div>`)}
@@ -524,7 +530,8 @@ function Settings() {
   const num = (k, l, def, min, max, step = 1) => html`<div class="field"><span>${tr(l)}</span><input type="number" min=${min} max=${max} step=${step} value=${p[k] ?? def} onChange=${e => set(k, +e.target.value)}/></div>`
   return html`<div class="page"><h1>Settings</h1><p class="sub">Voice capture, local models and Calendar sync run in the Mac and iPhone apps.</p>
     <h2>Coach</h2><div class="card"><div class="field"><span>Model</span><select value=${p.models?.bearing || 'anthropic/claude-sonnet-5.5'} onChange=${e => set('models', { ...(p.models || {}), bearing: e.target.value })}>
-      ${[['anthropic/claude-sonnet-5.5', 'Sonnet 5.5 (balanced)'], ['anthropic/claude-haiku-5.5', 'Haiku 5.5 (fastest)'], ['anthropic/claude-opus-5.5', 'Opus 5.5 (deepest)']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div></div>
+      ${[['anthropic/claude-sonnet-5.5', 'Sonnet 5.5 (balanced)'], ['anthropic/claude-haiku-5.5', 'Haiku 5.5 (fastest)'], ['anthropic/claude-opus-5.5', 'Opus 5.5 (deepest)']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>
+      <div class="field"><span>Write a morning brief on Today</span><input type="checkbox" checked=${p.morningBrief !== false} onChange=${e => set('morningBrief', e.target.checked)}/></div></div>
     <h2>Notifications</h2><div class="card"><div class="field"><span>Remind me when blocks start and focus ends (while a Bearing tab is open)</span>
       <input type="checkbox" checked=${n} onChange=${async () => { if (n) { ls('notify', false); setN(false) } else { const r = await Notification.requestPermission(); ls('notify', r === 'granted'); setN(r === 'granted'); r !== 'granted' && toast('Allow notifications for this site in your browser') } }}/></div></div>
     <h2>Planning</h2><div class="card">${num('blockMinutes', 'Time block length (minutes)', 60, 15, 240, 15)}${num('dayStart', 'Day starts at (hour)', 9, 0, 23)}${num('dayEnd', 'Day ends at (hour)', 19, 1, 24)}${num('buffer', 'Gap between blocks (minutes)', 0, 0, 60, 5)}
