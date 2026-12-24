@@ -169,6 +169,7 @@ func applyTodoist(_ r: TDResponse, to d: inout AppData) -> String? {
 struct CalEvent: Identifiable, Hashable {
     var id: String, title: String, start: Date, end: Date, allDay: Bool, color: Color, notes: String? = nil, info: EventInfo? = nil
     var series: String? = nil   // shared by every occurrence of a repeating event
+    var free = false            // marked "free": doesn't block planning
 }
 /// What an event's detail popover shows beyond its time.
 struct EventInfo: Hashable {
@@ -212,14 +213,14 @@ struct EventInfo: Hashable {
             let local = ekCache[k] ?? ek.events(matching: ek.predicateForEvents(withStart: from, end: to, calendars: nil)).map {
                 CalEvent(id: $0.eventIdentifier ?? UUID().uuidString, title: $0.title ?? "Busy", start: $0.startDate, end: $0.endDate, allDay: $0.isAllDay, color: Color(cgColor: $0.calendar.cgColor), notes: $0.notes,
                          info: EventInfo(location: $0.location, join: EventInfo.meeting(in: ($0.location ?? "") + " " + ($0.notes ?? "")) ?? $0.url?.absoluteString, link: nil, people: $0.attendees?.count),
-                         series: $0.hasRecurrenceRules ? $0.eventIdentifier : nil)
+                         series: $0.hasRecurrenceRules ? $0.eventIdentifier : nil, free: $0.availability == .free)
             }
             ekCache[k] = local; local.forEach(add)
         }
         let g = GoogleCalendar.shared
         let colors = Dictionary(g.calendars.map { ($0.id, $0.color) }, uniquingKeysWith: { a, _ in a })
         for e in g.events where e.start < to && e.end > from {
-            add(CalEvent(id: e.key, title: e.title, start: e.start, end: e.end, allDay: e.allDay, color: colors[e.cal] ?? .brand, notes: e.notes, info: e.info, series: e.series.map { "g:\(e.cal):\($0)" }))
+            add(CalEvent(id: e.key, title: e.title, start: e.start, end: e.end, allDay: e.allDay, color: colors[e.cal] ?? .brand, notes: e.notes, info: e.info, series: e.series.map { "g:\(e.cal):\($0)" }, free: e.free))
         }
         return out
     }

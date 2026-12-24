@@ -72,3 +72,11 @@ api.runtime.onMessage.addListener((m, _, reply) => {
   })()
   return true
 })
+
+// Right-click a page, link or selected text: the web app turns #add=<text> into a task for whoever is signed in there.
+const menu = () => api.contextMenus.removeAll(() => api.contextMenus.create({ id: 'add', title: 'Add to Bearing', contexts: ['page', 'selection', 'link'] }))
+api.runtime.onInstalled.addListener(menu); api.runtime.onStartup.addListener(menu)
+api.contextMenus.onClicked.addListener((i, tab) => {
+  const link = i.linkUrl || i.pageUrl || '', text = [i.selectionText?.trim().slice(0, 200) || (i.linkUrl ? '' : tab?.title), /^https?:/.test(link) && link.length < 280 ? link : ''].filter(Boolean).join(' ')
+  if (text) api.tabs.create({ url: 'https://bearing-planner.vercel.app/app/#add=' + encodeURIComponent(text) })
+})

@@ -102,7 +102,7 @@ struct Shell: View {
 struct ModeSwitch: View {
     @State private var nav = Nav.shared
     @Namespace private var pill
-    private let modes: [(page: Page, title: String, icon: String)] = [(.today, "Day", "doc.text"), (.week, "Week", "rectangle.split.3x1"), (.month, "Month", "calendar"), (.goals, "Goals", "scope"), (.projects, "Projects", "folder"), (.focus, "Focus", "timer"), (.coach, "Coach", "sparkles")]
+    private let modes: [(page: Page, title: String, icon: String)] = [(.today, "Day", "doc.text"), (.week, "Week", "rectangle.split.3x1"), (.month, "Month", "calendar"), (.goals, "Goals", "scope"), (.projects, "Projects", "folder"), (.views, "Views", "square.grid.2x2"), (.focus, "Focus", "timer"), (.coach, "Coach", "sparkles")]
     var body: some View {
         HStack(spacing: 2) {
             ForEach(modes, id: \.page) { m in
@@ -347,6 +347,7 @@ struct DayPanel: View {
                     GoalBar(value: Double(store.dayScore) / 100, color: .good)
                     Text("\(hm(sessions.reduce(0) { $0 + $1.seconds })) focused / \(hm(planned)) planned · \(open) due today").font(.app(.callout)).foregroundStyle(.secondary)
                 }
+                DayExtras()
                 DailyLoop()
                 Divider()
                 Text("Sessions").font(.app(size: 12, weight: .medium)).foregroundStyle(.secondary)

@@ -30,6 +30,7 @@ targets:
         INFOPLIST_KEY_NSMicrophoneUsageDescription: Bearing records voice notes and brain dumps.
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Bearing turns your voice notes into text.
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: Bearing shows your events and saves time blocks.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Bearing reminds you about a task when you arrive at its place.
         INFOPLIST_KEY_NSRemindersFullAccessUsageDescription: Bearing can bring in your reminders as tasks.
     dependencies:
       - target: BearingWidgets

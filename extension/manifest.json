@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Bearing Focus",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Blocks distracting sites and YouTube Shorts while you focus in Bearing, and shows how long you spend on them.",
-  "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs"],
+  "permissions": ["declarativeNetRequest", "storage", "alarms", "tabs", "contextMenus"],
   "host_permissions": ["http://127.0.0.1:47321/*"],
   "background": { "service_worker": "background.js", "scripts": ["background.js"] },
   "action": { "default_popup": "popup.html", "default_icon": "icon.png" },

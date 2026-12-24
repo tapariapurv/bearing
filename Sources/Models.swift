@@ -39,7 +39,18 @@ struct TaskItem: Codable, Identifiable, Hashable {
     var sub: String?           // sub-project tag inside a class
     var resources: [String]?   // links, Drive links, file paths
     var every: String?         // repeats, as a Todoist phrase: "every monday"
+    var subtasks: [Subtask]?, tags: [String]?, column: String?   // column: where it sits on a board
+    var estimate: Int?         // planned minutes
+    var starts: Date?          // first day on the timeline
+    var reminders: [Date]?, nag: Bool?   // nag: ring every minute until it's opened or done
+    var place: TaskPlace?      // iPhone: remind on arrival
+    var logged: Int?           // focus seconds already sent to Jira, GitLab and the like
 }
+struct Subtask: Codable, Identifiable, Hashable { var id = UUID(), title = "", done = false }
+struct TaskPlace: Codable, Hashable { var name = "", lat = 0.0, lon = 0.0 }
+struct Habit: Codable, Identifiable, Hashable { var id = UUID(), name = "", days: [String] = [] }
+struct Countdown: Codable, Identifiable, Hashable { var id = UUID(), title = "", date = Date() }
+struct TaskBoard: Codable, Identifiable, Hashable { var id = UUID(), name = "", columns: [String] = [], filter: String? }   // the last column marks tasks done
 struct Block: Codable, Identifiable, Hashable {
     var id = UUID()
     var title = ""
@@ -145,6 +156,9 @@ struct Prefs: Codable {
     var emailTasks: Bool?, emailGoals: Bool?, emailNews: Bool?   // email opt-ins read by the server: tasks and goals default off, news on
     var agentAccess: [String: String]?, agentKey: String?, webKey: String?   // agent permissions per scope, the hosted MCP server's secret, the web app's secret
     var hoverHints: Bool?, hintScope: HintScope?, hintStyle: HintStyle?   // hover previews: nil is on, everything, just the name
+    var hours: [String: [Int]]?   // working hours by weekday, "0" is Sunday; [0, 0] is a day off
+    var buffer: Int?, capacity: Int?, breakEvery: Int?, autoMove: Bool?   // minutes between blocks, minutes in a full day, break reminder
+    var appearance: String?, accent: String?, zone: String?   // "light" or "dark", hex color, second time zone
     var blockLength: Int { blockMinutes ?? 60 }
 }
 struct Profile: Codable, Hashable {
@@ -183,6 +197,7 @@ struct AppData: Codable {
     var weekReviews: [WeekReview]?
     var lifeChecks: [LifeCheck]?
     var memory: [String]?      // facts the coach chose to remember, newest last
+    var habits: [Habit]?, countdowns: [Countdown]?, boards: [TaskBoard]?
 }
 
 extension Date {
@@ -210,9 +225,10 @@ let goalColorNames = ["Sky", "Coral", "Teal", "Pink", "Green", "Lime", "Amber", 
 func goalColor(_ i: Int) -> Color { goalPalette[abs(i) % 8] }
 extension Color {
     /// Bearing green: primary actions and selection. Projects and goals bring their own colors.
-    static let brand = dyn(0x2E9E74, 0x5FD3A5)
+    static var brand: Color { accentHex.flatMap(Color.init(hex:)) ?? dyn(0x2E9E74, 0x5FD3A5) }
+    nonisolated(unsafe) static var accentHex: String?   // the chosen accent, copied from Prefs
     /// Pastel green (#E3F2EC) for selected rows, chips and soft fills.
-    static let brandSoft = dyn(0xE3F2EC, 0x1A3329)
+    static var brandSoft: Color { accentHex.flatMap(Color.init(hex:))?.opacity(0.16) ?? dyn(0xE3F2EC, 0x1A3329) }
     static let page = dyn(0xFFFFFF, 0x161618)
     static let chrome = dyn(0xF3F6F4, 0x0C0F0E)   // window background behind the floating panels
     static let surface = dyn(0xFFFFFF, 0x1B1C22)
@@ -241,7 +257,9 @@ extension Color {
     }()
     nonisolated static var isDemo: Bool { isTesting }
     nonisolated static var isTesting: Bool { CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--selftest") || CommandLine.arguments.contains("--coachtest") }
-    var data = AppData() { didSet { scheduleSave(); Sync.changed() } }
+    var data = AppData() { didSet { Color.accentHex = data.prefs.accent; scheduleSave(); Sync.changed() } }
+    var undos: [[(id: UUID, was: Block?)]] = []   // schedule changes, newest last
+    @ObservationIgnored var changing = false
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     private var file: URL { Self.dir.appendingPathComponent("data.json") }
 
@@ -264,7 +282,7 @@ extension Color {
 
     private func scheduleSave() {
         saveTask?.cancel()
-        saveTask = Task { try? await Task.sleep(for: .milliseconds(300)); if !Task.isCancelled { saveNow(); publishWidgets() } }
+        saveTask = Task { try? await Task.sleep(for: .milliseconds(300)); if !Task.isCancelled { saveNow(); publishWidgets(); Reminders.sync() } }
     }
     private func publishWidgets() {
         if !Store.isTesting { WidgetBridge.publish() }
@@ -330,8 +348,11 @@ extension Color {
     func toggleDone(_ t: TaskItem) {
         guard let i = data.tasks.firstIndex(where: { $0.id == t.id }) else { return }
         // A repeating task moves to its next date instead of closing; Todoist does the same on item_close.
-        if let e = t.every, !t.done { data.tasks[i].due = TaskParse.advance(e, from: t.due ?? Date()) }
-        else { data.tasks[i].done.toggle(); data.tasks[i].doneAt = data.tasks[i].done ? Date() : nil }
+        if let e = t.every, !t.done { 
+            let from = t.due ?? Date(), to = TaskParse.advance(e, from: from); data.tasks[i].due = to
+            data.tasks[i].reminders = t.reminders?.map { $0 + to.timeIntervalSince(from) }
+        } else { data.tasks[i].done.toggle(); data.tasks[i].doneAt = data.tasks[i].done ? Date() : nil }
+        if !t.done, data.prefs.autoMove == true { finishEarly(t) }
         if let tid = t.todoistID {
             data.outbox.append(TodoistCommand(type: t.every != nil || data.tasks[i].done ? "item_close" : "item_uncomplete", args: ["id": .string(tid)]))
             Todoist.shared.nudge()
@@ -350,13 +371,14 @@ extension Color {
 
     // MARK: Blocks
     @discardableResult func addBlock(_ b: Block) -> Block {
-        var b = b; b.eventID = CalendarService.shared.save(b); data.blocks.append(b); return b
+        change { var b = b; b.eventID = CalendarService.shared.save(b); data.blocks.append(b) }
+        return data.blocks.first { $0.id == b.id } ?? b
     }
     func updateBlock(_ b: Block) {
         guard let i = data.blocks.firstIndex(where: { $0.id == b.id }) else { return }
-        var b = b; b.eventID = CalendarService.shared.save(b); data.blocks[i] = b
+        change { var b = b; b.eventID = CalendarService.shared.save(b); data.blocks[i] = b }
     }
-    func deleteBlock(_ b: Block) { CalendarService.shared.remove(b); data.blocks.removeAll { $0.id == b.id } }
+    func deleteBlock(_ b: Block) { change { CalendarService.shared.remove(b); data.blocks.removeAll { $0.id == b.id } } }
     /// Links a class or project to a goal (or unlinks with nil) and fills in both sides on existing tasks.
     func link(area id: UUID, goal: UUID?) {
         guard let i = data.areas?.firstIndex(where: { $0.id == id }) else { return }
@@ -432,21 +454,13 @@ extension Color {
         return data.areas?.first { $0.id == a }?.tint ?? .gray
     }
     func block(task t: TaskItem, at start: Date, minutes: Int? = nil) {
-        let minutes = minutes ?? data.prefs.blockLength
+        let minutes = minutes ?? t.estimate ?? data.prefs.blockLength
         addBlock(Block(title: t.title, start: start, end: start.addingTimeInterval(Double(minutes) * 60), goalID: t.goalID, taskID: t.id))
     }
     /// Next free slot today (or tomorrow morning) for one-click time blocking.
-    func nextFreeSlot(minutes: Int? = nil, from base: Date = Date()) -> Date {
-        let minutes = minutes ?? data.prefs.blockLength, from = data.prefs.dayStart ?? 9, to = data.prefs.dayEnd ?? 19
-        let cal = Calendar.current
-        var t = cal.date(bySettingHour: cal.component(.hour, from: base) + 1, minute: 0, second: 0, of: base) ?? base
-        let busy = data.blocks.map { ($0.start, $0.end) } + CalendarService.shared.events(from: base, to: base.adding(days: 3)).map { ($0.start, $0.end) }
-        for _ in 0..<96 {
-            let h = cal.component(.hour, from: t)
-            if h < from || h >= to { t = cal.date(bySettingHour: from, minute: 0, second: 0, of: h < from ? t : t.adding(days: 1))!; continue }
-            let e = t.addingTimeInterval(Double(minutes) * 60)
-            if let clash = busy.first(where: { $0.0 < e && $0.1 > t }) { t = clash.1 } else { return t }
-        }
-        return t
+    func nextFreeSlot(minutes: Int? = nil, from base: Date = Date(), area: UUID? = nil) -> Date {
+        let need = Double(minutes ?? data.prefs.blockLength) * 60, cal = Calendar.current
+        let t = cal.dateInterval(of: .hour, for: base)?.end ?? base
+        return gaps(from: t, area: area).first { $0.end.timeIntervalSince($0.start) >= need }?.start ?? t
     }
 }

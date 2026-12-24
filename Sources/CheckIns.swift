@@ -43,17 +43,19 @@ struct CheckIn: Codable, Identifiable, Hashable {
     func start() { center.delegate = self; refresh() }
 
     /// Re-reads the setting. iOS can't run in the background, so its pings are queued ahead; the Mac app is always running and sends each one from tick().
-    // ponytail: iOS holds 64 pending notifications, so about 10 to 15 hours of pings; opening the app or answering one refills the queue
+    // ponytail: iOS holds 64 pending notifications, half kept for task reminders, so about 5 to 7 hours of pings; opening the app or answering one refills the queue
     func refresh() {
         guard !Store.isTesting else { return }
         lastSlot = Date()
         #if os(iOS)
-        center.removeAllPendingNotificationRequests()   // check-ins are the only ones ever scheduled ahead
+        Task {   // replaces its own pings only; task reminders are scheduled ahead too
+        center.removePendingNotificationRequests(withIdentifiers: await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("checkin-") })
         guard Self.on, !Focus.shared.active else { return }
         register()
-        for s in slots(after: Date(), limit: 60) {
-            center.add(UNNotificationRequest(identifier: "checkin-\(Int(s.timeIntervalSince1970))", content: content(s),
+        for s in slots(after: Date(), limit: 30) {
+            try? await center.add(UNNotificationRequest(identifier: "checkin-\(Int(s.timeIntervalSince1970))", content: content(s),
                 trigger: UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: s), repeats: false)))
+        }
         }
         #endif
     }
@@ -84,10 +86,13 @@ struct CheckIn: Codable, Identifiable, Hashable {
     }
 
     nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
-        done(n.request.content.categoryIdentifier == Self.category ? [.banner, .list, .sound] : [])
+        done([Self.category, Reminders.category].contains(n.request.content.categoryIdentifier) ? [.banner, .list, .sound] : [])
     }
     nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
         let n = r.notification.request.content, text = (r as? UNTextInputNotificationResponse)?.userText, action = r.actionIdentifier
+        if n.categoryIdentifier == Reminders.category, let id = n.userInfo["task"] as? String {
+            Task { @MainActor in Reminders.stop(id); Nav.shared.page = .tasks; done() }; return
+        }
         guard n.categoryIdentifier == Self.category, let end = n.userInfo["end"] as? Double, let m = n.userInfo["minutes"] as? Int else { done(); return }
         Task { @MainActor in
             defer { done() }

@@ -63,7 +63,7 @@ import Observation
         start = Date(); last = Date(); phase = .work; phaseLeft = workLength
         if minutes == nil { Store.shared.data.prefs.timerMode = self.mode }
         if !Store.isTesting {
-            Blocker.shared.engage()
+            Blocker.shared.engage(); Slack.focus(self)
             FloatingTimer.show()
             CheckIns.shared.refresh()
             if prefs.playOnFocus { Music.shared.play() }
@@ -81,7 +81,10 @@ import Observation
     func tick(_ dt: Double) {
         guard active else { return }
         if paused { if phase == .work { pausedFor += dt }; return }
-        if phase == .work { worked += dt }
+        if phase == .work {
+            let every = Double(prefs.breakEvery ?? 0) * 60, before = worked; worked += dt
+            if every > 0, mode != .pomodoro, Int(worked / every) > Int(before / every) { notify("Time for a short break", "You've focused for \(hm(worked)). Stand up and look away for a minute.") }
+        }
         guard mode != .stopwatch else { return }
         phaseLeft -= dt
         guard phaseLeft <= 0 else { return }
@@ -109,7 +112,7 @@ import Observation
     func finish() {
         guard active else { return }
         loop?.cancel(); loop = nil
-        phase = .idle; paused = false; exitAt = nil
+        Slack.focus(nil); phase = .idle; paused = false; exitAt = nil
         if !Store.isTesting { Blocker.shared.release(); FloatingTimer.hide(); if prefs.playOnFocus { Music.shared.pause() } }
         if worked >= 60 {
             let s = Session(title: title.isEmpty ? "Focus" : title, goalID: goalID, taskID: taskID, start: start, seconds: worked, pausedSeconds: pausedFor, distractions: distractions, activity: activity.isEmpty ? nil : Array(activity.values))

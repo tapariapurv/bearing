@@ -51,6 +51,7 @@ export function updateTask(d, t, ch) {
   if (ch.goalID !== undefined) ch.goalID ? t.goalID = ch.goalID : delete t.goalID
   if (ch.areaID !== undefined) ch.areaID ? t.areaID = ch.areaID : delete t.areaID
   if (ch.sub !== undefined) ch.sub ? t.sub = ch.sub : delete t.sub
+  for (const k of ['subtasks', 'estimate', 'tags', 'reminders', 'nag', 'column', 'resources', 'starts']) if (ch[k] !== undefined) { const v = ch[k]; v && (!Array.isArray(v) || v.length) ? t[k] = v : delete t[k] }
   link(d, t)
   if (ch.areaID !== undefined || ch.sub !== undefined) a.labels = labels(d, t)
   if (t.todoistID && Object.keys(a).length > 1) cmd(d, 'item_update', a)
@@ -63,16 +64,98 @@ export function addBlock(d, { title, start, minutes, goalID, taskID }) {
   if (goalID) b.goalID = goalID; if (taskID) b.taskID = taskID
   d.blocks.push(b); return b
 }
-export function nextFree(d, minutes, from = new Date()) {
-  const p = d.prefs, day = new Date(from); day.setHours(0, 0, 0, 0)
-  for (let i = 0; i < 14; i++, day.setDate(day.getDate() + 1)) {
-    const s = new Date(day).setHours(p.dayStart ?? 9), e = new Date(day).setHours(p.dayEnd ?? 19)
+/** [open, close] hours for a day: the project's own, then that weekday's, then the usual ones. [0, 0] is a day off. */
+export const hours = (d, day, areaID) => d.areas?.find(a => a.id === areaID)?.hours || d.prefs.hours?.[new Date(day).getDay()] || [d.prefs.dayStart ?? 9, d.prefs.dayEnd ?? 19]
+/** Free stretches [from, to] in ms inside working hours, keeping `prefs.buffer` minutes around every block. */
+export function* gaps(d, from = new Date(), areaID, days = 14) {
+  const day = new Date(from), buf = (d.prefs.buffer || 0) * 60000; day.setHours(0, 0, 0, 0)
+  for (let i = 0; i < days; i++, day.setDate(day.getDate() + 1)) {
+    const [h0, h1] = hours(d, day, areaID), s = new Date(day).setHours(h0), e = new Date(day).setHours(h1)
     let t = Math.max(s, Math.ceil(+from / 900000) * 900000)
-    const busy = d.blocks.map(b => [+new Date(b.start), +new Date(b.end)]).filter(([a, b]) => b > s && a < e).sort((x, y) => x[0] - y[0])
-    for (const [a, b] of busy) { if (a - t >= minutes * 60000) break; t = Math.max(t, b) }
-    if (e - t >= minutes * 60000) return new Date(t)
+    const busy = d.blocks.map(b => [+new Date(b.start) - buf, +new Date(b.end) + buf]).filter(([a, b]) => b > s && a < e).sort((x, y) => x[0] - y[0])
+    for (const [a, b] of busy) { if (a > t) yield [t, Math.min(a, e)]; t = Math.max(t, b) }
+    if (e > t) yield [t, e]
   }
+}
+export function nextFree(d, minutes, from = new Date(), areaID) {
+  for (const [a, b] of gaps(d, from, areaID)) if (b - a >= minutes * 60000) return new Date(a)
   return null
+}
+const mins = b => (new Date(b.end) - new Date(b.start)) / 60000
+/** Books what is left of a task's planned time into the next free gaps, in pieces of at least 30 minutes. */
+export function splitTask(d, t, from = new Date()) {
+  let left = (t.estimate || d.prefs.blockMinutes || 60) - d.blocks.filter(b => b.taskID === t.id && new Date(b.end) > from).reduce((a, b) => a + mins(b), 0)
+  const made = []
+  for (const [a, b] of [...gaps(d, from, t.areaID)]) {
+    if (left <= 0) break
+    const room = Math.floor((b - a) / 60000); if (room < Math.min(30, left)) continue
+    let m = Math.min(room, left); if (left - m > 0 && left - m < 30 && m >= 60) m -= 30 // no crumbs at the end
+    made.push(addBlock(d, { title: t.title, start: a, minutes: m, goalID: t.goalID, taskID: t.id })); left -= m
+  }
+  return made
+}
+/** Moves today's later task blocks off whatever they clash with. `pull` also slides them earlier. Calendar events stay put. */
+export function reflow(d, { now = new Date(), pull = false } = {}) {
+  const k = dayKey(now), free = b => b.taskID && !b.eventID && new Date(b.start) > now && dayKey(b.start) === k
+  const moving = d.blocks.filter(free).sort((a, b) => new Date(a.start) - new Date(b.start)), set = d.blocks.filter(b => !free(b)); let n = 0, after = +now
+  for (const b of moving) {
+    const s = +new Date(b.start), e = +new Date(b.end), hit = set.some(x => +new Date(x.start) < e && +new Date(x.end) > s)
+    const to = (hit || pull) && nextFree({ ...d, blocks: set }, mins(b), new Date(pull ? after : s), d.tasks.find(t => t.id === b.taskID)?.areaID)
+    if (to && +to !== s && (hit || +to < s) && (hit || dayKey(to) === k)) { b.start = iso(to); b.end = iso(+to + e - s); n++ }
+    set.push(b); after = +new Date(b.end)
+  }
+  return n
+}
+/** A task finished before its block ended: close the block now and slide the rest of the day up. */
+export function finishEarly(d, t, now = new Date()) {
+  const b = d.blocks.find(b => b.taskID === t.id && new Date(b.start) < now && new Date(b.end) > now); if (!b) return 0
+  b.end = iso(now); return reflow(d, { now, pull: true })
+}
+const words = s => new Set(low(s).match(/[\p{L}\p{N}]{3,}/gu) || [])
+/** Median minutes that similar finished tasks took (focus time, else planned time), or null. */
+export function suggestMinutes(d, title, areaID) {
+  const w = words(title), got = []
+  for (const t of d.tasks) {
+    if (!t.done) continue
+    const hit = [...words(t.title)].filter(x => w.has(x)).length; if (!hit) continue
+    const m = d.sessions.filter(s => s.taskID === t.id).reduce((a, s) => a + s.seconds / 60, 0) || t.estimate
+    if (m >= 1) got.push([hit + (areaID && t.areaID === areaID ? .5 : 0), m])
+  }
+  const m = got.sort((a, b) => b[0] - a[0]).slice(0, 5).map(x => x[1]).sort((a, b) => a - b)
+  return m.length ? Math.max(5, Math.round(m[m.length >> 1] / 5) * 5) : null
+}
+/** Minutes planned for a day (blocks, plus planned time of tasks due that have no block yet) against its limit. */
+export function workload(d, day = new Date()) {
+  const k = dayKey(day), on = d.blocks.filter(b => dayKey(b.start) === k), [a, b] = hours(d, day)
+  const planned = on.reduce((a, b) => a + mins(b), 0) + d.tasks.filter(t => !t.done && t.estimate && t.due && dayKey(t.due) === k && !on.some(b => b.taskID === t.id)).reduce((a, t) => a + t.estimate, 0)
+  const limit = d.prefs.capacity || (b - a) * 60; return { planned: Math.round(planned), limit, over: planned > limit }
+}
+/** Smart filter: every word must match. #tag  p1–p4  today  overdue  week  nodate  <30m  plain text. */
+export function matches(t, q, now = new Date()) {
+  const k = dayKey(now), due = t.due && dayKey(t.due), wk = dayKey(new Date(+now + 6 * 864e5))
+  return low(q).split(/\s+/).filter(Boolean).every(w => {
+    if (w[0] === '#') return (t.tags || []).some(x => low(x) === w.slice(1))
+    if (/^p[1-4]$/.test(w)) return (t.priority || 1) === 5 - w[1]
+    if (w === 'today') return due === k
+    if (w === 'overdue') return !!due && due < k
+    if (w === 'week') return !!due && due >= k && due <= wk
+    if (w === 'nodate') return !due
+    const m = /^<(\d+)m$/.exec(w); if (m) return t.estimate > 0 && t.estimate < +m[1]
+    return low(t.title + ' ' + (t.notes || '')).includes(w)
+  })
+}
+/** Eisenhower square: 0 do first, 1 schedule, 2 delegate, 3 drop. Important is P1 or P2; urgent is due by tomorrow. */
+export const quadrant = (t, now = new Date()) => (t.priority >= 3 ? 0 : 2) + (t.due && dayKey(t.due) <= dayKey(new Date(+now + 864e5)) ? 0 : 1)
+/** Days in a row a habit was done, up to today (or yesterday if today isn't ticked yet). */
+export function streak(days, now = new Date()) {
+  const has = new Set(days), x = new Date(now); x.setHours(12, 0, 0, 0); if (!has.has(dayKey(x))) x.setDate(x.getDate() - 1)
+  let n = 0; while (has.has(dayKey(x))) { n++; x.setDate(x.getDate() - 1) } return n
+}
+/** Focus sessions as CSV. Text that a spreadsheet would run as a formula is quoted off. */
+export function timesheet(d, since = new Date(0)) {
+  const c = s => { s = String(s ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+  return [['Date', 'Start', 'Minutes', 'Title', 'Class or project', 'Goal'], ...d.sessions.filter(s => new Date(s.start) >= since).sort((a, b) => new Date(a.start) - new Date(b.start)).map(s =>
+    [dayKey(s.start), new Date(s.start).toTimeString().slice(0, 5), Math.round(s.seconds / 60), s.title, areaName(d, d.tasks.find(t => t.id === s.taskID)?.areaID), goalTitle(d, s.goalID)])].map(r => r.map(c).join(',')).join('\n')
 }
 export const focused = (d, gid, since) => d.sessions.filter(s => s.goalID === gid && new Date(s.start) >= since).reduce((a, s) => a + s.seconds, 0)
 export const quality = s => { if (!(s.seconds > 0)) return 0; return Math.max(0, Math.round(s.seconds / (s.seconds + s.pausedSeconds) * 100) - s.distractions * 5) }

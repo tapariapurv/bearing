@@ -6,14 +6,14 @@ import AppKit
 #endif
 
 enum Page: String, CaseIterable, Identifiable {
-    case today = "Today", goals = "Goals", week = "Week", tasks = "Tasks", focus = "Focus", coach = "Coach", journal = "Journal", capture = "Capture", insights = "Insights", projects = "Projects", month = "Month"
+    case today = "Today", goals = "Goals", week = "Week", tasks = "Tasks", focus = "Focus", coach = "Coach", journal = "Journal", capture = "Capture", insights = "Insights", projects = "Projects", month = "Month", views = "Views"
     var id: String { rawValue }
     var icon: String { switch self {
         case .today: "sun.max"; case .goals: "scope"; case .week: "calendar"; case .tasks: "checklist"; case .focus: "timer"
-        case .coach: "bubble.left.and.text.bubble.right"; case .journal: "book"; case .capture: "waveform"; case .insights: "chart.bar"; case .projects: "folder"; case .month: "calendar.badge.clock" } }
+        case .coach: "bubble.left.and.text.bubble.right"; case .journal: "book"; case .capture: "waveform"; case .insights: "chart.bar"; case .projects: "folder"; case .month: "calendar.badge.clock"; case .views: "square.grid.2x2" } }
     var tint: Color { switch self {
         case .today: goalPalette[6]; case .goals: goalPalette[1]; case .week: goalPalette[0]; case .tasks: goalPalette[2]; case .focus: goalPalette[3]
-        case .coach: goalPalette[7]; case .journal: goalPalette[4]; case .capture: goalPalette[5]; case .insights: goalPalette[0]; case .projects: goalPalette[5]; case .month: goalPalette[0] } }
+        case .coach: goalPalette[7]; case .journal: goalPalette[4]; case .capture: goalPalette[5]; case .insights: goalPalette[0]; case .projects: goalPalette[5]; case .month: goalPalette[0]; case .views: goalPalette[4] } }
 }
 @Observable @MainActor final class Nav {
     static let shared = Nav()
@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             if let i = args.firstIndex(of: "--snapshot"), i + 2 < args.count { Snapshot.run(dir: args[i + 1], dark: args[i + 2] == "dark"); return }
             Blocker.shared.clearStale()
-            Todoist.shared.start(); Agents.shared.start(); FocusBeacon.shared.start(); CheckIns.shared.start(); WidgetBridge.publish()
+            Todoist.shared.start(); Agents.shared.start(); FocusBeacon.shared.start(); CheckIns.shared.start(); Reminders.sync(); WidgetBridge.publish()
             Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in Task { CheckIns.shared.tick(); await Sync.pull() } }   // brings in web and remote-agent changes
             if GoogleCalendar.shared.connected { GoogleCalendar.shared.start(); Task { await Sync.pull() } }
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
@@ -96,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             CommandGroup(after: .appInfo) { Button("Check for Updates…") { Task { await Updater.shared.check(manual: true) } } }
             CommandMenu("Go") {
                 ForEach(Array(Page.allCases.enumerated()), id: \.element) { i, p in
-                    Button(p.rawValue) { Nav.shared.page = p }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
+                    Button(p.rawValue) { Nav.shared.page = p }.keyboardShortcut(i < 10 ? KeyboardShortcut(KeyEquivalent(Character("\((i + 1) % 10)"))) : nil)
                 }
             }
             CommandMenu("Session") {
@@ -120,7 +120,7 @@ struct PageView: View {
     var body: some View {
         switch page {
         case .today: WeekPage(dayMode: true); case .goals: GoalsPage(); case .week: WeekPage(); case .tasks: TasksPage(); case .focus: FocusPage()
-        case .coach: CoachPage(); case .journal: JournalPage(); case .capture: CapturePage(); case .insights: InsightsPage(); case .projects: ProjectsPage(); case .month: MonthPage()
+        case .coach: CoachPage(); case .journal: JournalPage(); case .capture: CapturePage(); case .insights: InsightsPage(); case .projects: ProjectsPage(); case .month: MonthPage(); case .views: ViewsPage()
         }
     }
 }
@@ -634,6 +634,39 @@ extension Snapshot {
     rs.data = before
     let wf = Focus.shared; wf.begin(title: "Zebra", minutes: 5, warmUp: true); wf.tick(301)
     check(wf.active && wf.mode == .stopwatch && wf.worked == 301, "a five-minute start keeps counting"); wf.finish(); rs.data = before
+    do {
+        // Planning: hours, gaps, split, undo, auto-move, filters, reminders, importers.
+        let pl = Store.shared, keepData = pl.data; defer { pl.data = keepData }
+        pl.data = AppData(); pl.undos = []
+        let mon = Calendar.current.date(from: DateComponents(year: 2031, month: 3, day: 3))!, at = { (h: Double) in mon.addingTimeInterval(h * 3600) }
+        pl.data.prefs.hours = ["1": [9, 12], "2": [0, 0], "3": [9, 17]]; pl.data.prefs.buffer = 15
+        pl.data.blocks = [Block(title: "Busy", start: at(10), end: at(11))]
+        let gs = pl.gaps(from: at(8), days: 2)
+        check(gs.count == 2 && gs[0].duration == 45 * 60 && gs[1].start == at(11.25), "free time keeps hours, days off and gaps")
+        var big = TaskItem(title: "Write lab report"); big.estimate = 120; big.tags = ["bio"]; big.priority = 4; big.due = mon; pl.data.tasks = [big]
+        check(pl.split(big, from: at(8)) == 3 && pl.data.blocks.filter { $0.taskID == big.id }.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) } == 7200 && pl.split(big, from: at(8)) == 0, "a long task splits across gaps once")
+        pl.undoSchedule(); check(pl.data.blocks.count == 1 && pl.undos.isEmpty, "undo removes the whole split")
+        pl.block(task: big, at: at(9), minutes: 60); let work = pl.data.blocks.last!; pl.data.prefs.buffer = nil
+        pl.data.blocks.append(Block(title: "Clash", start: at(9.5), end: at(9.75))); pl.reflow(now: at(8))
+        check(pl.data.blocks.first { $0.id == work.id }?.start == at(11), "a clashing block moves to the next free time")
+        check(big.matches("#bio p1 lab", now: mon) && big.matches("today <150m", now: mon) && !big.matches("p2", now: mon) && !big.matches("nodate", now: mon) && big.quadrant == 1, "smart filters and matrix")
+        var ring = big; ring.reminders = [mon]; ring.nag = true
+        check(Reminders.due([ring], now: mon - 60).count == 15 && Reminders.due([ring], now: mon + 600).count == 4, "ringing repeats each minute for 15")
+        var finished = TaskItem(title: "Lab report draft"); finished.done = true; finished.estimate = 43; pl.data.tasks.append(finished)
+        check(pl.suggestMinutes("New lab report", area: nil) == 45, "estimates come from similar tasks")
+        pl.data.sessions = [Session(title: "=SUM(A1), \"x\"", start: mon, seconds: 1500)]
+        check(pl.timesheet.contains(",25,\"'=SUM(A1), \"\"x\"\"\","), "timesheet quotes text and defuses formulas")
+        check(Habit(name: "", days: [mon.adding(days: -2), mon.adding(days: -1)].map(\.dayKey)).streak(mon) == 2, "habit streak")
+        func got(_ t: Outsider, _ json: String, _ v: [String: String] = [:]) -> [Outside] { t.parse(try! JSONSerialization.jsonObject(with: Data(json.utf8)), v) }
+        let jira = got(.jira, #"{"issues":[{"key":"AB-1","fields":{"summary":"Fix","duedate":"2031-03-03"}}]}"#, ["host": "x.atlassian.net"])
+        check(jira == [Outside(title: "Fix", url: "https://x.atlassian.net/browse/AB-1", due: mon)] && pl.bringIn(jira) == 1 && pl.bringIn(jira) == 0, "imports once, with its date")
+        check(got(.github, #"[{"title":"A","html_url":"https://g/1"}]"#).count == 1 && got(.trello, #"[{"name":"A","url":"u","dueComplete":true},{"name":"B","url":"v"}]"#).map(\.title) == ["B"]
+            && got(.notion, #"{"results":[{"url":"u","properties":{"N":{"type":"title","title":[{"plain_text":"Hi"}]},"D":{"type":"date","date":{"start":"2031-03-03"}}}}]}"#) == [Outside(title: "Hi", url: "u", due: mon)]
+            && got(.clickup, #"{"tasks":[{"name":"C","url":"u","due_date":"\#(Int(mon.timeIntervalSince1970 * 1000))"}]}"#).first?.due == mon
+            && got(.fathom, #"{"items":[{"title":"M","url":"m","action_items":[{"description":"Do","completed":false,"recording_playback_url":"p"},{"description":"No","completed":true}]}]}"#).map(\.title) == ["Do"], "reads other services' replies")
+        let kv = ["host": "gl.example", "key": "k"]
+        check(Outsider.gitlab.worklog("https://gl.example/a/b/-/issues/7", seconds: 1500, title: "", kv)?.url == "https://gl.example/api/v4/projects/a%2Fb/issues/7/add_spent_time" && Outsider.gitlab.worklog("https://evil.example/a/b/-/issues/7", seconds: 1500, title: "", kv) == nil, "work logs go only to the saved server")
+    }
     Store.shared.data.tasks.removeAll { $0.title == "Zebra essay" || $0.title == "Zebra call" }
     check(!focusing && ag.coachRun("start_focus", ["title": "Zebra"]) == "Focusing on Zebra" && ag.coachRun("start_focus", [:]).contains("Already focusing")
           && ag.coachRun("stop_focus", [:]) == "Focus session ended" && !Focus.shared.active, "agents can start and stop focus")

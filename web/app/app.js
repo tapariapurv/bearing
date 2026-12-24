@@ -3,8 +3,10 @@
 // the coach runs on Claude through /api/ai.
 import { html, render, useState, useEffect, useRef } from './vendor/preact.js'
 import * as C from '../core.js'
+import { Views, Meta, tick, upcoming } from './more.js'
+export { data, save, toast, tint, ls, go, addDays, sameDay, complete, TaskEditor }
 
-const MODES = [['Day', 'Day'], ['Week', 'Week'], ['Month', 'Month'], ['Focus', 'Focus'], ['Projects', 'Projects'], ['Goals', 'Goals'], ['Coach', 'Coach'], ['Journal', 'Journal'], ['Insights', 'Stats']]
+const MODES = [['Day', 'Day'], ['Week', 'Week'], ['Month', 'Month'], ['Views', 'Views'], ['Focus', 'Focus'], ['Projects', 'Projects'], ['Goals', 'Goals'], ['Coach', 'Coach'], ['Journal', 'Journal'], ['Insights', 'Stats']]
 const PAL = ['#38BDF8', '#EF4444', '#14B8A6', '#E5409F', '#3FAE86', '#84CC16', '#F59E0B', '#64748B']
 const PALN = ['Sky', 'Coral', 'Teal', 'Pink', 'Green', 'Lime', 'Amber', 'Slate']
 const clock = d => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
@@ -27,12 +29,25 @@ const api = (method, body) => fetch(BASE + '/api/data', { method, headers: auth(
 const pull = () => ls('token') && !busy && !document.hidden && api('GET').catch(() => {})
 let queue = Promise.resolve()
 function save(fn) { // show the change now; send saves one at a time, replaying the change if the server copy moved on
-  const base = data; fn(data); rerender(); busy++
+  const base = data, old = JSON.stringify(data.blocks); fn(data); if (fn !== undoing && JSON.stringify(data.blocks) !== old) undos = [...undos, [JSON.parse(old), JSON.parse(JSON.stringify(data.blocks))]].slice(-20)
+  rerender(); busy++
   queue = queue.then(async () => {
     if (data !== base) fn(data)
     if (await api('PUT', { data, updateTime: rev }) === 409) { fn(data); await api('PUT', { data, updateTime: rev }) }
   }).catch(e => toast(`Not saved: ${e.message}`)).finally(() => busy--)
 }
+// Undo for the schedule: put back only the blocks that change touched, so edits synced from elsewhere stay.
+let undos = [], undoing
+function undo() {
+  const u = undos.pop(); if (!u) return toast('Nothing to undo')
+  const [was, now] = u, same = (a, b) => JSON.stringify(a) === JSON.stringify(b), by = (l, id) => l.find(b => b.id === id)
+  const ids = [...new Set([...was, ...now].map(b => b.id))].filter(id => !same(by(was, id), by(now, id)))
+  save(undoing = d => { d.blocks = [...d.blocks.filter(b => !ids.includes(b.id)), ...was.filter(b => ids.includes(b.id))] }); toast('Schedule change undone')
+}
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === 'z' && !e.target.closest?.('input,textarea,select')) { e.preventDefault(); undo() } })
+/** Every change to the plan goes through here, so clashes sort themselves out when that is switched on. */
+const plan = fn => save(d => { fn(d); if (d.prefs.autoMove) C.reflow(d) })
+const complete = id => save(d => { const t = C.task(d, id); C.setDone(d, t); if (t.done && d.prefs.autoMove) C.finishEarly(d, t) })
 // ponytail: every request is a Vercel function call, so pull only when the tab comes back and every 5 minutes while
 // it is in front; switch to Firestore listeners if Google sign-in is ever enabled.
 let last = Date.now(); const maybePull = (min = 60000) => Date.now() - last > min && (last = Date.now(), pull())
@@ -51,6 +66,7 @@ function tint(goalID, taskID) {
 const areas = () => data.areas.filter(a => !a.archived && !a.done)
 const aicon = a => a ? a.icon || (a.isClass ? '◆' : '■') : '○'
 let jump = null
+const go = d => { jump = d; location.hash = 'Day' }
 const editArea = (id, f) => save(d => f(d.areas.find(a => a.id === id)))
 
 // ---- AI: Claude through /api/ai, with the same context and memory the Mac app uses ----
@@ -119,14 +135,24 @@ setInterval(() => {
   if (!data?.blocks) return
   const now = Date.now(), seen = ls('seen') || {}
   for (const b of data.blocks) { const s = +new Date(b.start); if (s > now - 60000 && s <= now + 60000 && !seen[b.id]) { seen[b.id] = 1; notify(`Starting: ${b.title}`, `${clock(b.start)} – ${clock(b.end)}`) } }
+  for (const t of data.tasks) { if (t.done || !t.reminders) continue // a ringing reminder repeats each minute for half an hour, until the task is done or opened
+    for (const r of t.reminders) { const ago = now - new Date(r), n = Math.floor(ago / 60000), key = `${t.id}${r}${n}`
+      if (ago >= 0 && ago < (t.nag && !seen['hush' + t.id + r] ? 1800000 : 60000) && !seen[key]) { seen[key] = 1; notify(t.title, t.nag ? 'Reminder: open the task or finish it to stop' : 'Reminder') } } }
+  const every = data.prefs.breakEvery, run = ls('focus'); if (every && run && !run.pausedAt) { const n = Math.floor(((now - run.start) / 1000 - run.paused) / 60 / every); if (n > 0 && !seen[`br${run.start}${n}`]) { seen[`br${run.start}${n}`] = 1; notify('Time for a short break', `${n * every} minutes of focus so far`) } }
   const f = ls('focus'); if (f && !f.pausedAt && !f.told && now >= f.start + f.minutes * 60000 + f.paused * 1000) { f.told = 1; ls('focus', f); notify('Focus session done', f.title) }
   ls('seen', Object.fromEntries(Object.entries(seen).slice(-200)))
 }, 20000)
 
+// ---- Themes: light, dark or the system's, with any accent color ----
+function look() {
+  const p = data?.prefs || {}, r = document.documentElement; p.appearance ? r.dataset.look = p.appearance : delete r.dataset.look
+  p.accent ? r.style.setProperty('--accent', p.accent) : r.style.removeProperty('--accent'); r.toggleAttribute('data-accent', !!p.accent)
+}
+
 // ---- Shell ----
 function App() {
   const [, tick] = useState(0), [page, setPage] = useState(location.hash.slice(1) || 'Day')
-  rerender = () => tick(n => n + 1)
+  rerender = () => { look(); tick(n => n + 1) }
   useEffect(() => { ls('token') ? api('GET').catch(e => { data = { error: e.message }; rerender() }) : (user = null, rerender()) }, [])
   useEffect(() => { const f = () => location.hash.startsWith('#t=') ? (ls('token', location.hash.slice(3)), location.replace(location.pathname)) : setPage(location.hash.slice(1) || 'Day'); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   if (user === undefined && ls('token')) return null
@@ -138,7 +164,7 @@ function App() {
   // Links from the Android app: shared text becomes a task (in the fragment, so it never reaches a server log), and shortcuts start the timer.
   if (page.startsWith('add=')) { const t = decodeURIComponent(page.slice(4)).trim().slice(0, 500); setTimeout(() => { if (!location.hash.startsWith('#add=')) return; location.hash = 'Day'; if (t) { save(d => C.addTask(d, { title: t })); toast('Added to your tasks') } }) }
   if (page === 'five') setTimeout(() => { const o = C.oneThing(data); ls('focus') ? location.hash = 'Focus' : startFocus({ minutes: 5, warm: true, title: o?.title || 'Focus', goalID: '' }) })
-  const P = { Day, Week, Month, Focus, Projects, Goals, Coach, Journal, Insights, Settings }[page] || Day
+  const P = { Day, Week, Month, Views, Focus, Projects, Goals, Coach, Journal, Insights, Settings }[page] || Day
   const k = C.dayKey(), due = data.tasks.filter(t => !t.done && t.due && C.dayKey(t.due) <= k).length
   return html`<div class="top"><div class="logo"><img src="../icon.png" alt=""/>Bearing</div>
     <nav class="modes">${MODES.map(([id, l]) => html`<a href=${'#' + id} class=${id === page ? 'on' : ''}>${l}</a>`)}</nav>
@@ -153,12 +179,16 @@ function Day() {
     ${plan && html`<${PlanModal} close=${() => setPlan(null)}/>`}</div>`
 }
 function TasksPanel() {
-  const [done, setDone] = useState(false)
-  const open = t => done || !t.done
+  const [done, setDone] = useState(false), [q, setQ] = useState(''), saved = (data.views || []).filter(v => v.filter), tags = [...new Set(data.tasks.filter(t => !t.done).flatMap(t => t.tags || []))].sort()
+  const open = t => (done || !t.done) && C.matches(t, q)
+  const keep = () => { const name = prompt('Name this filter', q)?.trim(); const v = { id: C.uuid(), name, icon: 'line.3.horizontal.decrease.circle', group: 'None', sort: 'Due date', showDone: false, filter: q.trim() }; if (name) save(d => { d.views = [...(d.views || []), v] }) }
   const list = [...areas().map(a => ({ a, c: areaTint(a), tasks: data.tasks.filter(t => t.areaID === a.id && open(t)) })),
     { a: null, c: '#A1A1AA', tasks: data.tasks.filter(t => open(t) && !areas().some(a => a.id === t.areaID)) }]
   return html`<div class="panel"><div class="ptitle"><span class="grow">All tasks</span><label class="small mute row" style="gap:6px"><input type="checkbox" class="switch" checked=${done} onChange=${() => setDone(!done)}/>Done</label></div>
-    ${list.map(({ a, c, tasks }) => html`<div class="group" style="--c:${c}">
+    <div class="row" style="gap:6px;margin:8px 0"><input class="grow" type="search" aria-label="Filter tasks" placeholder="Filter: #tag p1 today <30m" title="Words must all match: #tag, p1 to p4, today, overdue, week, nodate, <30m, or any text" value=${q} onInput=${e => setQ(e.target.value)}/>${q.trim() && !saved.some(v => v.filter === q.trim()) && html`<button class="ghost" onClick=${keep}>Save</button>`}</div>
+    ${saved.length + tags.length > 0 && html`<div class="row wrap" style="gap:6px;margin-bottom:8px">${saved.map(v => html`<span class="chip" style="--c:var(--brand)"><button style="opacity:1" onClick=${() => setQ(q === v.filter ? '' : v.filter)}>${v.name}</button><button aria-label=${`Delete ${v.name}`} onClick=${() => confirm(`Delete the filter "${v.name}"?`) && save(d => { d.views = d.views.filter(x => x.id !== v.id) })}>×</button></span>`)}
+      ${tags.map(x => html`<button class="tag" onClick=${() => setQ(q === '#' + x ? '' : '#' + x)}>#${x}</button>`)}</div>`}
+    ${(q ? list.filter(g => g.tasks.length) : list).map(({ a, c, tasks }) => html`<div class="group" style="--c:${c}">
       <div class="ghead"><span class="gicon">${aicon(a)}</span>${a?.name || 'Unsorted'}</div>
       ${tasks.filter(t => !t.sub).map(t => html`<${TaskRow} t=${t} key=${t.id}/>`)}
       <${AddRow} areaID=${a?.id}/>
@@ -169,25 +199,39 @@ function TasksPanel() {
 function TaskRow({ t, sub }) {
   const [edit, setEdit] = useState(false)
   return html`<div class=${'task' + (sub ? ' sub' : '') + (t.done ? ' done' : '')} draggable="true" onDragStart=${e => e.dataTransfer.setData('text/task', t.id)}>
-    <button class=${'check' + (t.done ? ' on' : '')} aria-label="Complete" onClick=${() => save(d => C.setDone(d, C.task(d, t.id)))}>${t.done ? '✓' : ''}</button>
+    <button class=${'check' + (t.done ? ' on' : '')} aria-label="Complete" onClick=${() => complete(t.id)}>${t.done ? '✓' : ''}</button>
     <div class="t" onClick=${() => setEdit(true)} style="cursor:pointer">${t.title}
-      ${(t.due || t.goalID) && html`<div class="meta">${[t.due && new Date(t.due).toLocaleDateString([], { month: 'short', day: 'numeric' }), C.goalTitle(data, t.goalID)].filter(Boolean).join(' · ')}</div>`}</div>
+      <${Meta} t=${t} extra=${C.goalTitle(data, t.goalID)}/></div>
     ${edit && html`<${TaskEditor} t=${t} close=${() => setEdit(false)}/>`}</div>`
 }
 function TaskEditor({ t, close }) {
   const ch = (k, v) => save(d => C.updateTask(d, C.task(d, t.id), { [k]: v })), a = data.areas.find(x => x.id === t.areaID)
-  const block = () => { const m = data.prefs.blockMinutes || 60, s = C.nextFree(data, m); if (!s) return toast('No free slot in the next two weeks'); save(d => C.addBlock(d, { title: t.title, start: s, minutes: m, goalID: t.goalID, taskID: t.id })); toast(`Blocked ${dayName(s)} ${clock(s)}`); close() }
+  const block = () => { const m = t.estimate || data.prefs.blockMinutes || 60, s = C.nextFree(data, m, new Date(), t.areaID); if (!s) return toast('No free slot that long in the next two weeks. Try Split.'); plan(d => C.addBlock(d, { title: t.title, start: s, minutes: m, goalID: t.goalID, taskID: t.id })); toast(`Blocked ${dayName(s)} ${clock(s)}`); close() }
+  const split = () => { const now = new Date(), n = C.splitTask(structuredClone(data), t, now).length; if (!n) return toast('Its planned time is already booked, or nothing is free'); save(d => { C.splitTask(d, C.task(d, t.id), now) }); toast(`Booked in ${n} piece${n === 1 ? '' : 's'}`); close() }
+  const guess = !t.estimate && C.suggestMinutes(data, t.title, t.areaID), subs = t.subtasks || [], rem = t.reminders || [], local = d => `${C.dayKey(d)}T${clock(d)}`
+  useEffect(() => { const s = ls('seen') || {}; for (const r of rem) if (new Date(r) <= new Date()) s['hush' + t.id + r] = 1; ls('seen', s) }, [])
+  const list = (k, l) => ch(k, l)
   return html`<div class="modal" onClick=${e => e.target === e.currentTarget && close()}><div>
     <input class="plain" style="font-size:20px;font-weight:700" value=${t.title} onChange=${e => ch('title', e.target.value)}/>
     <div class="field"><span>Due</span><input type="date" value=${t.due ? C.dayKey(t.due) : ''} onChange=${e => ch('due', C.parseDay(e.target.value))}/></div>
+    <div class="field"><span>Starts</span><input type="date" value=${t.starts ? C.dayKey(t.starts) : ''} onChange=${e => ch('starts', e.target.value ? C.iso(C.parseDay(e.target.value)) : null)}/></div>
+    <div class="field"><span>Planned time (minutes)${guess && html` <button class="tag" onClick=${() => ch('estimate', guess)}>Similar tasks took ${guess}m</button>`}</span><input type="number" min="5" max="6000" step="5" value=${t.estimate || ''} onChange=${e => ch('estimate', Math.max(0, Math.round(+e.target.value)) || null)}/></div>
+    <div class="field"><span>Tags</span><input placeholder="deep, errands" value=${(t.tags || []).join(', ')} onChange=${e => ch('tags', [...new Set(e.target.value.split(/[,\s]+/).map(x => x.replace(/^#+/, '')).filter(Boolean))])}/></div>
+    <div class="field" style="align-items:flex-start"><span>Reminders<div class="small mute">On the web these need Bearing open in a tab</div></span><div style="text-align:right">${rem.map(r => html`<div class="small">${day2(r)} <button class="ghost" style="padding:0 6px" aria-label="Remove reminder" onClick=${() => list('reminders', rem.filter(x => x !== r))}>×</button></div>`)}
+      <input type="datetime-local" aria-label="Add a reminder" min=${local(new Date())} onChange=${e => { if (!e.target.value) return; const r = C.iso(e.target.value); e.target.value = ''; if (!rem.includes(r)) list('reminders', [...rem, r].sort()) }}/></div></div>
+    ${rem.length > 0 && html`<div class="field"><span>Keep ringing until I open or finish it</span><input type="checkbox" class="switch" checked=${!!t.nag} onChange=${e => ch('nag', e.target.checked)}/></div>`}
     <div class="field"><span>Class or project</span><select value=${t.areaID || ''} onChange=${e => save(d => C.updateTask(d, C.task(d, t.id), { areaID: e.target.value || null, sub: null }))}><option value="">None</option>${areas().map(x => html`<option value=${x.id}>${x.name}</option>`)}</select></div>
     ${a?.subs?.length > 0 && html`<div class="field"><span>Sub-project</span><select value=${t.sub || ''} onChange=${e => ch('sub', e.target.value || null)}><option value="">None</option>${a.subs.map(s => html`<option>${s}</option>`)}</select></div>`}
     <div class="field"><span>Goal</span><select value=${t.goalID || ''} onChange=${e => ch('goalID', e.target.value || null)}><option value="">None</option>${C.goals(data).map(g => html`<option value=${g.id}>${g.title}</option>`)}</select></div>
     <div class="field"><span>Priority</span><select value=${t.priority} onChange=${e => ch('priority', +e.target.value)}>${[4, 3, 2, 1].map(p => html`<option value=${p}>${p === 1 ? 'Normal' : 'P' + (5 - p)}</option>`)}</select></div>
+    <div style="margin-top:12px">${subs.map(x => html`<div class="row" style="padding:3px 0"><button class=${'check' + (x.done ? ' on' : '')} aria-label=${`Complete ${x.title}`} onClick=${() => list('subtasks', subs.map(y => y.id === x.id ? { ...y, done: !y.done } : y))}>${x.done ? '✓' : ''}</button><span class="grow" style=${x.done ? 'opacity:.5;text-decoration:line-through' : ''}>${x.title}</span><button class="ghost" style="padding:0 8px" aria-label=${`Delete ${x.title}`} onClick=${() => list('subtasks', subs.filter(y => y.id !== x.id))}>×</button></div>`)}
+      <form onSubmit=${e => { e.preventDefault(); const v = e.target.s.value.trim(); if (v) list('subtasks', [...subs, { id: C.uuid(), title: v, done: false }]); e.target.reset() }}><input name="s" placeholder="+ Add a sub-task" autocomplete="off"/></form></div>
     <textarea style="margin-top:12px;min-height:80px" placeholder="Notes" onChange=${e => ch('notes', e.target.value)}>${t.notes}</textarea>
-    ${t.resources?.map(r => html`<div><a href=${r} target="_blank" rel="noopener" class="small">${r}</a></div>`)}
-    <div class="row" style="margin-top:18px"><button onClick=${block}>Block time</button><button class="ghost" onClick=${() => { if (confirm(`Delete "${t.title}"?`)) { save(d => C.deleteTask(d, C.task(d, t.id))); close() } }}>Delete</button><span class="grow"/><button class="primary" onClick=${close}>Done</button></div></div></div>`
+    ${t.resources?.map(r => html`<div class="row small">${/^https?:/i.test(r) ? html`<a class="grow" href=${r} target="_blank" rel="noopener">${r}</a>` : html`<span class="grow mute" title="A file on your Mac">${r}</span>`}<button class="ghost" style="padding:0 8px" aria-label="Remove link" onClick=${() => ch('resources', t.resources.filter(x => x !== r))}>×</button></div>`)}
+    <form onSubmit=${e => { e.preventDefault(); const v = e.target.l.value.trim(); if (v) ch('resources', [...new Set([...(t.resources || []), v])]); e.target.reset() }}><input name="l" type="url" placeholder="+ Attach a link (image, file or page)" autocomplete="off"/></form>
+    <div class="row" style="margin-top:18px"><button onClick=${block}>Block time</button><button onClick=${split} title="Spread the planned time over free gaps">Split</button><button class="ghost" onClick=${() => { if (confirm(`Delete "${t.title}"?`)) { save(d => C.deleteTask(d, C.task(d, t.id))); close() } }}>Delete</button><span class="grow"/><button class="primary" onClick=${close}>Done</button></div></div></div>`
 }
+const day2 = r => `${new Date(r).toLocaleDateString([], { month: 'short', day: 'numeric' })} ${clock(r)}`
 function AddRow({ areaID, sub }) {
   const [v, setV] = useState('')
   return html`<form class=${'addrow' + (sub ? ' sub' : '')} style=${sub ? 'padding-left:72px' : ''} onSubmit=${e => { e.preventDefault(); if (v.trim()) save(d => C.addTask(d, { title: v.trim(), areaID, sub })); setV('') }}>
@@ -202,16 +246,17 @@ function Calendar({ day, setDay, onPlan }) {
   useEffect(() => { if (ref.current) ref.current.scrollTop = isToday ? Math.max(0, y(new Date()) - 160) : 0 }, [C.dayKey(day)])
   const blocks = data.blocks.filter(b => sameDay(b.start, day)), sess = data.sessions.filter(s => sameDay(s.start, day))
   const at = e => { const r = e.currentTarget.getBoundingClientRect(), m = Math.floor((e.clientY - r.top) / HPX * 4) / 4; const s = new Date(base); s.setMinutes(m * 60); return s }
-  const add = e => { const s = at(e), title = prompt(`New block at ${clock(s)}`); if (title) save(d => C.addBlock(d, { title, start: s, minutes: p.blockMinutes || 60 })) }
-  const drop = e => { e.preventDefault(); setOver(false); const id = e.dataTransfer.getData('text/task'), tk = data.tasks.find(x => x.id === id); if (tk) { const s = at(e); save(d => C.addBlock(d, { title: tk.title, start: s, minutes: p.blockMinutes || 60, goalID: tk.goalID, taskID: tk.id })) } }
+  const add = e => { const s = at(e), title = prompt(`New block at ${clock(s)}`); if (title) plan(d => C.addBlock(d, { title, start: s, minutes: p.blockMinutes || 60 })) }
+  const drop = e => { e.preventDefault(); setOver(false); const id = e.dataTransfer.getData('text/task'), tk = data.tasks.find(x => x.id === id); if (tk) { const s = at(e); plan(d => C.addBlock(d, { title: tk.title, start: s, minutes: tk.estimate || p.blockMinutes || 60, goalID: tk.goalID, taskID: tk.id })) } }
   const editBlock = (e, b) => { e.stopPropagation(); const v = prompt('Rename the block, or clear the name to delete it', b.title); if (v === null) return; save(d => { if (!v.trim()) d.blocks = d.blocks.filter(x => x.id !== b.id); else d.blocks.find(x => x.id === b.id).title = v.trim() }) }
+  const zone = p.zone, there = d => { try { return new Date(d).toLocaleTimeString([], { timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false }) } catch { return '' } }
   return html`<div class="panel cal"><div class="calhead"><button class="ghost" onClick=${() => setDay(addDays(day, -1))} aria-label="Previous day">‹</button>
     <button class="ghost" onClick=${() => setDay(addDays(day, 1))} aria-label="Next day">›</button><button disabled=${isToday} onClick=${() => setDay(new Date())}>Today</button>
     <div class="grow" style="text-align:center;font-weight:700;font-size:18px">${day.toLocaleDateString([], { weekday: 'short' })}<span class="dnum" style=${isToday ? '' : 'background:var(--hover);color:var(--ink)'}>${day.getDate()}</span></div>
-    <button class="primary" onClick=${onPlan}>Plan with Coach</button></div>
+    ${undos.length > 0 && html`<button class="ghost" title="Undo the last schedule change (⌘Z)" onClick=${undo}>Undo</button>`}<button class="primary" onClick=${onPlan}>Plan with Coach</button></div>
     <div class="cols"><span/><span>Planned</span><span>Actual</span></div>
     <div class="grid" ref=${ref}><div class="hours" style=${`height:${(h1 - h0) * HPX}px`}>
-      ${[...Array(h1 - h0)].map((_, i) => html`<div class="hl" style=${`top:${i * HPX}px`}/><span class="hlab" style=${`top:${i * HPX}px`}>${String(h0 + i).padStart(2, '0')}:00</span>`)}
+      ${[...Array(h1 - h0)].map((_, i) => html`<div class="hl" style=${`top:${i * HPX}px`}/><span class="hlab" style=${`top:${i * HPX}px`}>${String(h0 + i).padStart(2, '0')}:00${zone && html`<br/><span style="color:var(--faint)">${there(+base + i * 3600000)}</span>`}</span>`)}
       <div class=${'lane plan' + (over ? ' over' : '')} style="height:100%" onClick=${add} onDragOver=${e => { e.preventDefault(); setOver(true) }} onDragLeave=${() => setOver(false)} onDrop=${drop}>
         ${blocks.map(b => html`<div class=${'blk' + (b.done ? ' done' : '')} style=${`--c:${tint(b.goalID, b.taskID)};top:${y(b.start)}px;height:${Math.max(24, y(b.end) - y(b.start) - 2)}px`} onClick=${e => editBlock(e, b)}><b>${b.title}</b>${clock(b.start)} – ${clock(b.end)}</div>`)}</div>
       <div class="lane act" style="height:100%">${sess.map(s => { const e = +new Date(s.start) + (s.seconds + s.pausedSeconds) * 1000
@@ -225,13 +270,17 @@ function DayPanel({ day, onPlan }) {
   const planned = data.blocks.filter(b => sameDay(b.start, day)).reduce((a, b) => a + (new Date(b.end) - new Date(b.start)) / 1000, 0)
   const due = data.tasks.filter(t => !t.done && t.due && C.dayKey(t.due) <= k), pct = planned ? Math.min(100, Math.round(focused / planned * 100)) : 0
   const j = data.journal.find(x => x.id === k), steps = [['Plan', planned > 0, onPlan], ['Focus', focused > 0, () => location.hash = 'Focus'], ['Reflect', !!j?.text, () => location.hash = 'Journal']]
+  const load = C.workload(data, day), next = upcoming().find(c => c.left >= 0)
   const [sheet, setSheet] = useState(null), review = C.latest(data.weekReviews), life = C.latest(data.lifeChecks)
   return html`<div class="panel first">${sheet === 'review' && html`<${ReviewModal} close=${() => setSheet(null)}/>`}${sheet === 'life' && html`<${LifeModal} close=${() => setSheet(null)}/>`}
     ${k === C.dayKey() && html`<${OneThing}/>`}<div class="big">${pct}%</div><div class="bar"><i style=${`width:${pct}%`}/></div>
     <p class="sub small">${dur(focused)} focused / ${dur(planned)} planned · ${due.length} due</p>
+    ${load.planned > 0 && html`<p class="small" style=${load.over ? 'color:var(--now);font-weight:600' : 'color:var(--mute)'}>${load.over ? `Overloaded: ${dur(load.planned * 60)} of work for a ${dur(load.limit * 60)} day. Move ${dur((load.planned - load.limit) * 60)} elsewhere.` : `${dur((load.limit - load.planned) * 60)} left before the day is full`}</p>`}
     <div class="pills">${steps.map(([l, on, f]) => html`<button class="pill" onClick=${f}><span class=${'dot' + (on ? ' on' : '')}>${on ? '✓' : ''}</span>${l}</button>`)}</div>
     <div class="pills">${[['Weekly review', review?.id > C.dayKey(addDays(new Date(), -7)), 'review'], ['Life check', life?.id > C.dayKey(addDays(new Date(), -30)), 'life']].map(([l, on, s]) => html`<button class="pill" onClick=${() => setSheet(s)}><span class=${'dot' + (on ? ' on' : '')}>${on ? '✓' : ''}</span>${l}</button>`)}</div>
-    ${due.length > 0 && html`<div class="sect"><h3>Due</h3>${due.map(t => html`<div class="row small" style="padding:4px 0"><button class="check" style=${`--c:${tint(t.goalID, t.id)}`} onClick=${() => save(d => C.setDone(d, C.task(d, t.id)))}/>${t.title}</div>`)}</div>`}
+    ${data.habits?.length > 0 && html`<div class="pills">${data.habits.map(h => { const on = h.days.includes(k); return html`<button class="pill" aria-pressed=${on} onClick=${() => tick(h, k)}><span class=${'dot' + (on ? ' on' : '')}>${on ? '✓' : ''}</span>${h.name}</button>` })}</div>`}
+    ${next && html`<p class="small mute">${next.left ? `${next.left} day${next.left === 1 ? '' : 's'} to ${next.title}` : `${next.title} is today`}</p>`}
+    ${due.length > 0 && html`<div class="sect"><h3>Due</h3>${due.map(t => html`<div class="row small" style="padding:4px 0"><button class="check" style=${`--c:${tint(t.goalID, t.id)}`} aria-label="Complete" onClick=${() => complete(t.id)}/>${t.title}</div>`)}</div>`}
     <div class="sect"><h3>Sessions</h3>${data.sessions.filter(s => sameDay(s.start, day)).map(s => html`<div class="row" style="padding:4px 0"><span class="sw" style=${`--c:${tint(s.goalID, s.taskID)};width:8px;height:8px`}/><div class="grow">${s.title || 'Focus'}<div class="small mute">${clock(s.start)} · ${dur(s.seconds)}</div></div><b>${C.quality(s)}%</b></div>`)}
       ${!data.sessions.some(s => sameDay(s.start, day)) && html`<p class="sub small">No focus sessions yet.</p>`}</div>
     <div class="sect"><h3>Notes</h3><textarea key=${k} placeholder="How did the day go?" onChange=${e => save(d => C.writeJournal(d, k, e.target.value, true))}>${j?.text || ''}</textarea></div></div>`
@@ -333,7 +382,6 @@ function Projects() {
 function Month() {
   const [m, setM] = useState(() => { const d = new Date(); d.setDate(1); return d })
   const first = addDays(m, -((m.getDay() + 6) % 7)), days = [...Array(42)].map((_, i) => addDays(first, i))
-  const go = d => { jump = d; location.hash = 'Day' }
   return html`<div class="page" style="max-width:1400px"><div class="row wrap" style="margin-bottom:18px"><h1 class="grow">${m.toLocaleDateString([], { month: 'long', year: 'numeric' })}</h1>
     <button class="ghost" aria-label="Previous month" onClick=${() => setM(new Date(m.getFullYear(), m.getMonth() - 1, 1))}>‹</button><button onClick=${() => { const d = new Date(); d.setDate(1); setM(d) }}>This month</button><button class="ghost" aria-label="Next month" onClick=${() => setM(new Date(m.getFullYear(), m.getMonth() + 1, 1))}>›</button></div>
     <div class="month">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => html`<div class="small mute" style="padding:0 8px">${d}</div>`)}
@@ -419,7 +467,7 @@ function Insights() {
   const days = [...Array(Math.min(span, 31))].map((_, i) => addDays(new Date(), i - Math.min(span, 31) + 1)), fx = d => ss.filter(s => sameDay(s.start, d)).reduce((a, s) => a + s.seconds, 0)
   const mx = Math.max(1, ...days.map(fx)), sec = id => ss.filter(s => data.tasks.find(t => t.id === s.taskID)?.areaID === id).reduce((a, s) => a + s.seconds, 0)
   return html`<div class="page"><div class="row wrap"><div class="grow"><h1>Stats</h1><p class="sub">Focus, tasks, classes and goals.</p></div>
-    <div class="seg">${[[7, 'Week'], [30, 'Month'], [90, 'Season']].map(([n, l]) => html`<button class=${span === n ? 'on' : ''} onClick=${() => setSpan(n)}>${l}</button>`)}</div></div>
+    <div class="seg">${[[7, 'Week'], [30, 'Month'], [90, 'Season']].map(([n, l]) => html`<button class=${span === n ? 'on' : ''} onClick=${() => setSpan(n)}>${l}</button>`)}</div><button onClick=${() => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([C.timesheet(data, since)], { type: 'text/csv' })), download: `bearing-timesheet-${k}.csv` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }}>Export timesheet</button></div>
     <div class="stats" style="margin-top:22px">${[['Focused', dur(ss.reduce((a, s) => a + s.seconds, 0))], ['Tasks done', dn.length], ['Overdue', data.tasks.filter(t => !t.done && t.due && C.dayKey(t.due) < k).length], ['Focus days', new Set(ss.map(s => C.dayKey(s.start))).size]].map(([l, v]) => html`<div class="card stat"><div class="small mute">${l}</div><div class="v">${v}</div></div>`)}</div>
     <h2>Each day</h2><div class="card"><div class="chart">${days.map(d => html`<div title=${`${dayName(d)}: ${dur(fx(d))}, ${dn.filter(t => sameDay(t.doneAt, d)).length} tasks`}><i style=${`height:${fx(d) / mx * 100}%`}/>${span <= 7 && html`<span class="small mute">${d.toLocaleDateString([], { weekday: 'narrow' })}</span>`}</div>`)}</div></div>
     <h2>Classes and projects</h2><div class="card list">${areas().map(a => { const ts = data.tasks.filter(t => t.areaID === a.id)
@@ -437,8 +485,19 @@ function Settings() {
       ${[['anthropic/claude-sonnet-5.5', 'Sonnet 5.5 (balanced)'], ['anthropic/claude-haiku-5.5', 'Haiku 5.5 (fastest)'], ['anthropic/claude-opus-5.5', 'Opus 5.5 (deepest)']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div></div>
     <h2>Notifications</h2><div class="card"><div class="field"><span>Remind me when blocks start and focus ends (while a Bearing tab is open)</span>
       <input type="checkbox" checked=${n} onChange=${async () => { if (n) { ls('notify', false); setN(false) } else { const r = await Notification.requestPermission(); ls('notify', r === 'granted'); setN(r === 'granted'); r !== 'granted' && toast('Allow notifications for this site in your browser') } }}/></div></div>
-    <h2>Planning</h2><div class="card">${num('blockMinutes', 'Time block length (minutes)', 60, 15, 240, 15)}${num('dayStart', 'Day starts at (hour)', 9, 0, 23)}${num('dayEnd', 'Day ends at (hour)', 19, 1, 24)}
+    <h2>Planning</h2><div class="card">${num('blockMinutes', 'Time block length (minutes)', 60, 15, 240, 15)}${num('dayStart', 'Day starts at (hour)', 9, 0, 23)}${num('dayEnd', 'Day ends at (hour)', 19, 1, 24)}${num('buffer', 'Gap between blocks (minutes)', 0, 0, 60, 5)}
+      <div class="field"><span>Most work in a day (minutes)<div class="small mute">Empty uses the whole working day</div></span><input type="number" min="0" max="1440" step="30" value=${p.capacity || ''} onChange=${e => set('capacity', +e.target.value || null)}/></div>
+      ${num('breakEvery', 'Break reminder every (minutes of focus, 0 is off)', 0, 0, 180, 5)}
+      <div class="field"><span>Move blocks when they clash or I finish early</span><input type="checkbox" checked=${!!p.autoMove} onChange=${e => set('autoMove', e.target.checked)}/></div>
       <div class="field"><span>Tag Todoist tasks with class and project</span><input type="checkbox" checked=${p.labelSync !== false} onChange=${e => set('labelSync', e.target.checked)}/></div></div>
+    <h2>Working hours</h2><div class="card"><p class="small mute">Leave a day empty to use the hours above. Set both to 0 for a day off.</p>
+      ${[1, 2, 3, 4, 5, 6, 0].map(w => { const h = p.hours?.[w], put = (i, v) => { const n = { ...(p.hours || {}) }, x = [...(h || [p.dayStart ?? 9, p.dayEnd ?? 19])]; if (v === '') delete n[w]; else { x[i] = Math.min(24, Math.max(0, Math.round(+v))); n[w] = x } set('hours', Object.keys(n).length ? n : null) }, name = new Date(2026, 0, 4 + w).toLocaleDateString([], { weekday: 'long' })
+        return html`<div class="field"><span>${name}</span><span class="row" style="gap:6px">${[0, 1].map(i => html`<input type="number" min="0" max="24" style="width:76px" aria-label=${`${name} ${i ? 'end' : 'start'} hour`} placeholder=${i ? p.dayEnd ?? 19 : p.dayStart ?? 9} value=${h?.[i] ?? ''} onChange=${e => put(i, e.target.value)}/>`)}</span></div>` })}
+      ${areas().map(a => { const put = (i, v) => save(d => { const x = d.areas.find(x => x.id === a.id), h = [...(x.hours || [p.dayStart ?? 9, p.dayEnd ?? 19])]; if (v === '') delete x.hours; else { h[i] = Math.min(24, Math.max(0, Math.round(+v))); x.hours = h } })
+        return html`<div class="field"><span>${a.name}</span><span class="row" style="gap:6px">${[0, 1].map(i => html`<input type="number" min="0" max="24" style="width:76px" aria-label=${`${a.name} ${i ? 'end' : 'start'} hour`} placeholder="–" value=${a.hours?.[i] ?? ''} onChange=${e => put(i, e.target.value)}/>`)}</span></div>` })}</div>
+    <h2>Appearance</h2><div class="card"><div class="field"><span>Theme</span><select value=${p.appearance || ''} onChange=${e => set('appearance', e.target.value || null)}>${[['', 'Match the system'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>
+      <div class="field"><span>Accent color</span><span class="row" style="gap:8px">${['', ...PAL].map((c, i) => html`<button class="swatch" aria-pressed=${(p.accent || '') === c} aria-label=${c ? PALN[i - 1] : 'Bearing green'} style=${`background:${c || '#2E9E74'}`} onClick=${() => set('accent', c || null)}/>`)}</span></div>
+      <div class="field"><span>Second time zone on the calendar</span><select value=${p.zone || ''} onChange=${e => set('zone', e.target.value || null)}><option value="">None</option>${(Intl.supportedValuesOf?.('timeZone') || ['UTC']).map(z => html`<option>${z}</option>`)}</select></div></div>
     <h2>Agent permissions</h2><div class="card">${C.SCOPES.map(s => html`<div class="field"><span>${s.title}<div class="small mute">${s.detail}</div></span>
       <select value=${C.mode(data, s.key)} onChange=${e => set('agentAccess', { ...(p.agentAccess || {}), [s.key]: e.target.value })}>${[['off', 'Off'], ['ask', 'Ask each time'], ['allow', 'Allow']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>`)}</div>
     <h2>Remote MCP server</h2><div class="card">${token ? html`<p class="small mute">Any agent, server or device can connect. "Ask each time" counts as Off here, since nobody is there to ask.</p>

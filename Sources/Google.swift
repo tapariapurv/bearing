@@ -10,6 +10,7 @@ struct GEvent: Hashable {
     var notes: String? = nil
     var info: EventInfo? = nil
     var series: String? = nil   // recurringEventId
+    var free = false            // shown as "free"
     var key: String { "g:\(cal):\(id)" }
 }
 struct GCal: Identifiable, Hashable { var id: String, title: String, color: Color, writable: Bool, primary: Bool, selected: Bool }
@@ -173,7 +174,7 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
             let files = (e["attachments"] as? [[String: Any]] ?? []).compactMap { f in (f["fileUrl"] as? String).map { EventInfo.File(title: f["title"] as? String ?? "Attachment", url: $0) } }
             let info = EventInfo(location: e["location"] as? String, join: e["hangoutLink"] as? String ?? conf, link: e["htmlLink"] as? String,
                                  files: files, people: (e["attendees"] as? [Any])?.count)
-            return GEvent(id: id, cal: cal, title: e["summary"] as? String ?? "Busy", start: a.0, end: b.0, allDay: a.1, notes: e["description"] as? String, info: info, series: e["recurringEventId"] as? String)
+            return GEvent(id: id, cal: cal, title: e["summary"] as? String ?? "Busy", start: a.0, end: b.0, allDay: a.1, notes: e["description"] as? String, info: info, series: e["recurringEventId"] as? String, free: e["transparency"] as? String == "transparent")
         }
     }
     /// Calendar ids can hold colons; event ids can't.

@@ -37,7 +37,7 @@ struct PhoneRoot: View {
     @State private var focus = Focus.shared
     @State private var fold = Fold()
     private let more: [(Page, String, String)] = [(.week, "Week", "calendar"), (.goals, "Goals", "scope"), (.journal, "Journal", "book"),
-                                                  (.capture, "Capture", "waveform"), (.insights, "Insights", "chart.bar"), (.projects, "Classes & Projects", "folder"), (.month, "Month", "calendar.badge.clock")]
+                                                  (.capture, "Capture", "waveform"), (.insights, "Insights", "chart.bar"), (.projects, "Classes & Projects", "folder"), (.month, "Month", "calendar.badge.clock"), (.views, "Views", "square.grid.2x2")]
     @State private var tab = CommandLine.arguments.contains("--tasks") ? "Tasks" : "Today"   // --tasks: open on Tasks (screenshots)
     var body: some View {
         Group {
