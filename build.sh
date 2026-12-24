@@ -3,7 +3,7 @@
 # ./build.sh [--open] [--dmg] [--test]
 set -euo pipefail
 cd "$(dirname "$0")"
-V=2.8.0
+V=2.9.0
 A="/Applications/Bearing.app"
 B="build/Bearing"
 mkdir -p build
