@@ -7,7 +7,8 @@ import * as C from '../core.js'
 import { THEMES } from './themes.js'
 import { Views, Meta, tick, upcoming } from './more.js'
 import { Place, watchPlaces } from './places.js'
-import { system, parts, svg, act, BRIEF, ACTIONS } from './coach.js'
+import { system, parts, svg, act, actions, lines, BRIEF } from './coach.js'
+import { guide, run, talk } from '../tools.js'
 import { Connections, toLog, sendLog } from './connect.js'
 export { auth, notify, data, save, toast, BASE, tint, ls, go, addDays, sameDay, complete, TaskEditor }
 
@@ -97,14 +98,14 @@ async function ai(messages, onTok, aiSessionId) {
 }
 const json = s => { try { return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)) } catch { return null } }
 function split(text) {
-  const shown = text.replace(/<(remember|visual)>[\s\S]*?(<\/\1>|$)/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').trim()
-  const m = /<actions>([\s\S]*?)<\/actions>/.exec(text)
-  return [shown, m ? json(m[1]) : null]
+  const shown = text.replace(/<(remember|visual|look)>[\s\S]*?(<\/\1>|$)/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').trim()
+  return [shown, actions(text)]
 }
 function learn(text) {
   const f = [...text.matchAll(/<remember>([^<]+)<\/remember>/g)].map(m => m[1].trim()).filter(Boolean)
   if (f.length) save(d => { const m = d.memory || []; for (const x of f) if (!m.some(y => y.toLowerCase() === x.toLowerCase())) m.push(x); d.memory = m.slice(-80) })
 }
+const HERE = { tz: Intl.DateTimeFormat().resolvedOptions().timeZone }
 const perform = (d, x) => act(d, x, C, (day, time) => { const s = C.parseDay(day || C.dayKey()), [h, m] = time.split(':').map(Number); s.setHours(h, m); return s })
 
 // ---- Notifications while a tab is open ----
@@ -322,7 +323,7 @@ function PlanModal({ close }) {
   const [st, setSt] = useState({ busy: true })
   useEffect(() => {
     const p = `It's ${clock(new Date())}. Plan my day for today only, from now until evening; nothing before now. Anything due today or tomorrow comes first. Reply with JSON only: {"summary":"one sentence","changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"block id for move or remove","day":"${C.dayKey()}","start":"HH:mm","minutes":60,"reason":"short"}]}. Put core goals first and in my best hours. Never overlap existing blocks. 3 to 5 blocks is plenty. Use open tasks as block titles where they fit.`
-    ai([{ role: 'system', content: persona + '\n\n' + context() }, { role: 'user', content: p }]).then(r => setSt({ plan: json(r) || { summary: r, changes: [] } })).catch(e => setSt({ error: e.message }))
+    ai([{ role: 'system', content: system(data) }, { role: 'user', content: p }]).then(r => setSt({ plan: json(r) || { summary: r, changes: [] } })).catch(e => setSt({ error: e.message }))
   }, [])
   return html`<div class="modal" onClick=${e => e.target === e.currentTarget && close()}><div><h1 style="font-size:24px">Plan with Coach</h1>
     ${st.busy && html`<p class="sub">Your coach is planning the rest of today…</p>`}${st.error && html`<p class="sub">${st.error}</p>`}
@@ -408,7 +409,7 @@ function Focus() {
   useEffect(() => { const i = setInterval(() => t(n => n + 1), 1000); return () => clearInterval(i) }, [])
   const [goal, setGoal] = useState(''), [title, setTitle] = useState(''), [min, setMin] = useState(data.prefs.workMinutes || 25), [busy, setBusy] = useState(false)
   const c = f ? tint(f.goalID) : goal ? tint(goal) : 'var(--brand)'
-  const suggest = async () => { setBusy(true); try { const r = json(await ai([{ role: 'system', content: persona + '\n\n' + context() }, { role: 'user', content: `It's ${clock(new Date())}. What one thing should I focus on right now? Weigh deadlines, my current block, and my core goals. Reply with JSON only: {"title":"verb first, under 8 words","goal":"exact goal title or null"}` }])); if (r) { setTitle(r.title); setGoal(C.goals(data).find(g => g.title === r.goal)?.id || goal) } } catch (e) { toast(e.message) } setBusy(false) }
+  const suggest = async () => { setBusy(true); try { const r = json(await ai([{ role: 'system', content: system(data) }, { role: 'user', content: `It's ${clock(new Date())}. What one thing should I focus on right now? Weigh deadlines, my current block, and my core goals. Reply with JSON only: {"title":"verb first, under 8 words","goal":"exact goal title or null"}` }])); if (r) { setTitle(r.title); setGoal(C.goals(data).find(g => g.title === r.goal)?.id || goal) } } catch (e) { toast(e.message) } setBusy(false) }
   const ring = (frac, label) => html`<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke=${`color-mix(in srgb, ${c} 16%, transparent)`} stroke-width="4"/>
     <circle cx="50" cy="50" r="46" fill="none" stroke=${c} stroke-width="4" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset=${289 * (1 - frac)} style="transition:stroke-dashoffset 1s linear"/></svg><div class="timer">${label}</div></div>`
   if (!f) return html`<div class="page" style="max-width:640px"><div class="card" style="text-align:center;padding:36px">
@@ -455,19 +456,19 @@ function Coach() {
     const reply = { id: C.uuid(), role: 'assistant', text: '' }
     data.chat ||= []; data.chat.push({ id: C.uuid(), role: 'user', text }, reply); rerender()
     try {
-      const msgs = [{ role: 'system', content: system(data) + '\n\n' + ACTIONS }, ...data.chat.slice(-21, -1).map(m => ({ role: m.role, content: split(m.text)[0] || m.text }))]
-      await ai(msgs, tok => { reply.text += tok; rerender() }, data.chat[0]?.id)
+      const msgs = [{ role: 'system', content: system(data) + '\n\n' + guide(data) }, ...data.chat.slice(-21, -1).map(m => ({ role: m.role, content: split(m.text)[0] || m.text }))]
+      await talk(data, msgs, l => { reply.text = ''; return ai(l, tok => { reply.text += tok; rerender() }, data.chat[0]?.id) }, HERE)
       learn(reply.text)
     } catch (e) { reply.text = e.message }
     save(() => {}); setBusy(false)
   }
-  const apply = (m, x) => save(d => { perform(d, x); const y = d.chat.find(c => c.id === m.id); if (y) y.applied = true })
+  const apply = m => { try { save(d => { run(d, 'apply_coach', { id: m.id, ...HERE }) }) } catch (e) { toast(e.message) } }
   return html`<div class="page" style="max-width:760px"><div class="row"><h1 class="grow">Coach</h1><button onClick=${() => setMem(true)}>Memory · ${data.memory?.length || 0}</button>
     <button class="ghost" onClick=${() => confirm('Start a new chat?') && save(d => { d.chat = [] })}>New chat</button></div>
     <p class="sub">Runs on Claude. It knows your goals, tasks, calendar, focus history and what it has learned about you.</p>
     <div class="chat">${(data.chat || []).map(m => { const [shown, x] = split(m.text)
-      return html`<div class=${'msg ' + m.role}>${m.role === 'user' ? shown : m.text ? html`<${Reply} text=${m.text}/>` : busy ? '…' : ''}${x && html`<div class="actions">${(x.changes || []).map(c => html`<div>${c.action} block: ${c.title || ''} ${c.day || ''} ${c.start || ''}</div>`)}${(x.tasks || []).map(t => html`<div>add task: ${t.title}</div>`)}
-        <button class="primary" style="margin-top:8px" disabled=${m.applied} onClick=${() => apply(m, x)}>${m.applied ? tr('Applied') : tr('Apply')}</button></div>`}</div>` })}<div ref=${end}/></div>
+      return html`<div class=${'msg ' + m.role}>${m.role === 'user' ? shown : parts(m.text).length ? html`<${Reply} text=${m.text}/>` : busy ? '…' : ''}${lines(x).length > 0 && html`<div class="actions">${lines(x, data).map(l => html`<div>${l}</div>`)}${m.failed && html`<div class="small mute">Couldn't do: ${m.failed}</div>`}
+        <button class="primary" style="margin-top:8px" disabled=${m.applied} onClick=${() => apply(m)}>${m.applied ? tr('Applied') : tr('Apply')}</button></div>`}</div>` })}<div ref=${end}/></div>
     ${!data.chat?.length && html`<div class="row starters">${STARTERS.map(s => html`<button onClick=${() => send(tr(s))}>${tr(s)}</button>`)}</div>`}
     <form class="row" onSubmit=${e => { e.preventDefault(); send() }}><input placeholder="Ask your coach, or tell it what to plan" value=${v} onInput=${e => setV(e.target.value)}/><button class="primary" disabled=${busy}>${busy ? '…' : tr('Send')}</button></form>
     ${mem && html`<div class="modal" onClick=${e => e.target === e.currentTarget && setMem(false)}><div><h1 style="font-size:22px">What the coach remembers</h1><p class="sub small">It learns these from your chats and reflections and uses them in every plan and reply.</p>

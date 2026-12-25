@@ -618,6 +618,18 @@ extension Snapshot {
     check(Account.call(spent: 2, planned: 20, pace: 20, weekly: 2, lowDays: 0).verdict == String(localized: "You plan it, then skip it. Only \("2h") of \("20h") planned happened."), "skipped plans are called out")
     check(Account.imbalance([("Book", .core, 2), ("Admin", .support, 9)])?.hasPrefix("Admin") == true && Account.imbalance([("Book", .core, 9), ("Admin", .support, 2)]) == nil, "support beating core is flagged")
     check(Coach.fallbackQuestions([Goal(title: "Run")]).allSatisfy { (2...4).contains($0.options.count) }, "fallback season questions have 2 to 4 options")
+    do { // The coach looks things up without writing, sees the journal only if allowed, and its changes land and report back
+        let s = Store.shared, keep = s.data; defer { s.data = keep }
+        s.data.prefs.coachReadsJournal = false; s.data.journal.append(JournalEntry(id: "2020-01-01", text: "secret quokka")); s.data.captures.append(Capture(title: "Quokka", text: "stripes")); s.addTask("Quokka essay")
+        let t = s.data.tasks.first { $0.title == "Quokka essay" }!, k = String(t.id.uuidString.prefix(8)), n = s.data.tasks.count
+        let got = Agents.shared.look("<look>[{\"name\":\"search\",\"args\":{\"query\":\"quokka\"}},{\"name\":\"delete_task\",\"args\":{\"id\":\"\(k)\"}}]</look>") ?? ""
+        check(got.contains("stripes") && got.contains("Quokka essay") && !got.contains("secret") && s.data.tasks.count == n && Agents.shared.look("Hi") == nil, "coach lookups")
+        let m = ChatMsg(role: "assistant", text: "Ok <actions>{\"tasks\":[{\"title\":\"Quokka read\",\"due\":\"2027-01-05\"}],\"tools\":[{\"name\":\"update_task\",\"args\":{\"id\":\"\(k)\",\"priority\":4}},{\"name\":\"complete_task\",\"args\":{\"id\":\"FFFFFFFF\"}}]}</actions>")
+        s.data.chat.append(m); let x = Coach.split(m.text).1!
+        check(x.lines.contains { $0.contains("Update Task: Quokka essay") }, "coach changes name the task")
+        Coach.perform(x, in: m.id)
+        check(s.data.tasks.first { $0.id == t.id }?.priority == 4 && s.data.tasks.first { $0.title == "Quokka read" }?.due?.dayKey == "2027-01-05" && s.data.chat.last?.failed?.contains("complete task") == true && Coach.history.contains("but failed: complete task"), "coach changes apply and report back")
+    }
     check(Coach.presets.allSatisfy { $0.options.count == 4 }, "coach preset questions have 4 options")
     let n0 = Store.shared.data.about?.count ?? 0; Coach.remember("Q", "A"); check(Store.shared.data.about?.count == n0 + 1, "coach remembers answers"); Store.shared.data.about?.removeLast()
     var ad = AppData(); let cl = Area(name: "Bio 101"); ad.areas = [cl, Area(name: "Website", isClass: false)]

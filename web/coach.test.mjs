@@ -26,3 +26,19 @@ const pics = [p[4].v, visual({ type: 'stats', title: 'This week', items: [{ labe
   visual({ type: 'timeline', title: 'Today', items: [{ label: 'Thesis draft', start: '9:00', end: '10:30', note: 'deep work' }, { label: 'Lecture', start: '11:00' }] })].map(v => svg(v))
 for (const x of pics) assert(!/NaN|undefined|<b>/.test(x), x)
 process.env.OUT && fs.writeFileSync(process.env.OUT, `<body style="margin:30px;width:640px">${pics.slice(1).join('<br><br>')}`)
+
+// The coach's tools: lookups read but never write or show a private journal, and a reply's changes reach the tasks they name
+{
+  const C = await import('./core.js'), { guide, look, run, talk } = await import('./tools.js'), id = '1A2B3C4D-0000-4000-8000-000000000001', b = '9A2B3C4D-0000-4000-8000-000000000002'
+  const x = C.fill({ prefs: { coachReadsJournal: false }, journal: [{ id: '2026-11-24', text: 'secret zebra' }], captures: [{ id: 'N', date: iso(1), title: 'Zebra', text: 'stripes' }], blocks: [{ id: b, title: 'Gym', start: iso(0), end: iso(0, 1) }],
+    tasks: [{ id, title: 'Zebra essay', notes: '', priority: 1 }], chat: [{ id: 'M', role: 'assistant', text: `Ok.<actions>${JSON.stringify({ tasks: [{ title: 'Read', due: '2026-12-01' }], changes: [{ action: 'remove', title: 'Gym', blockId: '9a2b3c4d' }], tools: [{ name: 'update_task', args: { id: '1a2b3c4d', due: '2026-12-02', priority: 4 } }, { name: 'delete_task', args: { id: 'FFFFFFFF' } }, { name: 'start_focus' }, { name: 'search', args: { query: 'x' } }] })}</actions>` }] })
+  assert(system(x, now, z).includes('[1A2B3C4D] Zebra essay')); assert(!guide(x).includes('get_journal') && guide(x).includes('update_task('))
+  const got = look(x, '<look>[{"name":"search","args":{"query":"zebra"}},{"name":"get_journal"},{"name":"delete_task","args":{"id":"1A2B3C4D"}}]</look>', { tz: 'UTC' })
+  assert(got.includes('stripes') && got.includes('Zebra essay') && !got.includes('secret'), got); assert.equal(x.tasks.length, 1); assert.equal(look(x, 'Hi'), null)
+  assert(system(x, now, z).includes('id') && /Update task: Zebra essay, due 2026-12-02.*: not applied/.test(system(x, now, z)))
+  run(x, 'apply_coach', { id: 'M', tz: 'America/New_York' })
+  const t = C.task(x, id), n = x.tasks.find(t => t.title === 'Read'); assert.equal(t.priority, 4); assert.equal(+new Date(t.due), Date.parse('2026-12-02T05:00Z')); assert.equal(+new Date(n.due), Date.parse('2026-12-01T05:00Z')); assert.equal(x.blocks.length, 0)
+  assert.match(x.chat[0].failed, /delete task.*start focus.*search/); assert(system(x, now, z).includes('applied, but failed: delete task'))
+  let n2 = 0; assert.equal(await talk(x, [], async m => ++n2 < 3 ? '<look>{"name":"search","args":{"query":"zebra"}}</look>' : `after ${m.length}`), 'after 4')
+  assert.deepEqual(parts('<look>[{"name":"search"}]</look>'), [])
+}

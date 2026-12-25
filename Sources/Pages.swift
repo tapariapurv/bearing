@@ -1000,10 +1000,10 @@ struct CoachPage: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(actions.lines, id: \.self) { Label($0, systemImage: "calendar.badge.plus").font(.app(.callout)) }
                     if m.applied == true { Label("Applied", systemImage: "checkmark.circle.fill").foregroundStyle(Color.good).font(.app(.callout).weight(.medium)) }
-                    else {
+                    if let f = m.failed { Text("Couldn't do: \(f)").font(.app(.caption)).foregroundStyle(.secondary) }
+                    if m.applied != true {
                         Button("Apply") {
-                            Coach.perform(actions)
-                            if let i = store.data.chat.firstIndex(where: { $0.id == m.id }) { store.data.chat[i].applied = true }
+                            Coach.perform(actions, in: m.id)
                         }.buttonStyle(PillButton())
                     }
                 }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Color.primary.opacity(0.04), in: .rect(cornerRadius: 14))
