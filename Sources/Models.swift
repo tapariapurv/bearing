@@ -101,6 +101,7 @@ struct ChatMsg: Codable, Identifiable, Hashable {
     var role: String           // user | assistant
     var text: String
     var applied: Bool?         // AI actions in this reply were applied
+    var failed: String?        // the ones that couldn't be
 }
 struct Capture: Codable, Identifiable, Hashable {
     var id = UUID()

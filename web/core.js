@@ -21,7 +21,9 @@ export function fill(d) { // missing arrays from very old data
 export const goals = d => d.goals.filter(g => !g.archived)
 export const area = (d, n) => { const a = d.areas.find(a => low(a.name) === low(n)); if (!a) throw new Error(`No class or project named ${n}`); return a }
 export const goal = (d, n) => { const g = goals(d).find(g => low(g.title) === low(n)); if (!g) throw new Error(`No goal named ${n}`); return g }
-export const task = (d, id) => { const t = d.tasks.find(t => t.id === id?.toUpperCase()); if (!t) throw new Error('No task with that id'); return t }
+/** By id, or by the first 8 characters of one, which is all the coach sees. */
+export const byId = (l, id) => { const k = String(id || '').toUpperCase(), m = k.length < 8 ? [] : l.filter(x => x.id.startsWith(k)); return l.find(x => x.id === k) || (m.length === 1 ? m[0] : undefined) }
+export const task = (d, id) => { const t = byId(d.tasks, id); if (!t) throw new Error('No task with that id'); return t }
 const labels = (d, t) => d.prefs.labelSync === false ? [] : [d.areas.find(a => a.id === t.areaID)?.name, t.sub].filter(Boolean)
 function link(d, t) {
   const a = d.areas.find(a => a.id === t.areaID)

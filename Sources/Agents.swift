@@ -216,7 +216,8 @@ import UIKit
         struct Pictures: Decodable { var text: String, svgs: [String] }
         func show(_ m: ChatMsg, id: String? = nil) -> [String: Any] {
             let (text, acts) = Coach.split(m.text), p: Pictures? = Script.now("coachPictures", text, a["visuals"] as? String ?? "")
-            return ["id": id ?? m.id.uuidString, "role": m.role, "text": p?.text ?? text, "svgs": p?.svgs ?? [], "actions": acts?.lines ?? [], "applied": m.applied == true]
+            let r: [String: Any] = ["id": id ?? m.id.uuidString, "role": m.role, "text": p?.text ?? text, "svgs": p?.svgs ?? [], "actions": acts?.lines ?? [], "applied": m.applied == true]
+            return m.failed.map { r.merging(["failed": $0]) { $1 } } ?? r
         }
         let said = (a["message"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(4000), l: [[String: Any]]
         if !said.isEmpty { l = [show(try await Coach.ask(String(said)))] }
@@ -242,10 +243,35 @@ import UIKit
 
     struct Fail: Error, CustomStringConvertible { let description: String }
     /// Runs a tool for the in-app coach. Pressing Apply on its actions is the consent, so only "off" blocks it.
-    func coachRun(_ name: String, _ a: [String: Any]) -> String {
-        guard let t = Self.tools.first(where: { $0.name == name }) else { return "Unknown action \(name)" }
-        guard mode(t.scope) != .off else { return "Skipped \(name): \(t.scope) access is off in Settings › Agents" }
-        do { let r = try run(name, a); log.insert(Entry(agent: "Coach", tool: name, result: "✓"), at: 0); return r } catch { return "\(name): \(error)" }
+    func coachRun(_ name: String, _ a: [String: Any]) -> String { do { return try coachTry(name, a) } catch { return "\(name): \(error)" } }
+    func coachTry(_ name: String, _ a: [String: Any]) throws -> String {
+        guard let t = Self.tools.first(where: { $0.name == name }) else { throw Fail(description: "unknown action") }
+        guard mode(t.scope) != .off else { throw Fail(description: "\(t.scope) access is off in Settings › Agents") }
+        let r = try run(name, a); log.insert(Entry(agent: "Coach", tool: name, result: "✓"), at: 0); return r
+    }
+    /// What the coach may look up by itself. Same rules as look() in web/tools.js: reads only, and never a journal kept from the coach.
+    private static let looks = ["search", "list_tasks", "get_task", "get_schedule", "get_journal", "get_focus_stats"]
+    private func canLook(_ n: String) -> Bool { Self.looks.contains(n) && (n != "get_journal" || Store.shared.data.prefs.coachReadsJournal) }
+    var lookGuide: String {
+        "When the answer needs something not shown above (an older journal entry or note, a task's details, another week), don't guess or say you can't see it: reply with only <look>[{\"name\":\"search\",\"args\":{\"query\":\"word\"}}]</look> and you'll get the results. Lookups:\n"
+            + Self.tools.filter { canLook($0.name) }.map { "- \($0.name)(\($0.props.keys.sorted().joined(separator: ", "))): \($0.about)" }.joined(separator: "\n")
+    }
+    /// The results a reply asked to look up, or nil if it didn't.
+    func look(_ text: String) -> String? {
+        guard let a = text.range(of: "<look>") else { return nil }
+        let body = text[a.upperBound...].components(separatedBy: "</look>")[0], o = try? JSONSerialization.jsonObject(with: Data(body.utf8))
+        guard let l = o as? [[String: Any]] ?? (o as? [String: Any]).map({ [$0] }) else { return "Lookup results: that was not valid JSON." }
+        return "Lookup results:\n" + l.prefix(4).map { x in
+            let n = x["name"] as? String ?? "", args = x["args"] as? [String: Any] ?? [:]
+            guard canLook(n) else { return "\(n): not available" }
+            var r = coachRun(n, args)
+            if n == "search", let q = (args["query"] as? String)?.lowercased(), var j = try? JSONSerialization.jsonObject(with: Data(r.utf8)) as? [String: Any] {
+                if !Store.shared.data.prefs.coachReadsJournal { j["journal"] = nil }
+                j["notes"] = Store.shared.data.captures.filter { "\($0.title) \($0.text)".lowercased().contains(q) }.prefix(5).map { ["date": $0.date.dayKey, "title": $0.title, "text": String($0.text.prefix(1500))] }
+                r = String(decoding: Self.json(j), as: UTF8.self)
+            }
+            return "\(n): \(r.prefix(6000))"
+        }.joined(separator: "\n")
     }
     /// The tools the coach may use, one line each.
     var coachGuide: String {
@@ -256,7 +282,7 @@ import UIKit
         func str(_ k: String) -> String? { (a[k] as? String).map { $0.trimmingCharacters(in: .whitespaces) } }
         func area(_ n: String) throws -> Area { guard let x = st.data.areas?.first(where: { $0.name.caseInsensitiveCompare(n) == .orderedSame || $0.id.uuidString == n }) else { throw Fail(description: "No class or project named \(n). Call get_overview for names.") }; return x }
         func goal(_ n: String) throws -> Goal { guard let g = st.goals.first(where: { $0.title.caseInsensitiveCompare(n) == .orderedSame || $0.id.uuidString == n }) else { throw Fail(description: "No goal named \(n).") }; return g }
-        func task() throws -> TaskItem { guard let t = st.data.tasks.first(where: { $0.id.uuidString == str("id") }) else { throw Fail(description: "No task with that id.") }; return t }
+        func task() throws -> TaskItem { guard let t = byId(st.data.tasks, str("id")) else { throw Fail(description: "No task with that id.") }; return t }
         func day(_ s: String?) throws -> Date? { guard let s, !s.isEmpty else { return nil }; let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; guard let d = f.date(from: s) else { throw Fail(description: "Use YYYY-MM-DD, got \(s)") }; return d }
         /// The due day and optional time. A new day alone keeps the old time; an empty time clears it.
         func when(_ old: Date? = nil) throws -> Date? {
@@ -370,7 +396,7 @@ import UIKit
             if let v = a["weekly_hours"] as? Double { st.data.goals[i].weeklyHours = v }
             return "Updated \(st.data.goals[i].title)"
         case "delete_block":
-            guard let b = st.data.blocks.first(where: { $0.id.uuidString == str("id") }) else { throw Fail(description: "No block with that id") }
+            guard let b = byId(st.data.blocks, str("id")) else { throw Fail(description: "No block with that id") }
             st.deleteBlock(b); return "Removed \(b.title)"
         case "add_task":
             guard let title = str("title"), !title.isEmpty else { throw Fail(description: "title is required") }
@@ -414,8 +440,8 @@ import UIKit
         case "apply_coach":
             guard let i = st.data.chat.firstIndex(where: { $0.id.uuidString == str("id") && $0.role == "assistant" }), let x = Coach.split(st.data.chat[i].text).1 else { throw Fail(description: "That message has no changes to apply") }
             guard st.data.chat[i].applied != true else { throw Fail(description: "Already applied") }
-            st.data.chat[i].applied = true; Coach.perform(x)
-            return x.lines.joined(separator: "\n")
+            let said = x.lines; Coach.perform(x, in: st.data.chat[i].id)
+            return (said + [st.data.chat.first { $0.id.uuidString == str("id") }?.failed.map { "Failed: \($0)" }].compactMap { $0 }).joined(separator: "\n")
         case "time_block":
             let t = try task(), m = a["minutes"] as? Int ?? st.data.prefs.blockLength
             var start = st.nextFreeSlot(minutes: m)

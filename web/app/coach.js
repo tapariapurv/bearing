@@ -25,8 +25,8 @@ export const BRIEF = `Write my morning brief for today, under 110 words, in this
 No headings, no <actions> block.`
 
 export const ACTIONS = `You can act on the person's schedule. Only when they ask you to change, plan, reschedule, add or create something, end your reply with one block:
-<actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"...","area":"class or project name or null"}]}</actions>
-"tasks" are to-do items; "changes" are calendar blocks. Omit empty keys. Never overlap events. Keep the prose before it to one or two sentences; they will review and apply it.
+<actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"...","area":"class or project name or null","due":"yyyy-MM-dd or null"}],"tools":[{"name":"tool","args":{}}]}</actions>
+"tasks" are new to-do items; "changes" are calendar blocks; "tools" do everything else, from the list below. Ids are in brackets above. Omit empty keys. Never overlap events. Keep the prose before it to one or two sentences; they will review and apply it.
 Memory: when you learn something lasting about me (a preference, constraint, routine, recurring struggle, deadline, what works for me), add it on its own line as <remember>one short fact</remember>. Skip anything already in Memory. Most replies need none.`
 
 // ---- Dates, in the person's own time zone. z is minutes behind UTC, as Date.getTimezoneOffset gives it. ----
@@ -39,6 +39,7 @@ const h1 = s => (s / 3600).toFixed(1).replace(/\.0$/, '')
 const mean = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 const score = s => s.seconds > 0 ? Math.max(0, Math.round(s.seconds / (s.seconds + (s.pausedSeconds || 0)) * 100) - (s.distractions || 0) * 5) : 0
+const id8 = x => String(x.id).slice(0, 8), snip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n)
 const newest = l => (l || []).reduce((a, b) => !a || b.id > a.id ? b : a, null)
 
 /** What the numbers say is going wrong, or right. Plain sentences, most important first. */
@@ -106,6 +107,7 @@ export function history(d, now = Date.now(), z = new Date(now).getTimezoneOffset
   list('Habits (days done in the last 14)', (d.habits || []).map(h => `${h.name}: ${h.days.filter(x => x > day(since(14), z)).length}${h.days.includes(day(now, z)) ? ', done today' : ''}`))
   list('Countdowns', (d.countdowns || []).filter(c => +new Date(c.date) >= now - DAY).map(c => `${c.title}: ${day(c.date, z)}, in ${plural(Math.max(0, Math.round((Date.parse(day(c.date, z)) - Date.parse(day(now, z))) / DAY)), 'day')}`))
   list('Earlier weekly reviews', [...(d.weekReviews || [])].sort((a, b) => a.id < b.id ? 1 : -1).slice(1, 5).map(r => `${r.id}: wins ${r.wins?.join('; ')} | improve ${r.improve?.join('; ')} | priorities ${r.top?.join('; ')}`))
+  list('Changes you suggested in this chat', (d.chat || []).slice(-20).filter(m => m.role === 'assistant').map(m => [m, lines(actions(m.text), d)]).filter(x => x[1].length).slice(-5).map(([m, l]) => `${l.join('; ').slice(0, 300)}: ${m.applied ? 'applied' + (m.failed ? `, but failed: ${m.failed}` : '') : 'not applied'}`))
   return o
 }
 
@@ -116,7 +118,7 @@ export function context(d, now = Date.now(), z = new Date(now).getTimezoneOffset
   let o = `Now: ${new Date(+now - z * 60000).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' })} ${k} ${time(now, z)}.\nCompass (what matters most): ${d.compass || 'not set'}\n`
   const list = (t, l) => { if (l.length) o += `${t}:\n${l.map(x => '- ' + x).join('\n')}\n` }
   if (d.seasonStart) o += `Season "${d.seasonName}": day ${Math.floor((now - new Date(d.seasonStart)) / DAY) + 1} of ${(d.seasonWeeks || 12) * 7}.\n`
-  list('Goals', (d.goals || []).filter(g => !g.archived).map(g => `[${g.level || 'Core'}] ${g.title} | why: ${g.why || '?'} | done when: ${g.metric || '?'} | target ${g.weeklyHours || 0} h/week, focused ${h1(S.filter(s => s.goalID === g.id && +new Date(s.start) >= week).reduce((a, s) => a + s.seconds, 0))} h in the last 7 days${g.notes ? ' | notes: ' + g.notes.slice(0, 200) : ''}`))
+  list('Goals', (d.goals || []).filter(g => !g.archived).map(g => `[${g.level || 'Core'}] ${g.title} | why: ${g.why || '?'} | done when: ${g.metric || '?'}${g.status && g.status !== 'none' ? ` | ${g.status}` : ''} | target ${g.weeklyHours || 0} h/week, focused ${h1(S.filter(s => s.goalID === g.id && +new Date(s.start) >= week).reduce((a, s) => a + s.seconds, 0))} h in the last 7 days${g.notes ? ' | notes: ' + g.notes.slice(0, 200) : ''}`))
   if (d.aboutSummary) o += `What you know about me: ${d.aboutSummary}\n`
   list('Season setup and other answers', [...(d.seasonQA || []), ...(d.about || [])].map(x => `${x.q} ${x.a}`))
   list("Memory (what you've learned about me)", d.memory || [])
@@ -125,10 +127,12 @@ export function context(d, now = Date.now(), z = new Date(now).getTimezoneOffset
   if (r) o += `Last weekly review (${r.id}): wins ${r.wins?.join('; ')} | improve ${r.improve?.join('; ')} | priorities ${r.top?.join('; ')}\n`
   if (c) o += `Last life check (${c.id}), 0 to 10: ${Object.entries(c.scores).map(x => x.join(' ')).join(', ')}\n`
   list('Reflections', [...(d.reflections || [])].sort(sort).slice(0, 7).map(x => `${x.id}: ${x.ratings.map(g => `${goal(g.goal) || '?'} ${g.rating}${g.note ? ` (${g.note})` : ''}`).join('; ')}${x.missed?.length ? ' | not done: ' + x.missed.join(', ') : ''}`))
-  list('Classes and projects', (d.areas || []).filter(a => !a.archived && !a.done).map(a => `${a.name} (${a.isClass ? 'class' : 'project'}${a.subs?.length ? ': ' + a.subs.join(', ') : ''})`))
-  list('Open tasks', (d.tasks || []).filter(t => !t.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1).slice(0, 60).map(t => `[${t.id}] ${t.title}${t.due ? ` (due ${day(t.due, z)})` : ''}${t.priority > 2 ? ' (important)' : ''}${area(t.areaID) ? ` [${area(t.areaID)}]` : ''}${goal(t.goalID) ? ` [goal: ${goal(t.goalID)}]` : ''}`))
-  list('Calendar blocks, yesterday to a week ahead', (d.blocks || []).filter(b => +new Date(b.start) >= now - 1.5 * DAY && +new Date(b.start) <= now + 7 * DAY).sort((a, b) => new Date(a.start) - new Date(b.start)).map(b => `id ${b.id}: ${day(b.start, z)} ${time(b.start, z)}-${time(b.end, z)} ${b.title}${b.energy ? ` (${b.energy})` : ''}`))
+  list('Classes and projects', (d.areas || []).filter(a => !a.archived && !a.done).map(a => `${a.name} (${a.isClass ? 'class' : 'project'}${a.subs?.length ? ': ' + a.subs.join(', ') : ''})${a.priority ? ' (priority)' : ''}${goal(a.goal) ? ` [goal: ${goal(a.goal)}]` : ''}`))
+  list('Open tasks', (d.tasks || []).filter(t => !t.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1).slice(0, 60).map((t, i) => `[${id8(t)}] ${t.title}${t.due ? ` (due ${day(t.due, z)})` : ''}${t.priority > 2 ? ' (important)' : ''}${area(t.areaID) ? ` [${area(t.areaID)}]` : ''}${goal(t.goalID) ? ` [goal: ${goal(t.goalID)}]` : ''}${t.estimate ? ` ${t.estimate} min` : ''}${t.subtasks?.length ? ` ${t.subtasks.filter(s => s.done).length}/${t.subtasks.length} steps` : ''}${t.notes && i < 15 ? ` | ${snip(t.notes, 60)}` : ''}`))
+  list('Calendar blocks, yesterday to a week ahead', (d.blocks || []).filter(b => +new Date(b.start) >= now - 1.5 * DAY && +new Date(b.start) <= now + 7 * DAY).sort((a, b) => new Date(a.start) - new Date(b.start)).map(b => `[${id8(b)}] ${day(b.start, z)} ${time(b.start, z)}-${time(b.end, z)} ${b.title}${goal(b.goalID) ? ` [${goal(b.goalID)}]` : ''}`))
+  list('Energy tags, last 14 days', (d.blocks || []).filter(b => b.energy && +new Date(b.start) >= now - 14 * DAY).map(b => `${day(b.start, z)} ${time(b.start, z)} ${b.title}: ${b.energy}`).slice(-20))
   if (d.prefs?.coachReadsJournal !== false) list('Recent journal', (d.journal || []).filter(x => x.text && x.id <= k).sort(sort).slice(0, 5).map(x => `${x.id}: ${x.text.slice(0, 500)}`))
+  list('Latest notes and brain dumps', [...(d.captures || [])].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4).map(c => `${day(c.date, z)} ${c.title}: ${snip(c.text, 300)}`))
   return o + history(d, now, z)
 }
 export function system(d, now, z) {
@@ -150,7 +154,7 @@ export function visual(s) {
 /** A reply as blocks to draw: { k: 'h' | 'p' | 'li' | 'ol' | 'v', text, v }. Copes with a reply that is still arriving. */
 export function parts(text) {
   const out = []
-  text = String(text).replace(/<remember>[^<]*(<\/remember>)?/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').replace(/<[a-z/]{0,9}$/, '')
+  text = String(text).replace(/<(remember|look)>[^<]*(<\/\1>)?/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').replace(/<[a-z/]{0,9}$/, '')
   text.split(/<visual>([\s\S]*?)(?:<\/visual>|$)/).forEach((s, i) => {
     if (i % 2) { const v = visual(s); if (v) out.push({ k: 'v', text: '', v }); return }
     let p = []; const flush = () => { if (p.length) out.push({ k: 'p', text: p.join('\n') }); p = [] }
@@ -189,7 +193,7 @@ const DARK = { ink: '#f2f1ef', sub: '#a9a6a1', track: '#8884', accent: '#7f97ff'
 /** For apps that show Markdown (Raycast): the reply, with each visual as ![title](visual:0) and its picture in svgs. No theme leaves the pictures out. */
 export function pictures(text, theme) {
   const svgs = []
-  text = String(text).replace(/<remember>[^<]*(<\/remember>)?/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').replace(/<visual>([\s\S]*?)(<\/visual>|$)/g, (_, s) => {
+  text = String(text).replace(/<(remember|look)>[^<]*(<\/\1>)?/g, '').replace(/<actions>[\s\S]*?(<\/actions>|$)/, '').replace(/<visual>([\s\S]*?)(<\/visual>|$)/g, (_, s) => {
     const v = theme && visual(s); return v ? `\n\n![${v.title.replace(/[\[\]]/g, '')}](visual:${svgs.push(svg(v, theme === 'dark' ? DARK : LIGHT)) - 1})\n\n` : ''
   })
   return { text: text.replace(/\n{3,}/g, '\n\n').trim(), svgs }
@@ -199,18 +203,22 @@ export function pictures(text, theme) {
 export const facts = text => [...String(text).matchAll(/<remember>([^<]+)<\/remember>/g)].map(m => m[1].trim()).filter(x => x && x.length < 300)
 export function actions(text) {
   const m = /<actions>([\s\S]*?)<\/actions>/.exec(text); if (!m) return null
-  try { return JSON.parse(m[1].slice(m[1].indexOf('{'), m[1].lastIndexOf('}') + 1)) } catch { return null }
+  try { const x = JSON.parse(m[1].slice(m[1].indexOf('{'), m[1].lastIndexOf('}') + 1)); return Object.fromEntries(['changes', 'tasks', 'tools', 'notes'].filter(k => Array.isArray(x[k])).map(k => [k, x[k].filter(i => i && typeof i === 'object')])) } catch { return null }
 }
-export const lines = x => [...(x?.changes || []).map(c => `${({ add: 'Add', move: 'Move', remove: 'Remove' })[c.action] || 'Add'} ${c.title}${c.day ? ` · ${c.day}` : ''}${c.start ? ` ${c.start}` : ''}`), ...(x?.tasks || []).map(t => `New task: ${t.title}`)]
-/** Makes the changes. C is core.js; when(day, "HH:mm") is that moment in the person's time zone. */
+/** One line per change, for the person to approve. d gives tasks and blocks their names. */
+export const lines = (x, d) => [...(x?.changes || []).map(c => `${({ add: 'Add', move: 'Move', remove: 'Remove' })[c.action] || 'Add'} ${c.title}${c.day ? ` · ${c.day}` : ''}${c.start ? ` ${c.start}` : ''}`), ...(x?.tasks || []).map(t => `New task: ${t.title}${t.due ? ` · ${t.due}` : ''}`), ...(x?.notes || []).map(n => `New note: ${n.title}`),
+  ...(x?.tools || []).map(t => `${String(t.name).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())}: ${Object.entries(t.args || {}).map(([k, v]) => k === 'id' ? [...(d?.tasks || []), ...(d?.blocks || [])].find(i => i.id.startsWith(String(v).toUpperCase()))?.title || v : `${k.replace(/_/g, ' ')} ${typeof v === 'object' ? JSON.stringify(v) : v === '' ? 'none' : v}`).join(', ')}`)]
+/** Makes the calendar and task changes; returns what went wrong. C is core.js; when(day, "HH:mm") is that moment in the person's time zone. */
 export function act(d, x, C, when) {
-  const goalBy = t => C.goals(d).find(g => g.title === t)?.id
+  const goalBy = t => C.goals(d).find(g => g.title === t)?.id, bad = []
   for (const c of x.changes || []) {
-    const id = c.blockId?.toUpperCase()
-    if (c.action === 'remove') { d.blocks = d.blocks.filter(b => b.id !== id); continue }
-    const s = when(c.day, /^\d{1,2}:\d\d$/.test(c.start) ? c.start.padStart(5, '0') : '09:00'), b = c.action === 'move' && d.blocks.find(b => b.id === id)
+    const old = c.action !== 'add' && C.byId(d.blocks, c.blockId)
+    if (!old && ['move', 'remove'].includes(c.action)) { bad.push(`${c.title}: that block is gone`); continue }
+    if (c.action === 'remove') { d.blocks = d.blocks.filter(b => b !== old); continue }
+    const s = when(c.day, /^\d{1,2}:\d\d$/.test(c.start) ? c.start.padStart(5, '0') : '09:00'), b = c.action === 'move' && old
     if (b) { const len = new Date(b.end) - new Date(b.start); b.start = C.iso(s); b.end = C.iso(+s + (c.minutes ? c.minutes * 60000 : len)) }
-    else if (c.action !== 'move') { const t = d.tasks.find(t => !t.done && t.title === c.title); C.addBlock(d, { title: c.title, start: s, minutes: c.minutes || 60, goalID: goalBy(c.goal) || t?.goalID, taskID: t?.id }) }
+    else { const t = d.tasks.find(t => !t.done && t.title === c.title); C.addBlock(d, { title: c.title, start: s, minutes: c.minutes || 60, goalID: goalBy(c.goal) || t?.goalID, taskID: t?.id }) }
   }
-  for (const t of x.tasks || []) C.addTask(d, { title: t.title, goalID: goalBy(t.goal), areaID: d.areas.find(a => a.name.toLowerCase() === (t.area || '').toLowerCase())?.id })
+  for (const t of x.tasks || []) C.addTask(d, { title: t.title, goalID: goalBy(t.goal), areaID: d.areas.find(a => a.name.toLowerCase() === (t.area || '').toLowerCase())?.id, ...(/^\d{4}-\d\d-\d\d$/.test(t.due) && { due: when(t.due, '00:00'), dueText: t.due }) })
+  return bad
 }

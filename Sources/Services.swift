@@ -358,6 +358,12 @@ func extractJSON<T: Decodable>(_ type: T.Type, from s: String) -> T? {
 
 // MARK: - Coach
 
+/// By id, or by the first 8 characters of one, which is all the coach sees.
+func byId<T: Identifiable>(_ l: [T], _ id: String?) -> T? where T.ID == UUID {
+    guard let k = id?.uppercased(), k.count >= 8 else { return nil }
+    let m = l.filter { $0.id.uuidString.hasPrefix(k) }; return m.count == 1 ? m[0] : nil
+}
+
 struct PlanDraft: Decodable { var summary: String?; var changes: [PlanChange] }
 struct PlanChange: Decodable, Identifiable {
     var id = UUID()
@@ -390,10 +396,11 @@ struct AIActions: Decodable {
               let o = try? JSONSerialization.jsonObject(with: Data(r[a...b].utf8)) as? [String: Any] else { return [] }
         return (o["tools"] as? [[String: Any]] ?? []).compactMap { t in (t["name"] as? String).map { ($0, t["args"] as? [String: Any] ?? [:]) } }
     }
-    var lines: [String] {
-        (changes ?? []).map { "\($0.action.capitalized) \($0.title)\($0.day.map { " · \($0)" } ?? "")\($0.start.map { " \($0)" } ?? "")" }
-            + (tasks ?? []).map { "New task: \($0.title)" } + (notes ?? []).map { "New note: \($0.title)" }
-            + tools.map { t in "\(t.name.replacingOccurrences(of: "_", with: " ").capitalized): " + t.args.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") }
+    @MainActor var lines: [String] {
+        let d = Store.shared.data
+        return (changes ?? []).map { "\($0.action.capitalized) \($0.title)\($0.day.map { " · \($0)" } ?? "")\($0.start.map { " \($0)" } ?? "")" }
+            + (tasks ?? []).map { "New task: \($0.title)\($0.due.map { " · \($0)" } ?? "")" } + (notes ?? []).map { "New note: \($0.title)" }
+            + tools.map { t in "\(t.name.replacingOccurrences(of: "_", with: " ").capitalized): " + t.args.sorted { $0.key < $1.key }.map { $0.key == "id" ? byId(d.tasks, "\($0.value)")?.title ?? byId(d.blocks, "\($0.value)")?.title ?? "\($0.value)" : "\($0.key) \($0.value)" }.joined(separator: ", ") }
     }
 }
 
@@ -403,11 +410,12 @@ struct AIActions: Decodable {
     }
     static var actionGuide: String { """
     You can act on the person's schedule. Only when they ask you to change, plan, reschedule, add or create something, end your reply with one block:
-    <actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"..."}],"notes":[{"title":"...","body":"markdown"}]}</actions>
+    <actions>{"changes":[{"action":"add|move|remove","title":"...","goal":"exact goal title or null","blockId":"id for move/remove","day":"yyyy-MM-dd","start":"HH:mm","minutes":60}],"tasks":[{"title":"...","goal":"...","area":"class or project name or null","due":"yyyy-MM-dd or null"}],"notes":[{"title":"...","body":"markdown"}]}</actions>
     "tasks" are to-do items; "changes" are calendar blocks; "notes" are documents. Use only what was asked for.
-    For anything else (edit, complete or delete tasks; rename, recolor, re-icon, link, finish or archive classes and projects; edit goals; journal), add "tools":[{"name":"tool","args":{...}}] using these tools. Task ids are in brackets in Open tasks.
+    For anything else (edit, complete or delete tasks; rename, recolor, re-icon, link, finish or archive classes and projects; edit goals; journal), add "tools":[{"name":"tool","args":{...}}] using these tools. Ids are in brackets above.
     \(toolGuide)
     Use null, not "null". Omit empty keys. Start times on the hour. Never overlap events. Keep the prose before it to one or two sentences; they will review and apply it.
+    \(Agents.shared.lookGuide)
     """ }
     static let memoryGuide = """
     Memory: when you learn something lasting about me (a preference, constraint, routine, recurring struggle, deadline, what works for me),     add it on its own line as <remember>one short fact</remember>. Skip anything already in Memory. Most replies need none.
@@ -423,7 +431,7 @@ struct AIActions: Decodable {
     }
     /// Splits a reply into what to show and the actions it carries.
     static func split(_ text: String) -> (String, AIActions?) {
-        let text = text.replacingOccurrences(of: "<remember>[^<]*(</remember>)?", with: "", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = text.replacingOccurrences(of: "<(remember|look)>[^<]*(</\\1>)?", with: "", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
         guard let a = text.range(of: "<actions>") else {
             // Small local models often skip the tags and send bare JSON.
             guard !text.contains("<visual>"), let i = text.firstIndex(of: "{"), var x = extractJSON(AIActions.self, from: String(text[i...])) else { return (text, nil) }
@@ -435,12 +443,17 @@ struct AIActions: Decodable {
         var x = b == nil ? nil : extractJSON(AIActions.self, from: json); x?.raw = json
         return (String(text[..<a.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines), x)
     }
-    static func perform(_ x: AIActions) {
+    /// Makes the changes and marks the message, with what couldn't be done, so the coach knows too.
+    static func perform(_ x: AIActions, in id: UUID) {
         let s = Store.shared
+        var bad = (x.changes ?? []).filter { $0.action != "add" && byId(s.data.blocks, $0.blockId) == nil }.map { "\($0.title): that block is gone" }
         apply(x.changes ?? [])
-        for t in x.tasks ?? [] { s.addTask(t.title, goal: s.goals.first { $0.title == t.goal }?.id) }
+        for t in x.tasks ?? [] {
+            s.addTask(t.title, goal: s.goals.first { $0.title == t.goal }?.id, area: s.data.areas?.first { $0.name.caseInsensitiveCompare(t.area ?? "") == .orderedSame }?.id, due: t.due.flatMap { parseTodoistDate($0) })
+        }
         for n in x.notes ?? [] { s.data.captures.insert(Capture(title: n.title, source: "AI", text: n.body), at: 0) }
-        for t in x.tools { _ = Agents.shared.coachRun(t.name, t.args) }
+        for t in x.tools { do { _ = try Agents.shared.coachTry(t.name, t.args) } catch { bad.append("\(t.name.replacingOccurrences(of: "_", with: " ")): \(error)") } }
+        if let i = s.data.chat.firstIndex(where: { $0.id == id }) { s.data.chat[i].applied = true; s.data.chat[i].failed = bad.isEmpty ? nil : bad.joined(separator: "; ") }
     }
     /// Reads mail, calendar notes and meeting notes new since the last scan and adds the person's action items as tasks.
     /// One compact call with no coach context, to keep tokens low. Returns how many tasks were added.
@@ -500,13 +513,20 @@ struct AIActions: Decodable {
     static func ask(_ text: String) async throws -> ChatMsg {
         let store = Store.shared
         store.data.chat.append(ChatMsg(role: "user", text: text))
-        let history = Array(store.data.chat.suffix(20))   // recent turns only; the context carries the rest
+        var history = Array(store.data.chat.suffix(20))   // recent turns only; the context carries the rest
         let reply = ChatMsg(role: "assistant", text: "")
         store.data.chat.append(reply)
         await MeetingLink.refresh()
         do {
-            try await AI.stream(system: system + "\n\n" + visuals + "\n\n" + actionGuide + "\n" + memoryGuide, messages: history) { tok in
-                if let i = store.data.chat.firstIndex(where: { $0.id == reply.id }) { store.data.chat[i].text += tok }
+            let sys = system + "\n\n" + visuals + "\n\n" + actionGuide + "\n" + memoryGuide
+            for n in 1...3 {   // up to two rounds of lookups before the answer
+                var text = ""
+                try await AI.stream(system: sys, messages: history) { tok in
+                    text += tok
+                    if let i = store.data.chat.firstIndex(where: { $0.id == reply.id }) { store.data.chat[i].text = text }
+                }
+                guard n < 3, let got = Agents.shared.look(text) else { break }
+                history += [ChatMsg(role: "assistant", text: text), ChatMsg(role: "user", text: got + (n == 2 ? "\nAnswer now, with no more lookups." : ""))]
             }
         } catch { store.data.chat.removeAll { $0.id == reply.id && $0.text.isEmpty }; throw error }
         let done = store.data.chat.first { $0.id == reply.id } ?? reply
@@ -546,12 +566,12 @@ struct AIActions: Decodable {
         }
         o += "Open tasks:\n"
         for t in d.tasks.filter({ !$0.done }).sorted(by: { $0.priority > $1.priority }).prefix(40) {
-            o += "- [\(t.id.uuidString)] \(t.title)\(s.goal(t.goalID).map { " [goal: \($0.title)]" } ?? "")\(d.labels(for: t).map { " #\($0)" }.joined())\(t.due.map { " due \($0.dayKey)" } ?? "")\n"
+            o += "- [\(t.id.uuidString.prefix(8))] \(t.title)\(t.priority > 2 ? " (important)" : "")\(s.goal(t.goalID).map { " [goal: \($0.title)]" } ?? "")\(d.labels(for: t).map { " #\($0)" }.joined())\(t.due.map { " due \($0.dayKey)" } ?? "")\(t.estimate.map { " \($0) min" } ?? "")\((t.subtasks ?? []).isEmpty ? "" : " \(t.subtasks!.filter(\.done).count)/\(t.subtasks!.count) steps")\n"
         }
         o += "Blocks this week (id | start | minutes | title):\n"
         let st = now.startOfWeek, en = st.adding(days: 7)
         for b in d.blocks.filter({ $0.start >= st && $0.start < en }).sorted(by: { $0.start < $1.start }) {
-            o += "- \(b.id.uuidString) | \(b.start.formatted(.iso8601)) | \(Int(b.end.timeIntervalSince(b.start) / 60)) | \(b.title)\n"
+            o += "- [\(b.id.uuidString.prefix(8))] | \(b.start.formatted(.iso8601)) | \(Int(b.end.timeIntervalSince(b.start) / 60)) | \(b.title)\(s.goal(b.goalID).map { " [goal: \($0.title)]" } ?? "")\n"
         }
         o += "Today's productivity idea: \(Idea.of(Date()).0). \(Idea.of(Date()).1)\n"
         for l in MeetingLink.all where !l.recent.isEmpty { o += "Recent meetings from \(l.name):\n\(l.recent)\n" }
@@ -598,7 +618,7 @@ struct AIActions: Decodable {
     static func apply(_ changes: [PlanChange]) {
         let s = Store.shared
         for c in changes where c.keep {
-            let old = c.blockId.flatMap(UUID.init(uuidString:)).flatMap { id in s.data.blocks.first { $0.id == id } }
+            let old = byId(s.data.blocks, c.blockId)
             if c.action == "remove" { if let old { s.deleteBlock(old) }; continue }
             guard let day = c.day, let st = c.start, let start = parseTodoistDate(day + "T" + st + ":00") else { continue }
             let mins = Double(c.minutes ?? 60) * 60
