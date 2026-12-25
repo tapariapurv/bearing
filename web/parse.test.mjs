@@ -37,6 +37,8 @@ for (const [text, title, due = '', time = '', priority, area = '', sub = '', at 
   ['prep weekend trip eod', 'prep weekend trip', '2026-12-22'],
   ['plan next month by eod', 'plan next month', '2026-12-22'],
   ['eod', 'eod', '2026-12-22'],
+  ['Design a Fridayish-themed poster due Monday', 'Design a Fridayish-themed poster', '2026-12-28'],
+  ['Design a Friday-ish-themed poster due Monday', 'Design a Friday-ish-themed poster', '2026-12-28'],
   ['Submit the draft tomorrowish', 'Submit the draft', '2026-12-23'],
   ['Send the draft next Fridayish', 'Send the draft', '2027-01-01'],
   ['Order a Fridayish sweater due Monday', 'Order a Fridayish sweater', '2026-12-28'],
