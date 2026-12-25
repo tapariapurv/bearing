@@ -47,6 +47,10 @@ const DESCRIBES =
   /^(?:\s+(?:early|late|latest|online|urgent|critical|important|max(?:imum)?|min(?:imum)?|due|end|back|right|straight|noon|midnight|midday|lunchtime|bedtime|sunrise|sunset|dawn|dusk|mornings?|afternoons?|evenings?|nights?|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december)(?=\s+[a-z]))+/i;
 // Stands in for "every weekend" in "confirm every weekend shift by eod" while the dates are read.
 const HELD = "\uE000";
+// Stands in for "eod" while the dates are read.
+const EOD = "\uE001";
+// Splits "5:30ish" and "Fridayish" while the dates are read, since chrono needs the word to end there.
+const ISH = "\uE002";
 // Month and day names that are also ordinary words. They count as dates only after a word like "on" or "due".
 const VAGUE = /^(may|march|sun|sat|wed|mon|second|now|today's)$/i;
 
@@ -139,7 +143,7 @@ export function parse(raw: string, places: Overview = { classes: [], projects: [
         .map((i) => new Date(today.getFullYear(), today.getMonth() + i, day))
         .find((d) => d.getDate() === day && d >= today)!;
     const own: [RegExp, (m: RegExpMatchArray) => Date][] = [
-      [/\s(?:eod|end of (?:the )?day|tonight)(?=[\s,.;!?])/i, () => today],
+      [/\stonight(?=[\s,.;!?])/i, () => today],
       [/\s(?:eow|end of (?:the )?week)(?=[\s,.;!?])/i, () => ahead(5)],
       [/\s(?:this )?weekend(?=[\s,.;!?])/i, () => ahead(6)],
       [/\s(?:eom|end of (?:the )?month)(?=[\s,.;!?])/i, () => new Date(today.getFullYear(), today.getMonth() + 1, 0)],
@@ -150,26 +154,59 @@ export function parse(raw: string, places: Overview = { classes: [], projects: [
       [
         // Only as a date: "due the 5th at 9am", not "the 2nd draft" or "the 15th of June", which chrono reads.
         new RegExp(
-          String.raw`(?:\s(?:on|due|before|until|till)|${BY}|(?<=${VISIT}\sby))\s+the\s+(3[01]|[12]\d|[1-9])(?:st|nd|rd|th)(?=\s*(?:$|[,.;!?#@]|(?:at|by|for|in|with|from|before|after|and)\s|\d{1,2}(?::\d\d|\s*[ap]m)|noon\b))`,
+          String.raw`(?:\s(?:on|due|before|until|till)|${BY}|(?<=${VISIT}\sby))\s+the\s+(3[01]|[12]\d|[1-9])(?:st|nd|rd|th)(?=\s*(?:$|[,.;!?#@${EOD}]|(?:at|by|for|in|with|from|before|after|and)\s|\d{1,2}(?::\d\d|\s*[ap]m)|noon\b))`,
           "i",
         ),
         (m) => nth(Number(m[1])),
       ],
     ];
+    // "eod" is the end of a day named with it ("Friday eod", "by eod Wed", "tomorrow … by eod"), or else of today:
+    // the day in "send Friday agenda by eod" or "plan next week by eod" is part of the task.
+    text = text.replace(/\s(?:eod|end of (?:the )?day)(?=[\s,.;!?])/i, ` ${EOD}`);
+    const eod = text.includes(EOD);
+    const beside = (at: number, length: number) =>
+      new RegExp(String.raw`${EOD}[\s,]*(?:on\s+)?$`, "i").test(text.slice(0, at)) ||
+      new RegExp(String.raw`^[\s,]*(?:(?:by|at|before)\s+)?${EOD}`, "i").test(text.slice(at + length));
+    const named = (at: number, day: string) =>
+      !eod ||
+      (beside(at, day.length) && !/^\s*(?:(?:this|next)\s+(?:week|month|year)|(?:this\s+)?weekend)$/i.test(day)) ||
+      /\sdue(?:\s+(?:on|by))?(?:\s+the)?\s*$/i.test(text.slice(0, at)) ||
+      // "on Friday about rent", not "on the weekend shift"
+      ((/^on\s/i.test(day) || /\s(?:on|by)(?:\s+the)?\s*$/i.test(text.slice(0, at))) &&
+        GOES_ON.test(text.slice(at + day.length).replace(DESCRIBES, ""))) ||
+      /^\s*(?:tom|tmr|tmw|2mo)/i.test(day);
     for (const [re, date] of own) {
       const m = text.match(re);
-      if (m) {
+      if (m && (/\s(?:tonight|the\s+\d+\w+)$/i.test(m[0]) || named(m.index!, m[0]))) {
         out.due = date(m);
         cutDate(m.index!, m[0].length);
         break;
       }
     }
+    text = text.replace(
+      /(\d\s*[ap]m|\d:\d\d|\bnoon|\bat\s+(?:1[0-2]|[1-9])|\b(?:mon|tues|wednes|thurs|fri|satur|sun|to)day|\btomorrow)(?=ish\b)/gi,
+      `$1${ISH}`,
+    );
     const hits = chrono.parse(text, now, { forwardDate: true }).filter((r) => {
+      let after = text.slice(r.index + r.text.length);
+      // "5pm-ish" and "due Fri-ish" are dates, "a Friday-ish sweater" isn't.
+      const rest = after.replace(/^[-\uE002]ish\b(?![-'’]\w)/i, "");
+      if (rest !== after && (r.start.isCertain("hour") || GOES_ON.test(rest.replace(DESCRIBES, "")))) {
+        (r as { text: string }).text += after.slice(0, 4);
+        after = rest;
+      }
+      // "Friday's post", "a Friday-themed poster"
+      if (/^['’]s\b/i.test(after) || (/^[-\uE002][a-z]/i.test(after) && !r.start.isCertain("hour"))) return false;
       const before = text.slice(0, r.index).trimEnd().split(/\s+/).pop() ?? "";
-      return !VAGUE.test(r.text) || /^(due|by|on|until|till|before|this|next)$/i.test(before);
+      return (
+        !VAGUE.test(r.text) ||
+        /^(due|by|on|until|till|before|this|next)$/i.test(before) ||
+        (/^(mon|wed|sat|sun)$/i.test(r.text) && beside(r.index, r.text.length)) // "by eod Wed"
+      );
     });
     const dated = (r: chrono.ParsedResult) => (["day", "weekday", "month"] as const).some((c) => r.start.isCertain(c));
-    const on = out.due ? undefined : hits.find(dated);
+    const on = out.due ? undefined : hits.find((r) => dated(r) && named(r.index, r.text));
+    if (eod && !on) out.due ??= today;
     // The time can sit apart from the date: "call at 5pm with Sam on Friday".
     const at = on?.start.isCertain("hour") ? on : hits.find((r) => r !== on && r.start.isCertain("hour") && !dated(r));
     if (at) {
@@ -188,10 +225,12 @@ export function parse(raw: string, places: Overview = { classes: [], projects: [
     }
     for (const r of [...new Set([on, at])].filter((r) => r !== undefined).sort((x, y) => y.index - x.index))
       cutDate(r.index, r.text.length);
+    if (eod) cutDate(text.indexOf(EOD), 1);
   }
 
   const title = text
     .replace(HELD, () => held)
+    .replaceAll(ISH, "")
     .replace(/\s+/g, " ")
     .replace(/^[\s,;:–—-]+|[\s,;:–—-]+$/g, "");
   out.title = title || raw.trim();

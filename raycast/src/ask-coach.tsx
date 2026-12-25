@@ -76,13 +76,24 @@ export default function AskCoach() {
     }
   };
 
+  const applying = (m?: Message) =>
+    m &&
+    m.actions.length > 0 &&
+    !m.applied && <Action title="Apply Changes" icon={Icon.CheckCircle} onAction={() => apply(m)} />;
   const actions = (m?: Message) => (
     <ActionPanel>
       {text.trim() && <Action title="Ask Coach" icon={Icon.SpeechBubble} onAction={() => ask(text)} />}
-      {m && m.actions.length > 0 && !m.applied && (
-        <Action title="Apply Changes" icon={Icon.CheckCircle} onAction={() => apply(m)} />
+      {!text.trim() && applying(m)}
+      {m && (
+        <Action.CopyToClipboard
+          icon={Icon.Clipboard}
+          title="Copy Reply"
+          content={m.text}
+          shortcut={Keyboard.Shortcut.Common.Copy}
+        />
       )}
-      {m && <Action.CopyToClipboard title="Copy Reply" content={m.text} shortcut={Keyboard.Shortcut.Common.Copy} />}
+      {/* Not second while a question is typed, so ⌘⏎ never changes tasks. */}
+      {text.trim() && applying(m)}
       <Action.Open
         title="Open Bearing"
         target="bearing://today"
@@ -99,7 +110,7 @@ export default function AskCoach() {
   );
   const changes = (m: Message) =>
     m.actions.length
-      ? `\n\n---\n\n**${m.applied ? "Applied" : "Suggested changes"}**\n\n${m.actions.map((a) => `- ${a}`).join("\n")}${m.failed ? `\n\n**Couldn't do:** ${m.failed}` : ""}`
+      ? `\n\n---\n\n**${m.failed ? "Not everything was applied" : m.applied ? "Applied" : "Suggested changes"}**\n\n${m.actions.map((a) => `- ${a}`).join("\n")}${m.failed ? `\n\n**Couldn't do:** ${m.failed}` : ""}`
       : "";
 
   return (
