@@ -64,6 +64,7 @@ for (const [text, title, due = '', time = '', priority, area = '', sub = '', at 
   ['Sort files by the 3rd, 4th and 5th columns by eod', 'Sort files by the 3rd, 4th and 5th columns', '2026-12-22'],
   ['Submit next month on the 15th, 2nd status report only', 'Submit, 2nd status report only', '2027-01-15'],
   ['Submit next month on the 15th, 2nd status', 'Submit, 2nd status', '2027-01-15'],
+  ['Work next month on the 3rd, 4th chapters only', 'Work on the 3rd, 4th chapters only', '2027-01-01'],
   ['Submit next month on the 15th and call Sam', 'Submit and call Sam', '2027-01-15'],
   ['Pay rent by the 31st of next month', 'Pay rent', '2027-02-28', '', undefined, '', '', new Date(2027, 0, 10)],
   ['Pay rent next month', 'Pay rent', '2027-01-01'],
