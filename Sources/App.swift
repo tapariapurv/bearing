@@ -722,6 +722,7 @@ extension Snapshot {
     let ft = Coach.fresh([.init(title: "Email Sam"), .init(title: "email  sam!"), .init(title: "Book flight")], existing: ["Book Flight"])
     check(ft.map(\.title) == ["Email Sam"], "found tasks drop duplicates of existing and each other")
     check(Sync.parse(Data(#"{"fields":{"modified":{"doubleValue":2.5},"data":{"stringValue":"{}"}}}"#.utf8))! == (2.5, "{}") && Sync.parse(Data("{}".utf8)) == nil, "sync reads a Firestore document")
+    check(Sync.field("idToken", Data(#"{"idToken":"x"}"#.utf8)) == "x" && Sync.field("idToken", Data(#"{"error":{"code":400}}"#.utf8)) == nil, "sync refuses a failed sign-in")
     // Typed tasks: dates, classes, priority, repeats (Wed 9 Dec 2026, 10:00)
     let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 10))!
     func day(_ m: Int, _ d: Int, _ h: Int = 0, _ mi: Int = 0) -> Date { Calendar.current.date(from: DateComponents(year: 2026 + (m < 12 ? 1 : 0), month: m, day: d, hour: h, minute: mi))! }
