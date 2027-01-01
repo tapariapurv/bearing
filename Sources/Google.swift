@@ -55,7 +55,7 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
             port.value = p
             var u = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
             u.queryItems = [.init(name: "client_id", value: id), .init(name: "redirect_uri", value: "http://127.0.0.1:\(p)/"), .init(name: "response_type", value: "code"),
-                            .init(name: "scope", value: "openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/tasks"),
+                            .init(name: "scope", value: "openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/tasks"),
                             .init(name: "access_type", value: "offline"), .init(name: "prompt", value: "consent"), .init(name: "state", value: state),
                             .init(name: "code_challenge", value: GoogleCalendar.challenge(verifier)), .init(name: "code_challenge_method", value: "S256")]
             Task { @MainActor in Loopback.open(u.url!) }
@@ -72,7 +72,9 @@ struct GoogleError: LocalizedError { var code: Int, text: String; var errorDescr
             if let u = URL(string: "https://openidconnect.googleapis.com/v1/userinfo") {
                 var r = URLRequest(url: u); r.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
                 let me = ((try? JSONSerialization.jsonObject(with: try await URLSession.shared.data(for: r).0)) as? [String: Any]) ?? [:]
+                let was = Store.shared.data.prefs.profile?.email
                 Store.shared.data.prefs.profile = Profile(name: me["name"] as? String ?? "", email: me["email"] as? String ?? "")
+                if was != Store.shared.data.prefs.profile?.email { await Sync.joined() }
             }
             start()
         } catch { status = error.localizedDescription }
