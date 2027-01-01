@@ -2,7 +2,7 @@
 
 A free, open source focus and planning app for the Mac. Set goals, block time for them, focus with timers and music, and get coaching from the AI of your choice. It lives in a window and in your menu bar.
 
-Bearing has no account, subscription or telemetry. Your data stays on your Mac.
+Bearing has no subscription, and you don't need an account on a Mac. Your data stays there unless you sign in with Google to sync it. The [privacy policy](PRIVACY.md) says what is uploaded.
 
 Bearing is an independent project inspired by the goal-to-calendar workflow of paid productivity apps. It isn't affiliated with any of them.
 
@@ -62,14 +62,15 @@ android/build.sh    # build the Android app (needs the Android SDK)
 
 ## Set up the coach
 
-The coach needs a model, which you choose in Settings. To keep it free, run one locally:
+The coach is free and built in. Choose what it runs on in Settings:
 
-- **Local:** [Ollama](https://ollama.com) (the default), LM Studio, or any OpenAI-compatible server URL.
+- **Bearing AI (the default):** runs on Claude through Bearing's server. It needs a Google sign-in, but no key, and costs nothing.
+- **Local:** [Ollama](https://ollama.com), LM Studio, or any OpenAI-compatible server URL. Free, and a model on your Mac works offline.
 - **Your own API key:** Anthropic, OpenAI, Google Gemini, xAI, Meta Llama, Mistral, DeepSeek, Groq or OpenRouter. Keys are stored in your Keychain. Providers charge for or limit API use on their own terms, and a chat subscription such as Claude or ChatGPT doesn't include an API key.
 
 ## Connect Google Calendar
 
-In Settings > Connections, click **Sign in with Google**. Events go directly between your Mac and Google, with no Bearing server. See the [privacy policy](PRIVACY.md).
+In Settings > Connections, click **Sign in with Google**. Events go directly between your Mac and Google. Signing in also syncs your Bearing data to your other devices. See the [privacy policy](PRIVACY.md).
 
 Google shows an "unverified app" warning until it has reviewed Bearing. Click **Advanced**, then **Go to Bearing**. Sign-ins are limited to 100 people until then.
 

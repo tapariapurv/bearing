@@ -9,6 +9,7 @@ const ua = navigator.userAgent, os = /Android/.test(ua) ? 'android' : /iPhone|iP
 document.querySelector(`[data-os=${os}]`)?.classList.add('you')
 const label = { mac: 'Download for Mac', windows: 'Download for Windows', android: 'Download for Android', linux: 'Download for Linux' }[os]
 if (label) all('[data-get]').forEach(a => { a.href = `/api/e?e=download&os=${os}&src=${a.dataset.get}`; a.textContent = a.dataset.get === 'nav' ? 'Download' : label })
+if (os === 'mac') all('[data-mac]').forEach(p => { p.hidden = false })
 
 // ---- Reveal once, and know what is on screen ----
 const seen = (n, f, o = { rootMargin: '0px 0px -12% 0px' }) => { const w = new IntersectionObserver(([e]) => { if (e.isIntersecting) { w.disconnect(); f() } }, o); w.observe(n) }
@@ -92,17 +93,17 @@ $('sw').onclick = () => { const on = $('sw').getAttribute('aria-checked') !== 't
 const TABS = all('.tabs button'), tab = k => { TABS.forEach(b => { const on = b.id === 'tab-' + k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('v-' + b.id.slice(4)).classList.toggle('on', on) }); touched = true }
 let touched = false
 TABS.forEach((b, i) => { b.onclick = () => tab(b.id.slice(4)); b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = TABS[(i + d + TABS.length) % TABS.length]; n.focus(); n.click() } } })
-const H0 = 9, H1 = 18, PX = 52, C = { book: '#82C6FF', run: '#8CE0B8', news: '#F78D7A', family: '#F1C069' }, hour = h => `${Math.floor(h)}:${h % 1 ? '30' : '00'}`
+const H0 = 9, H1 = 21, PX = 39, C = { book: '#82C6FF', run: '#8CE0B8', news: '#F78D7A', family: '#F1C069' }, hour = h => `${Math.floor(h)}:${h % 1 ? '30' : '00'}`
 let tasks = [['Draft the newsletter', 'news'], ['Easy run', 'run'], ['Write lab report', 'book'], ['Pay bills', 'family']].map(([t, c]) => ({ t, c })), blocks = [{ t: 'Outline chapter 7', c: 'book', h: 9 }, { t: 'Lunch with Sam', c: 'family', h: 12 }]
 const point = b => { $('needle').style.transform = `rotate(${b.h % 12 * 30}deg)`; $('when').textContent = hour(b.h); $('what').textContent = b.t }
 $('needle').style.cssText = 'transform-origin:50px 50px;transition:transform .7s cubic-bezier(.77,0,.175,1)'
-const free = h => h >= H0 && h + 1 <= H1 && !blocks.some(b => Math.abs(b.h - h) < 1), nextFree = from => { for (const s of [from, H0]) for (let h = s; h + 1 <= H1; h += .5) if (free(h)) return h; return null }
+const free = h => h >= H0 && h + 1 <= H1 && !blocks.some(b => Math.abs(b.h - h) < 1), nextFree = from => Array.from({ length: (H1 - H0) * 2 }, (_, i) => H0 + i / 2).filter(free).sort((a, b) => Math.abs(a - from) - Math.abs(b - from))[0] ?? null
 function draw(fresh) {
   $('daycol').replaceChildren(...Array.from({ length: H1 - H0 }, (_, i) => { const n = tag('div', 'hr', `${H0 + i}:00`); n.style.top = i * PX + 'px'; return n }), ...blocks.map(b => { const n = tag('button', 'blk' + (b === fresh ? ' new' : ''), b.t); n.style.cssText = `--c:${C[b.c]};top:${(b.h - H0) * PX + 7}px`; n.append(tag('small', '', `${hour(b.h)} to ${hour(b.h + 1)}`)); n.onclick = () => point(b); n.onpointerdown = e => drag(e, n, b); return n }))
   $('tasks').replaceChildren(...tasks.map(k => { const n = tag('button', 'task', k.t); n.style.setProperty('--c', C[k.c]); n.onclick = () => n.moved || place(k, null); n.onpointerdown = e => drag(e, n, k); return n }), ...(tasks.length ? [] : [tag('p', 'hint', 'All planned. Type another one.')]))
   $('pct').textContent = `${blocks.length}h planned`
 }
-function place(k, h) { const old = blocks.includes(k) ? k.h : null; blocks = blocks.filter(b => b !== k); h = h !== null && free(h) ? h : old ?? nextFree(h ?? H0); if (h === null) { $('what').textContent = 'That day is full'; return } tasks = tasks.filter(x => x !== k); k.h = h; blocks.push(k); draw(k); point(k) }
+function place(k, h) { const old = blocks.includes(k) ? k.h : null; const ask = h; blocks = blocks.filter(b => b !== k); h = h !== null && free(h) ? h : old ?? nextFree(h ?? H0); if (h === null) { tasks.includes(k) || tasks.unshift(k); draw(); chips(['That day is full']); return } chips(ask !== null && h !== ask ? [`No room at ${hour(ask)}, so it's at ${hour(h)}`] : parse($('say').value).chips); tasks = tasks.filter(x => x !== k); k.h = h; blocks.push(k); draw(k); point(k) }
 // Mouse and pen drag; a finger taps, so the page still scrolls.
 function drag(e, n, k) {
   if (e.button || e.pointerType === 'touch') return; const r = n.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY; n.moved = false; n.setPointerCapture(e.pointerId); let ghost
