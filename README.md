@@ -65,7 +65,7 @@ android/build.sh    # build the Android app (needs the Android SDK)
 The coach needs a model, which you choose in Settings. To keep it free, run one locally:
 
 - **Local:** [Ollama](https://ollama.com) (the default), LM Studio, or any OpenAI-compatible server URL.
-- **Your own API key:** Anthropic, OpenAI, Google Gemini, xAI, Meta Llama, Mistral, DeepSeek, Groq or OpenRouter. Keys are stored in your Keychain. Providers charge for or limit API use on their own terms, and a chat subscription such as Claude or ChatGPT doesn't include an API key.
+- **Your own API key:** Anthropic, OpenAI, Google Gemini, xAI, Meta Llama, Mistral, DeepSeek, Groq or OpenRouter. Keys are stored in your Keychain, or on the web, Windows, Linux and Android only on that device. Providers charge for or limit API use on their own terms, and a chat subscription such as Claude or ChatGPT doesn't include an API key.
 
 ## Connect Google Calendar
 

@@ -42,3 +42,18 @@ process.env.OUT && fs.writeFileSync(process.env.OUT, `<body style="margin:30px;w
   let n2 = 0; assert.equal(await talk(x, [], async m => ++n2 < 3 ? '<look>{"name":"search","args":{"query":"zebra"}}</look>' : `after ${m.length}`), 'after 4')
   assert.deepEqual(parts('<look>[{"name":"search"}]</look>'), [])
 }
+
+// A person's own key: it goes only to the service they picked, and never comes back in an error that syncs with the chat
+{
+  const { PROVIDERS, own, refusal } = await import('./app/coach.js'), msgs = [{ role: 'system', content: 'S' }, { role: 'assistant', content: 'Hi' }, { role: 'user', content: 'Yo' }]
+  const csp = JSON.parse(fs.readFileSync(new URL('../windows/src-tauri/tauri.conf.json', import.meta.url))).app.security.csp
+  for (const [id, [, base]] of Object.entries(PROVIDERS)) {
+    const [url, o] = own({ id, key: 'K9', model: 'm' }, msgs, true), b = JSON.parse(o.body)
+    assert.equal(url, base + '/chat/completions'); assert(!(url + o.body).includes('K9')); assert(JSON.stringify(o.headers).includes('K9'))
+    assert.deepEqual(b.messages.map(m => m.role), ['system', 'user', 'assistant', 'user']); assert.equal(b.max_tokens, id === 'anthropic' ? 4096 : undefined)
+    assert(csp.includes(new URL(url).origin), `the Windows and Linux apps may not reach ${url}`); assert.equal(own({ id, key: 'K9' })[1].method, undefined)
+  }
+  assert.equal(refusal({ error: { message: 'Bad key K9' } }, { id: 'openai', key: 'K9' }, 401), 'OpenAI (ChatGPT): Bad key …')
+  for (const j of [[{ error: { message: 'no' } }], { error: 'no' }, { detail: 'no' }]) assert.equal(refusal(j, { id: 'google', key: 'K9' }, 400), 'Google (Gemini): no')
+  assert.equal(refusal({}, { id: 'groq', key: 'K9' }, 500), 'Groq: 500')
+}

@@ -222,3 +222,23 @@ export function act(d, x, C, when) {
   for (const t of x.tasks || []) C.addTask(d, { title: t.title, goalID: goalBy(t.goal), areaID: d.areas.find(a => a.name.toLowerCase() === (t.area || '').toLowerCase())?.id, ...(/^\d{4}-\d\d-\d\d$/.test(t.due) && { due: when(t.due, '00:00'), dueText: t.due }) })
   return bad
 }
+
+/** AI services that take the person's own key, called straight from the app: the key never passes through Bearing's server. */
+export const PROVIDERS = {
+  anthropic: ['Anthropic (Claude)', 'https://api.anthropic.com/v1'], openai: ['OpenAI (ChatGPT)', 'https://api.openai.com/v1'],
+  google: ['Google (Gemini)', 'https://generativelanguage.googleapis.com/v1beta/openai'], xai: ['xAI (Grok)', 'https://api.x.ai/v1'], meta: ['Meta (Llama)', 'https://api.llama.com/v1'],
+  mistral: ['Mistral', 'https://api.mistral.ai/v1'], deepseek: ['DeepSeek', 'https://api.deepseek.com/v1'], groq: ['Groq', 'https://api.groq.com/openai/v1'], openrouter: ['OpenRouter', 'https://openrouter.ai/api/v1'],
+}
+/** What to fetch for a reply, or for the list of models when there are no messages. */
+export function own({ id, key, model }, messages, stream) {
+  const headers = id === 'anthropic' ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } : { authorization: `Bearer ${key}` }, url = PROVIDERS[id][1]
+  if (!messages) return [url + '/models', { headers }]
+  const [sys, ...rest] = messages
+  if (rest[0]?.role === 'assistant') rest.unshift({ role: 'user', content: "Let's begin." }) // some services want the person to speak first
+  return [url + '/chat/completions', { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ model, messages: [sys, ...rest], stream, ...(id === 'anthropic' && { max_tokens: 4096 }) }) }]
+}
+/** The reason in an error answer, without the key: some services repeat it, and chat messages sync. */
+export function refusal(j, { id, key }, status) {
+  const e = [j].flat()[0] || {}, m = [e.error?.message, e.error, e.detail, e.message].find(x => typeof x === 'string' && x)
+  return `${PROVIDERS[id][0]}: ${m ? m.replaceAll(key, '…').slice(0, 300) : status}`
+}

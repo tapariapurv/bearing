@@ -7,7 +7,7 @@ import * as C from '../core.js'
 import { THEMES } from './themes.js'
 import { Views, Meta, tick, upcoming } from './more.js'
 import { Place, watchPlaces } from './places.js'
-import { system, parts, svg, act, actions, lines, BRIEF } from './coach.js'
+import { system, parts, svg, act, actions, lines, BRIEF, PROVIDERS, own, refusal } from './coach.js'
 import { guide, run, talk } from '../tools.js'
 import { Connections, toLog, sendLog } from './connect.js'
 export { auth, notify, data, save, toast, BASE, tint, ls, go, addDays, sameDay, complete, TaskEditor }
@@ -65,7 +65,7 @@ const complete = id => save(d => { const t = C.task(d, id); C.setDone(d, t); if 
 // it is in front; switch to Firestore listeners if Google sign-in is ever enabled.
 let last = Date.now(); const maybePull = (min = 60000) => Date.now() - last > min && (last = Date.now(), pull())
 setInterval(() => maybePull(300000), 60000); addEventListener('focus', () => maybePull()); document.addEventListener('visibilitychange', () => maybePull())
-const signOut = () => { ls('token', null); user = data = null; rerender() }
+const signOut = () => { ls('token', null); ls('ai', null); user = data = null; rerender() }
 let toastT; function toast(t) { t = tr(t); const el = document.querySelector('.toast') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'toast' })); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3000) }
 
 // ---- Colors: same rules as the Mac app ----
@@ -82,10 +82,15 @@ let jump = null
 const go = d => { jump = d; location.hash = 'Day' }
 const editArea = (id, f) => save(d => f(d.areas.find(a => a.id === id)))
 
-// ---- AI: Claude through /api/ai, with the same context and memory the Mac app uses ----
+// ---- AI: Claude through /api/ai or the person's own key, with the same context and memory the Mac app uses ----
+/** The service picked in Settings, with its key and model. Kept on this device (localStorage), never in the synced document. */
+const mine = () => { const a = ls('ai'); return PROVIDERS[a?.on] ? { id: a.on, key: '', ...a[a.on] } : null }
+const call = (o, ...x) => fetch(...own(o, ...x)).catch(() => { throw new Error(fill("Couldn't reach {0}. Check your connection, then try again.", PROVIDERS[o.id][0])) })
 async function ai(messages, onTok, aiSessionId) {
-  const r = await fetch(BASE + '/api/ai', { method: 'POST', headers: auth(), body: JSON.stringify({ model: data.prefs.models?.bearing || 'anthropic/claude-sonnet-5.5', messages, stream: !!onTok, max_tokens: 2048, ...(aiSessionId && { aiSessionId }) }) })
-  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error?.message || j.error || `The coach is unavailable (${r.status}).`) }
+  const o = mine()
+  if (o && !(o.key && o.model)) throw new Error(tr('Add your API key and choose a model in Settings, under Coach.'))
+  const r = o ? await call(o, messages, !!onTok) : await fetch(BASE + '/api/ai', { method: 'POST', headers: auth(), body: JSON.stringify({ model: data.prefs.models?.bearing || 'anthropic/claude-sonnet-5.5', messages, stream: !!onTok, max_tokens: 2048, ...(aiSessionId && { aiSessionId }) }) })
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(o ? refusal(j, o, r.status) : j.error?.message || j.error || `The coach is unavailable (${r.status}).`) }
   if (!onTok) return (await r.json()).choices?.[0]?.message?.content || ''
   const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', all = ''
   for (;;) {
@@ -465,7 +470,7 @@ function Coach() {
   const apply = m => { try { save(d => { run(d, 'apply_coach', { id: m.id, ...HERE }) }) } catch (e) { toast(e.message) } }
   return html`<div class="page" style="max-width:760px"><div class="row"><h1 class="grow">Coach</h1><button onClick=${() => setMem(true)}>Memory · ${data.memory?.length || 0}</button>
     <button class="ghost" onClick=${() => confirm('Start a new chat?') && save(d => { d.chat = [] })}>New chat</button></div>
-    <p class="sub">Runs on Claude. It knows your goals, tasks, calendar, focus history and what it has learned about you.</p>
+    <p class="sub">${mine() ? fill('Runs on {0} with your key. It knows your goals, tasks, calendar, focus history and what it has learned about you.', PROVIDERS[mine().id][0]) : tr('Runs on Claude. It knows your goals, tasks, calendar, focus history and what it has learned about you.')}</p>
     <div class="chat">${(data.chat || []).map(m => { const [shown, x] = split(m.text)
       return html`<div class=${'msg ' + m.role}>${m.role === 'user' ? shown : parts(m.text).length ? html`<${Reply} text=${m.text}/>` : busy ? '…' : ''}${lines(x).length > 0 && html`<div class="actions">${lines(x, data).map(l => html`<div>${l}</div>`)}${m.failed && html`<div class="small mute">Couldn't do: ${m.failed}</div>`}
         <button class="primary" style="margin-top:8px" disabled=${m.applied} onClick=${() => apply(m)}>${m.applied ? tr('Applied') : tr('Apply')}</button></div>`}</div>` })}<div ref=${end}/></div>
@@ -509,6 +514,22 @@ function ThemeEditor() {
       ${[['bg', 'Page'], ['card', 'Card'], ['ink', 'Text']].map(([k, l]) => html`<label class="small row" style="gap:6px">${tr(l)}<input type="color" value=${now[k]} onChange=${e => put(k, e.target.value)}/></label>`)}
       <label class="small row" style="gap:6px">${tr('Accent')}<input type="color" value=${data.prefs.accent || '#2E9E74'} onChange=${e => save(d => { d.prefs.accent = e.target.value.toUpperCase() })}/></label></span></div>`
 }
+/** Who answers as the coach: Bearing AI, or a service with the person's own key. */
+function Brain({ children }) {
+  const [a, setA] = useState(ls('ai') || {}), [list, setList] = useState([]), [err, setErr] = useState(''), id = PROVIDERS[a.on] ? a.on : '', o = a[id] || {}
+  const put = x => { const n = { ...a, ...x }; ls('ai', n); setA(n) }
+  useEffect(() => {
+    setList([]); setErr(''); if (!id || !o.key) return
+    let on = true; const me = { id, key: o.key }
+    call(me).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(refusal(j, me, r.status)); on && setList((j.data || []).map(m => m.id).sort()) }).catch(e => on && setErr(e.message))
+    return () => { on = false }
+  }, [id, o.key])
+  return html`<div class="field"><span>Provider</span><select value=${id} onChange=${e => put({ on: e.target.value })}><option value="">${tr('Bearing AI (Claude, no key needed)')}</option>${Object.entries(PROVIDERS).map(([k, [n]]) => html`<option value=${k}>${n}</option>`)}</select></div>
+    ${!id ? children : html`<div class="field"><span>API key</span><input type="password" autocomplete="off" aria-label="API key" value=${o.key || ''} onChange=${e => put({ [id]: { ...o, key: e.target.value.trim() } })}/></div>
+      <div class="field"><span>Model</span><select value=${o.model || ''} disabled=${!o.key} onChange=${e => put({ [id]: { ...o, model: e.target.value } })}><option value="">${tr('Choose…')}</option>${[...new Set([...(o.model ? [o.model] : []), ...list])].map(m => html`<option value=${m}>${m}</option>`)}</select></div>
+      ${err && html`<p class="small" role="alert">${err}</p>`}
+      <p class="small mute">${fill('Your key stays on this device and is sent only to {0}, which bills you for what you use. A Claude or ChatGPT subscription doesn\'t include one.', PROVIDERS[id][0])}</p>`}`
+}
 function Settings() {
   const p = data.prefs, set = (k, v) => save(d => { d.prefs[k] = v }), [n, setN] = useState(ls('notify') !== false && globalThis.Notification?.permission === 'granted')
   const token = p.agentKey && `bk_${btoa(user.email).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}_${p.agentKey}`, url = 'https://bearing-planner.vercel.app/api/mcp'
@@ -516,8 +537,8 @@ function Settings() {
   const copy = t => navigator.clipboard.writeText(t).then(() => toast('Copied'))
   const num = (k, l, def, min, max, step = 1) => html`<div class="field"><span>${tr(l)}</span><input type="number" min=${min} max=${max} step=${step} value=${p[k] ?? def} onChange=${e => set(k, +e.target.value)}/></div>`
   return html`<div class="page"><h1>Settings</h1><p class="sub">Voice capture, local models and Calendar sync run in the Mac and iPhone apps.</p>
-    <h2>Coach</h2><div class="card"><div class="field"><span>Model</span><select value=${p.models?.bearing || 'anthropic/claude-sonnet-5.5'} onChange=${e => set('models', { ...(p.models || {}), bearing: e.target.value })}>
-      ${[['anthropic/claude-sonnet-5.5', 'Sonnet 5.5 (balanced)'], ['anthropic/claude-haiku-5.5', 'Haiku 5.5 (fastest)'], ['anthropic/claude-opus-5.5', 'Opus 5.5 (deepest)']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div>
+    <h2>Coach</h2><div class="card"><${Brain}><div class="field"><span>Model</span><select value=${p.models?.bearing || 'anthropic/claude-sonnet-5.5'} onChange=${e => set('models', { ...(p.models || {}), bearing: e.target.value })}>
+      ${[['anthropic/claude-sonnet-5.5', 'Sonnet 5.5 (balanced)'], ['anthropic/claude-haiku-5.5', 'Haiku 5.5 (fastest)'], ['anthropic/claude-opus-5.5', 'Opus 5.5 (deepest)']].map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></div><//>
       <div class="field"><span>Write a morning brief on Today</span><input type="checkbox" checked=${p.morningBrief !== false} onChange=${e => set('morningBrief', e.target.checked)}/></div></div>
     <h2>Notifications</h2><div class="card"><div class="field"><span>Remind me when blocks start and focus ends (while a Bearing tab is open)</span>
       <input type="checkbox" checked=${n} onChange=${async () => { if (n) { ls('notify', false); setN(false) } else { const r = await Notification.requestPermission(); ls('notify', r === 'granted'); setN(r === 'granted'); r !== 'granted' && toast('Allow notifications for this site in your browser') } }}/></div></div>
