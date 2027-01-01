@@ -1,7 +1,7 @@
 // node parse.test.mjs: checks how the Raycast extension reads typed tasks (now = Tue 22 Dec 2026, 10:00)
 import assert from 'node:assert'
 import { parse } from '../raycast/src/parse.ts'
-const places = { classes: [{ name: 'Biology', sub_projects: ['Lab 4'] }, { name: 'MakerWorks Lab' }, { name: 'Physics' }], projects: [{ name: 'Side Hustle' }] }
+const places = { classes: [{ name: 'Biology', sub_projects: ['Lab 4'] }, { name: 'MakerWorks Lab' }, { name: 'Physics' }, { name: 'Math' }], projects: [{ name: 'Side Hustle' }] }
 const now = new Date(2026, 11, 22, 10), k = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''
 for (const [text, title, due = '', time = '', priority, area = '', sub = '', at = now] of [
   ['essay due Friday', 'essay', '2026-12-25'],
@@ -37,6 +37,50 @@ for (const [text, title, due = '', time = '', priority, area = '', sub = '', at 
   ['prep weekend trip eod', 'prep weekend trip', '2026-12-22'],
   ['plan next month by eod', 'plan next month', '2026-12-22'],
   ['eod', 'eod', '2026-12-22'],
+  ['Submit tonight at 8:00', 'Submit', '2026-12-22', '20:00'],
+  ['Call at 08:00 tomorrow', 'Call', '2026-12-23', '08:00'],
+  ['Call tomorrow morning at 5', 'Call', '2026-12-23', '05:00'],
+  ['Call Friday morning with Sam at 5', 'Call with Sam', '2026-12-25', '05:00'],
+  ['Write morning brief tomorrow at 5', 'Write morning brief', '2026-12-23', '17:00'],
+  ['Pay rent by the 15th of next month', 'Pay rent', '2027-01-15'],
+  ['Pay rent the 15th of next month at 9am', 'Pay rent', '2027-01-15', '09:00'],
+  ['Pay rent next month on the 15th', 'Pay rent', '2027-01-15'],
+  ['Submit next month on the 15th 5pm', 'Submit', '2027-01-15', '17:00'],
+  ['Submit next month on the 15th by noon', 'Submit', '2027-01-15', '12:00'],
+  ['Submit next month the 15th eod', 'Submit', '2027-01-15'],
+  ['Review next month the 3rd and 4th drafts', 'Review the 3rd and 4th drafts', '2027-01-01'],
+  ['Review next month the 3rd, 4th and 5th drafts', 'Review the 3rd, 4th and 5th drafts', '2027-01-01'],
+  ['Write notes on the 3rd and 4th drafts', 'Write notes on the 3rd and 4th drafts'],
+  ['Write notes on the 3rd or the 4th draft by Friday', 'Write notes on the 3rd or the 4th draft', '2026-12-25'],
+  ['Submit report due next month on the 15th, 2nd draft only', 'Submit report, 2nd draft only', '2027-01-15'],
+  ['Submit report by the 15th, 2nd draft only', 'Submit report, 2nd draft only', '2027-01-15'],
+  ['Submit report due on the 15th, 2nd and 3rd drafts only', 'Submit report, 2nd and 3rd drafts only', '2027-01-15'],
+  ['Work next month on the 3rd, 4th, 5th chapters', 'Work on the 3rd, 4th, 5th chapters', '2027-01-01'],
+  ['Work on the 3rd, 4th chapters', 'Work on the 3rd, 4th chapters'],
+  ['Work on the 15th, 2nd draft only', 'Work, 2nd draft only', '2027-01-15'],
+  ['Submit report by the 15th, 2nd and 3rd drafts only', 'Submit report, 2nd and 3rd drafts only', '2027-01-15'],
+  ['Submit report due by the 15th, 2nd, 3rd, 4th drafts', 'Submit report, 2nd, 3rd, 4th drafts', '2027-01-15'],
+  ['Sort by the 3rd and 4th columns by eod', 'Sort by the 3rd and 4th columns', '2026-12-22'],
+  ['Sort files by the 3rd, 4th and 5th columns by eod', 'Sort files by the 3rd, 4th and 5th columns', '2026-12-22'],
+  ['Submit next month on the 15th, 2nd status report only', 'Submit, 2nd status report only', '2027-01-15'],
+  ['Submit next month on the 15th, 2nd status', 'Submit, 2nd status', '2027-01-15'],
+  ['Work next month on the 3rd, 4th chapters only', 'Work on the 3rd, 4th chapters only', '2027-01-01'],
+  ['Submit next month on the 15th and call Sam', 'Submit and call Sam', '2027-01-15'],
+  ['Pay rent by the 31st of next month', 'Pay rent', '2027-02-28', '', undefined, '', '', new Date(2027, 0, 10)],
+  ['Pay rent next month', 'Pay rent', '2027-01-01'],
+  ['Pay rent the 1st', 'Pay rent', '2027-01-01'],
+  ['Pay rent the 1st at 9am', 'Pay rent', '2027-01-01', '09:00'],
+  ['Pay rent the 1st eod', 'Pay rent', '2027-01-01'],
+  ['Compare the 1st, 2nd and 3rd drafts', 'Compare the 1st, 2nd and 3rd drafts'],
+  ['Compare the 1st and the 2nd', 'Compare the 1st and the 2nd'],
+  ['Read the 2nd tomorrow', 'Read the 2nd', '2026-12-23'],
+  ['Send Friday agenda due tomorrow', 'Send Friday agenda', '2026-12-23'],
+  ['Send Friday agenda by Thursday', 'Send Friday agenda', '2026-12-24'],
+  ['Plan next week due Friday', 'Plan next week', '2026-12-25'],
+  ['Send tomorrow notes due next week', 'Send tomorrow notes', '2026-12-28'],
+  ['Biology essay #Math due Friday', 'Biology essay', '2026-12-25', '', undefined, 'Math'],
+  ['Biology notes #mat', 'Biology notes', '', '', undefined, 'Math'],
+  ['Lab 4 report #biology', 'Lab 4 report', '', '', undefined, 'Biology', 'Lab 4'],
   ['Design a Fridayish-themed poster due Monday', 'Design a Fridayish-themed poster', '2026-12-28'],
   ['Design a Friday-ish-themed poster due Monday', 'Design a Friday-ish-themed poster', '2026-12-28'],
   ['Submit the draft tomorrowish', 'Submit the draft', '2026-12-23'],
@@ -127,4 +171,14 @@ for (const [text, title, due = '', time = '', priority, area = '', sub = '', at 
   const r = parse(text, places, at)
   try { assert.deepEqual([r.title, k(r.due), r.time ?? '', r.priority, r.area ?? '', r.sub_project ?? ''], [title, due, time, priority, area, sub]) } catch (e) { console.log('FAIL', text, JSON.stringify(r)); process.exitCode = 1 }
 }
+// A time in another zone is saved as that moment here: 5pm PST is 01:00 UTC the next day.
+const zoned = (text, utc, at = now) => {
+  const r = parse(text, places, at), [h, m] = r.time.split(':').map(Number)
+  try { assert.deepEqual([r.title, new Date(r.due.getFullYear(), r.due.getMonth(), r.due.getDate(), h, m).toISOString()], ['Call', utc]) } catch { console.log('FAIL', text, JSON.stringify(r)); process.exitCode = 1 }
+}
+zoned('Call tomorrow at 5pm PST', '2026-12-24T01:00:00.000Z')
+zoned('Call tmrw at 5pm PST', '2026-12-24T01:00:00.000Z')
+zoned('Call Friday at 5 PST', '2026-12-26T01:00:00.000Z')
+zoned('Call at 5pm PST', '2026-12-23T01:00:00.000Z', new Date(Date.UTC(2026, 11, 22, 10)))
+zoned('Call at 5pm PST', '2026-12-22T01:00:00.000Z', new Date(Date.UTC(2026, 11, 22, 0, 30)))
 if (!process.exitCode) console.log('PARSE PASSED')
